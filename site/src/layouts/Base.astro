@@ -1,0 +1,29 @@
+---
+import { Font } from "astro:assets";
+import { siteConfig } from "../site.config";
+// Inlined verbatim so tokens keep their documented values (the CSS minifier
+// would shorten #ffffff to #fff).
+import tokens from "../styles/tokens.css?raw";
+
+interface Props {
+  /** Locale of the page; defaults to the site's default locale. */
+  lang?: string;
+}
+
+const { lang = siteConfig.defaultLocale } = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{siteConfig.name}</title>
+    <style is:inline set:html={tokens} />
+    <Font cssVariable="--font-display" />
+    <Font cssVariable="--font-body" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
