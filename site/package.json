@@ -7,7 +7,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "typecheck": "WRANGLER_HIDE_BANNER=true wrangler types worker-configuration.d.ts > /dev/null && tsc --noEmit -p tsconfig.worker.json",
+    "typecheck": "WRANGLER_HIDE_BANNER=true WRANGLER_SEND_METRICS=false wrangler types worker-configuration.d.ts > /dev/null && tsc --noEmit -p tsconfig.worker.json",
     "cf-typegen": "wrangler types worker-configuration.d.ts",
     "test:worker": "vitest run -c vitest.worker.config.ts",
     "test:e2e": "playwright test --pass-with-no-tests --grep-invert @a11y",
