@@ -1,10 +1,12 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "schwaebisches-salonensemble",
+  "name": "salonensemble",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
   "send_metrics": false,
+  "workers_dev": false,
   "preview_urls": false,
+  "observability": { "enabled": true },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
@@ -12,7 +14,8 @@
   },
   "env": {
     "dev": {
-      "name": "schwaebisches-salonensemble-dev"
+      "name": "salonensemble-dev",
+      "workers_dev": true
     }
   }
 }
