@@ -251,6 +251,10 @@ Only so that old links and search results keep working; no old content moves.
   (`$GITHUB_STEP_SUMMARY`). `webServer` builds and
   runs `astro preview --ignore-lock` (without the flag Astro 7 backgrounds the
   server when it detects a coding agent); `reuseExistingServer` only locally.
+- Screenshots for review: on PRs that touch `site/` or `packages/core/`,
+  the e2e job captures every built page at 390 and 1280 px as JPEG
+  (`site/scripts/screenshots.mjs`) and uploads the artifact `screenshots`,
+  kept 3 days. Open the run on GitHub, download, view on the phone.
 - Every job has `timeout-minutes`. Coverage summary goes to the run page
   (`$GITHUB_STEP_SUMMARY`).
 - No test sharding while the repo is private: each extra job costs setup

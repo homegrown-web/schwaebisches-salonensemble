@@ -1,0 +1,70 @@
+// Captures every built page at phone and desktop width as JPEG, so changes can
+// be reviewed from a phone (CI uploads them as the artifact "screenshots").
+// Run from site/ after `pnpm build`: `node scripts/screenshots.mjs`.
+// Output: site/screenshots/<page>-<size>.jpg
+import { spawn } from "node:child_process";
+import { mkdir, readdir } from "node:fs/promises";
+import path from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
+import { chromium } from "@playwright/test";
+
+const PORT = 4322;
+const BASE = `http://localhost:${PORT}`;
+const DIST = "dist";
+const OUT = "screenshots";
+const SIZES = [
+  { name: "mobile", width: 390, height: 844 },
+  { name: "desktop", width: 1280, height: 800 },
+];
+
+/** Every built page as a URL path, e.g. "/" or "/impressum/". */
+async function pages(dir, prefix = "/") {
+  const found = [];
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    if (entry.isDirectory() && !entry.name.startsWith("_")) {
+      found.push(...(await pages(path.join(dir, entry.name), `${prefix}${entry.name}/`)));
+    } else if (entry.name === "index.html") {
+      found.push(prefix);
+    }
+  }
+  return found;
+}
+
+async function waitForServer() {
+  for (let attempt = 0; attempt < 60; attempt++) {
+    try {
+      if ((await fetch(BASE)).ok) return;
+    } catch {
+      // preview server not up yet
+    }
+    await sleep(500);
+  }
+  throw new Error(`Preview server did not start on ${BASE}`);
+}
+
+const server = spawn("pnpm", ["exec", "astro", "preview", "--port", String(PORT)], {
+  stdio: "ignore",
+});
+try {
+  await waitForServer();
+  await mkdir(OUT, { recursive: true });
+  const executablePath = process.env["PW_CHROMIUM_PATH"];
+  const browser = await chromium.launch(executablePath ? { executablePath } : {});
+  for (const size of SIZES) {
+    const page = await browser.newPage({ viewport: { width: size.width, height: size.height } });
+    for (const url of await pages(DIST)) {
+      await page.goto(BASE + url, { waitUntil: "networkidle" });
+      const slug = url === "/" ? "home" : url.replaceAll("/", "-").replace(/^-|-$/g, "");
+      await page.screenshot({
+        path: path.join(OUT, `${slug}-${size.name}.jpg`),
+        fullPage: true,
+        type: "jpeg",
+        quality: 70,
+      });
+    }
+    await page.close();
+  }
+  await browser.close();
+} finally {
+  server.kill();
+}
