@@ -1,15 +1,14 @@
 ---
 name: architect
-description: Plan a change in this session, in plan mode — module boundaries, core API, Worker routes, content model — with test seams, and write an ADR when there is a real trade-off. Use after /po and before any implementation.
-disable-model-invocation: true
-allowed-tools: Read Grep Glob Bash(gh issue view *) Bash(git log *) Bash(git diff *)
+description: Plan a change in this session, in plan mode — module boundaries, core API, Worker routes, content model — with test seams, and write an ADR when there is a real trade-off. Use after /po and before any implementation. Only when the user explicitly asks for /architect.
+allowed-tools: Read Grep Glob Bash(gh api repos/*) Bash(git log *) Bash(git diff *)
 ---
 Work in plan mode, in this session, so the reasoning stays available for the
 implementation. Use the strongest model for this step (switch with `/model`
 if needed). Read `CLAUDE.md`, the relevant sections of `docs/reference.md`
 and the existing ADRs first.
 
-Input: the issue number from /po (`gh issue view <n>`). If the issue links a
+Input: the issue number from /po (`gh api repos/{owner}/{repo}/issues/<n>`, plus `…/issues/<n>/comments`). If the issue links a
 design folder (`design/<site>/<n>-<slug>/`), read its `HANDOFF.md` and the
 bundle. Refuse to plan a `needs-design` issue that has no handoff yet. Issues
 without that label need no design: work from the acceptance criteria and any

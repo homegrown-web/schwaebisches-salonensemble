@@ -1,13 +1,12 @@
 ---
 name: handoff
-description: Take a Claude Design handoff bundle for an issue, file it under design/, and link it from the issue. Use after /po for any issue labelled needs-design, before /architect.
-disable-model-invocation: true
-allowed-tools: Read Grep Glob Bash(gh issue view *) Bash(gh issue comment *) Bash(gh issue edit *) Bash(git add *) Bash(git commit *) Bash(unzip *) Bash(ls *) Bash(mkdir *)
+description: Take a Claude Design handoff bundle for an issue, file it under design/, and link it from the issue. Use after /po for any issue labelled needs-design, before /architect. Only when the user explicitly asks for /handoff.
+allowed-tools: Read Grep Glob Bash(gh api *) Bash(git add *) Bash(git commit *) Bash(unzip *) Bash(ls *) Bash(mkdir *)
 ---
 Input: the issue number and either a handoff bundle (from Claude Design →
 Export → "Hand off to Claude Code") or a downloaded ZIP path.
 
-1. Read the issue (`gh issue view <n>`). Determine the site
+1. Read the issue (`gh api repos/{owner}/{repo}/issues/<n>`). Determine the site
    (`salonensemble` or `julia-werner`) and a short slug.
 2. Store the bundle unchanged in `design/<site>/<n>-<slug>/`. Never edit the
    designer's files. If a folder for this issue exists, add the new version
@@ -23,7 +22,11 @@ Export → "Hand off to Claude Code") or a downloaded ZIP path.
 4. Comment on the issue with the folder path and the open points. Add
    acceptance criteria only with my confirmation, e.g. "AC-D1: at 390 px and
    1280 px the page matches design/<site>/<n>-<slug>/ in layout, hierarchy and
-   tokens". Then replace the label `needs-design` with `ready-for-architect`.
+   tokens". Then replace the label `needs-design` with `ready-for-architect`:
+   `gh api --method DELETE repos/{owner}/{repo}/issues/<n>/labels/needs-design` and
+   `gh api --method POST repos/{owner}/{repo}/issues/<n>/labels -f 'labels[]=ready-for-architect'`.
+   Comment with `gh api --method POST repos/{owner}/{repo}/issues/<n>/comments -F body=@/tmp/handoff-comment.md`.
+   GitHub only through `gh api` (REST): `gh issue …` and `gh pr …` use GraphQL, which Claude Code cloud sessions block.
 5. Commit only the design folder: `design(<site>): handoff for #<n>`.
 
 Rules:

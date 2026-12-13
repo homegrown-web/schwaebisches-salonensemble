@@ -25,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with: { persist-credentials: false }
-      - uses: ./.github/actions/setup
+      - uses: $/.github/actions/setup
       - run: pnpm build
       - run: pnpm check:budgets
       - id: wrangler
@@ -63,7 +63,7 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with: { persist-credentials: false }
-      - uses: ./.github/actions/setup
+      - uses: $/.github/actions/setup
       - env: { BASE_URL: "${{ vars.PROD_URL }}" }
         run: pnpm test:e2e --project=smoke # read-only checks, never submits the form
       - if: failure()
