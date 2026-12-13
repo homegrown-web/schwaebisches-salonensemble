@@ -17,6 +17,8 @@ const ALLOWED = new Set([
   "CC0-1.0",
   "BlueOak-1.0.0",
   "Unlicense",
+  // For fonts (Bodoni Moda, Jost); our own code stays MIT.
+  "OFL-1.1",
 ]);
 
 // Packages checked by hand, with the reason. Keep this list short.
