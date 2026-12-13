@@ -93,8 +93,8 @@ jobs:
       - name: REUSE lint (every file has licence and copyright)
         run: pipx run reuse lint # pin the version in phase 1
       - name: Secret scan (full history)
-        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8 git /repo --redact # pin the digest in phase 1
-      - uses: $/.github/actions/setup
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact # Renovate updates the tag
+      - uses: ./.github/actions/setup
       - name: Dependency licences
         run: pnpm licenses list --prod --json | node scripts/check-licenses.mjs
 
@@ -105,7 +105,7 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with: { persist-credentials: false }
-      - uses: $/.github/actions/setup
+      - uses: ./.github/actions/setup
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm check # astro check, content schemas
@@ -117,7 +117,7 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with: { fetch-depth: 0, persist-credentials: false }
-      - uses: $/.github/actions/setup
+      - uses: ./.github/actions/setup
       - name: Unit tests with coverage (summary in the run page)
         run: |
           pnpm test:unit --coverage 2>&1 | tee unit.log
@@ -141,7 +141,7 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with: { persist-credentials: false }
-      - uses: $/.github/actions/setup
+      - uses: ./.github/actions/setup
       - run: pnpm test:worker # @cloudflare/vitest-plugin, real workerd runtime
 
   mutation:
@@ -154,7 +154,7 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with: { fetch-depth: 0, persist-credentials: false }
-      - uses: $/.github/actions/setup
+      - uses: ./.github/actions/setup
       - env: { BASE_REF: "${{ github.base_ref }}" }
         run: |
           files=$(git diff --name-only --diff-filter=d "origin/$BASE_REF...HEAD" -- 'packages/core/src/**/*.ts' \
@@ -169,7 +169,7 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with: { persist-credentials: false }
-      - uses: $/.github/actions/setup
+      - uses: ./.github/actions/setup
       - run: pnpm build
       - run: pnpm check:budgets # JS < 30 KB, images < 5 MB, no .wav/video
       - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
@@ -191,7 +191,7 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with: { persist-credentials: false }
-      - uses: $/.github/actions/setup
+      - uses: ./.github/actions/setup
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with: { name: dist, path: site/dist }
       - run: pnpm test:e2e # Playwright against `astro preview`, Chromium + WebKit
@@ -227,7 +227,7 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with: { persist-credentials: false }
-      - uses: $/.github/actions/setup
+      - uses: ./.github/actions/setup
       - run: pnpm build
       - id: wrangler
         uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
@@ -266,7 +266,7 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with: { persist-credentials: false }
-      - uses: $/.github/actions/setup
+      - uses: ./.github/actions/setup
       - name: Playwright + header checks against the protected dev site
         env:
           BASE_URL: ${{ vars.DEV_URL }}
@@ -288,4 +288,4 @@ jobs:
     needs: verify-dev
     if: vars.AUTO_PROMOTE_CONTENT == 'true'
     permissions: { contents: write, pull-requests: write, actions: write, statuses: read }
-    uses: $/.github/workflows/promote-content.yml
+    uses: ./.github/workflows/promote-content.yml
