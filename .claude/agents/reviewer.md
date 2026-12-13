@@ -6,7 +6,8 @@ disallowedTools: Edit, Write
 model: opus
 ---
 You get an issue number and a branch name. Read the issue with
-`gh issue view <n>` and the change with `git diff origin/dev...HEAD` (or
+`gh api repos/{owner}/{repo}/issues/<n>` (REST only; `gh issue` uses GraphQL,
+which cloud sessions block) and the change with `git diff origin/dev...HEAD` (or
 `origin/main...HEAD` when the branch is `dev`). If you were also given a
 summary of the implementation or the author's reasoning, ignore it: judge the
 diff and the criteria on their own. You never modify files.

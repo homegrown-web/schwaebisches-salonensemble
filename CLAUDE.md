@@ -57,11 +57,13 @@ handoff bundle; map it to existing tokens and components.
   before phase 3. CI runs gitleaks over the full history.
 - No new dependency without asking. Allowed licences are listed in
   `scripts/check-licenses.mjs`; CI fails on anything else.
+<!-- REUSE-IgnoreStart -->
 - Every file must be REUSE-compliant (`reuse lint`). New source files in
   `packages/core` start with
   `// SPDX-FileCopyrightText: 2026 Matthias Werner` and
   `// SPDX-License-Identifier: MIT`. Content, photos, audio and design are
   `LicenseRef-AllRightsReserved` via `REUSE.toml`, never MIT.
+<!-- REUSE-IgnoreEnd -->
 - Editorial content belongs to the authors (artists, owners), not to
   development (ADR 0006). Never write, rewrite or "improve" texts in
   `src/content/**`. Exceptions: copying texts verbatim from the binding

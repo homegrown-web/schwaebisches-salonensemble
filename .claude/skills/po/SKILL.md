@@ -1,8 +1,7 @@
 ---
 name: po
-description: Product-owner interview that turns an idea into a GitHub issue with testable acceptance criteria. Use at the start of every feature or change.
-disable-model-invocation: true
-allowed-tools: Bash(gh issue *) Read Grep Glob
+description: Product-owner interview that turns an idea into a GitHub issue with testable acceptance criteria. Use at the start of every feature or change. Only when the user explicitly asks for /po.
+allowed-tools: Bash(gh api *) Read Grep Glob
 ---
 Act as product owner for small websites built on the shared core (first the
 Schwäbisches Salonensemble, then Julia Werner, later e.g. a local farm). Ask
@@ -38,6 +37,9 @@ and press, a business wants visitors in its shop or enquiries.
      When unsure, ask me; default to no design for changes under about an
      hour of work.
    - **Open questions** (if any remain, stop here)
-3. Show me the draft. Create it with `gh issue create` only after I confirm.
-   Add the label `needs-design` or `ready-for-architect`.
+3. Show me the draft. Only after I confirm, create it with labels in one call:
+   `gh api --method POST repos/{owner}/{repo}/issues -f title='<title>' -F body=@/tmp/issue.md -f 'labels[]=ready-for-architect'`
+   (or `needs-design`). Write the body to `/tmp/issue.md` first. Tell me the
+   issue URL from the response (`--jq .html_url`).
+   GitHub only through `gh api` (REST): `gh issue …` and `gh pr …` use GraphQL, which Claude Code cloud sessions block.
 4. Update `docs/GLOSSARY.md` if we introduced or sharpened a term.

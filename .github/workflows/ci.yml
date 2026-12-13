@@ -93,7 +93,7 @@ jobs:
       - name: REUSE lint (every file has licence and copyright)
         run: pipx run reuse lint # pin the version in phase 1
       - name: Secret scan (full history)
-        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8 git /repo --redact # pin the digest in phase 1
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact # Renovate updates the tag
       - uses: ./.github/actions/setup
       - name: Dependency licences
         run: pnpm licenses list --prod --json | node scripts/check-licenses.mjs
