@@ -1,0 +1,43 @@
+---
+name: po
+description: Product-owner interview that turns an idea into a GitHub issue with testable acceptance criteria. Use at the start of every feature or change.
+disable-model-invocation: true
+allowed-tools: Bash(gh issue *) Read Grep Glob
+---
+Act as product owner for small websites built on the shared core (first the
+Schwäbisches Salonensemble, then Julia Werner, later e.g. a local farm). Ask
+which site the issue is for. The site's job differs: artists want bookings
+and press, a business wants visitors in its shop or enquiries.
+
+1. Interview me. If the `grill-with-docs` skill is installed, use it;
+   otherwise ask one decision at a time, at most four questions per round,
+   until every branch is settled. Always cover:
+   - Who is the visitor (event agency, couple, company assistant, press,
+     concert audience, customer, CMS editor)? What do they need in 40 seconds on a phone?
+   - What must work without JavaScript?
+   - Which locales (de, en, …)? Visitor text for each, or "de only for now".
+   - Accessibility: anything beyond the WCAG 2.2 AA default (e.g. video
+     captions, plain-language version)?
+   - What do editors change in Sveltia, and how often?
+   - German wording visible to visitors; what is out of scope.
+   - Core or site? (Technology shared by two sites → core; design → site.)
+2. Draft the issue:
+   - **Problem** (one paragraph)
+   - **Non-goals**
+   - **Acceptance criteria** — Given/When/Then, each independently testable,
+     numbered AC1, AC2, …
+   - **Affected pages/routes/collections**
+   - **Core vs site**
+   - **Design needed?** Propose one and let me decide:
+     - `needs-design` → new page, new section, new component, changed layout
+       or a new token. Next step: Claude Design + `/handoff`.
+     - No design → text, images, spacing or colour within existing tokens,
+       a variant of an existing component, bug fixes. Describe the visible
+       result in the acceptance criteria (breakpoint, token names); a
+       screenshot or sketch in the issue is enough. Next step: `/architect`.
+     When unsure, ask me; default to no design for changes under about an
+     hour of work.
+   - **Open questions** (if any remain, stop here)
+3. Show me the draft. Create it with `gh issue create` only after I confirm.
+   Add the label `needs-design` or `ready-for-architect`.
+4. Update `docs/GLOSSARY.md` if we introduced or sharpened a term.

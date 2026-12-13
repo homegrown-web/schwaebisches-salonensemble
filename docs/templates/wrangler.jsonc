@@ -1,0 +1,32 @@
+// Skeleton for site/wrangler.jsonc — phase 1 fills in the real values.
+// Bindings and vars are NOT inherited by environments; repeat them under env.dev.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "salonensemble",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/oauth/*"]
+  },
+  "workers_dev": false, // production is served on the custom domain only
+  "preview_urls": false,
+  // Add after the DNS move to Cloudflare (go-live, phase 4):
+  // "routes": [{ "pattern": "schwaebisches-salonensemble.com", "custom_domain": true }],
+  "send_email": [{ "name": "MAIL", "destination_address": "<verified-gmail-address>" }],
+  "vars": { "SITE_ENV": "production", "MAIL_SUBJECT_PREFIX": "" },
+  "observability": { "enabled": true },
+
+  "env": {
+    "dev": {
+      // Worker name becomes "salonensemble-dev". Protect the hostname and
+      // workers.dev with Cloudflare Access (named emails + CI service token).
+      // Add after the DNS move; then protect the hostname with Access:
+      // "routes": [{ "pattern": "dev.schwaebisches-salonensemble.com", "custom_domain": true }],
+      "workers_dev": true, // until DNS moves to Cloudflare; Access-protected
+      "send_email": [{ "name": "MAIL", "destination_address": "<maintainer-verified-address>" }],
+      "vars": { "SITE_ENV": "dev", "MAIL_SUBJECT_PREFIX": "[DEV] " }
+    }
+  }
+}

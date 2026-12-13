@@ -1,0 +1,291 @@
+# CI for feature PRs (→ dev), release PRs (dev → main) and every push to dev.
+# On dev, a green `ci-ok` deploys the protected dev site and verifies it.
+# Template: phase 1 wires the pnpm scripts referenced here.
+name: ci
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev]
+  workflow_dispatch: # nightly.yml re-runs this on dev (calendar rebuild)
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  TZ: Europe/Berlin
+  FC_SEED: "20261211" # fixed fast-check seed in CI
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: read, pull-requests: read }
+    outputs:
+      core: ${{ steps.filter.outputs.core }}
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with: { persist-credentials: false }
+      - id: filter
+        uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3.0.4
+        with:
+          filters: |
+            core:
+              - 'packages/core/**'
+            code:
+              - '**'
+              - '!site/src/content/**'
+              - '!site/public/uploads/**'
+
+  release-source:
+    # PRs into main must come from dev.
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - env: { HEAD_REF: "${{ github.head_ref }}" }
+        run: |
+          if [ "$HEAD_REF" != "dev" ]; then
+            echo "::error::Pull requests into main must come from dev (got: $HEAD_REF)"
+            exit 1
+          fi
+
+  content-guard:
+    # Direct pushes to dev (CMS commits) may only touch content.
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: read, pull-requests: read, issues: write }
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with: { fetch-depth: 0, persist-credentials: false }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          prs=$(gh api "repos/$GITHUB_REPOSITORY/commits/$AFTER/pulls" --jq 'length')
+          if [ "$prs" != "0" ]; then echo "Push came from a merged PR."; exit 0; fi
+          if [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then BEFORE=$(git rev-parse "$AFTER^"); fi
+          changed=$(git diff --name-only "$BEFORE" "$AFTER")
+          bad=$(printf '%s\n' "$changed" | grep -vE '^site/src/content/|^site/public/uploads/' || true)
+          if [ -n "$bad" ]; then
+            body=$(printf 'Files outside content changed without a PR:\n\n%s\n' "$bad")
+            gh issue create --title "Blocked: direct push to dev outside content ($AFTER)" --body "$body"
+            echo "::error::Direct push to dev touched code. Dev deploy blocked."
+            exit 1
+          fi
+
+  compliance:
+    # Licences of our files (REUSE), of our dependencies (allow-list) and no
+    # secrets anywhere in the history (gitleaks; matters before going public).
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with: { fetch-depth: 0, persist-credentials: false }
+      - name: REUSE lint (every file has licence and copyright)
+        run: pipx run reuse lint # pin the version in phase 1
+      - name: Secret scan (full history)
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8 git /repo --redact # pin the digest in phase 1
+      - uses: ./.github/actions/setup
+      - name: Dependency licences
+        run: pnpm licenses list --prod --json | node scripts/check-licenses.mjs
+
+  static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/setup
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm check # astro check, content schemas
+
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: ./.github/actions/setup
+      - name: Unit tests with coverage (summary in the run page)
+        run: |
+          pnpm test:unit --coverage 2>&1 | tee unit.log
+          { echo "### Coverage"; echo '```'; sed -n '/Coverage summary/,$p' unit.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      # diff-cover flags: verify against `diff-cover --help` in phase 1.
+      - name: Changed-lines coverage (only new code is gated)
+        if: github.event_name == 'pull_request'
+        env: { BASE_REF: "${{ github.base_ref }}" }
+        run: |
+          pipx run diff-cover coverage/cobertura-coverage.xml \
+            --compare-branch="origin/$BASE_REF" --fail-under=90 \
+            --include 'packages/core/src/**'
+          pipx run diff-cover coverage/cobertura-coverage.xml \
+            --compare-branch="origin/$BASE_REF" --fail-under=80 \
+            --include 'site/worker/**'
+
+  worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/setup
+      - run: pnpm test:worker # @cloudflare/vitest-plugin, real workerd runtime
+
+  mutation:
+    needs: changes
+    if: github.event_name == 'pull_request' && needs.changes.outputs.core == 'true'
+    continue-on-error: true # make blocking once the score is stable (phase 5)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: ./.github/actions/setup
+      - env: { BASE_REF: "${{ github.base_ref }}" }
+        run: |
+          files=$(git diff --name-only --diff-filter=d "origin/$BASE_REF...HEAD" -- 'packages/core/src/**/*.ts' \
+            | grep -vE '\.(test|spec)\.ts$' | paste -sd, - || true)
+          [ -z "$files" ] && { echo "No changed core source files."; exit 0; }
+          pnpm test:mutation --mutate "$files"
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/setup
+      - run: pnpm build
+      - run: pnpm check:budgets # JS < 30 KB, images < 5 MB, no .wav/video
+      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with: { args: "--offline --no-progress 'site/dist/**/*.html'" }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with: { name: dist, path: site/dist, retention-days: 3 }
+
+  e2e:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: { contents: read }
+    # Browsers and their system packages ship in the image; `playwright install
+    # --with-deps` tends to hang on package downloads. Keep the tag equal to
+    # @playwright/test in package.json (Renovate groups both).
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --user 1001
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with: { name: dist, path: site/dist }
+      - run: pnpm test:e2e # Playwright against `astro preview`, Chromium + WebKit
+      - run: pnpm test:a11y # axe, WCAG 2.2 AA, every page and locale; critical/serious fail
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: failure()
+        with: { name: playwright-report, path: site/playwright-report/, retention-days: 7 }
+
+  ci-ok:
+    # The ONLY required check. Skipped jobs are fine; failures are not.
+    if: always()
+    # `mutation` joins this list once it is blocking (phase 5).
+    needs: [changes, release-source, content-guard, compliance, static, unit, worker, build, e2e]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - env: { RESULTS: "${{ join(needs.*.result, ' ') }}" }
+        run: |
+          echo "Job results: $RESULTS"
+          for r in $RESULTS; do
+            case "$r" in success|skipped) ;; *) echo "::error::A required job did not succeed"; exit 1 ;; esac
+          done
+
+  deploy-dev:
+    needs: ci-ok
+    # DEPLOYS_ENABLED stays false while the repo is private (stage A, docs/einrichtung.md)
+    if: vars.DEPLOYS_ENABLED == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: dev
+    permissions: { contents: read }
+    concurrency: { group: deploy-dev, cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/setup
+      - run: pnpm build
+      - id: wrangler
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: site
+          command: deploy --env dev
+      - name: Deployment summary
+        if: success()
+        env:
+          SITE_URL: ${{ vars.DEV_URL }}
+          VERSION_OUTPUT: ${{ steps.wrangler.outputs.command-output }}
+        run: |
+          version=$(printf '%s' "$VERSION_OUTPUT" | grep -Eo 'Version ID: [0-9a-f-]+' | head -1)
+          {
+            echo "### Deployed: dev site (Cloudflare Access)"
+            echo ""
+            echo "- URL: $SITE_URL"
+            echo "- Commit: \`${GITHUB_SHA::7}\` $(git log -1 --pretty=%s | head -c 120)"
+            echo "- ${version:-Version ID: see the wrangler log}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  verify-dev:
+    needs: deploy-dev
+    runs-on: ubuntu-latest
+    environment: dev
+    timeout-minutes: 15
+    permissions: { contents: read, statuses: write }
+    # Browsers and their system packages ship in the image; `playwright install
+    # --with-deps` tends to hang on package downloads. Keep the tag equal to
+    # @playwright/test in package.json (Renovate groups both).
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --user 1001
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/setup
+      - name: Playwright + header checks against the protected dev site
+        env:
+          BASE_URL: ${{ vars.DEV_URL }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+        run: pnpm test:e2e --project=deployed
+      - name: Mark commit as dev-verified
+        env:
+          DEV_URL: ${{ vars.DEV_URL }}
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0 JS action: runs inside the Playwright container, no gh CLI needed
+        with:
+          script: |
+            await github.rest.repos.createCommitStatus({
+              ...context.repo, sha: context.sha, state: 'success', context: 'dev-verified',
+              description: 'E2E + axe passed on the dev site', target_url: process.env.DEV_URL,
+            });
+
+  promote-content:
+    needs: verify-dev
+    if: vars.AUTO_PROMOTE_CONTENT == 'true'
+    permissions: { contents: write, pull-requests: write, actions: write, statuses: read }
+    uses: ./.github/workflows/promote-content.yml

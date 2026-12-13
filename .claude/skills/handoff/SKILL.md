@@ -1,0 +1,34 @@
+---
+name: handoff
+description: Take a Claude Design handoff bundle for an issue, file it under design/, and link it from the issue. Use after /po for any issue labelled needs-design, before /architect.
+disable-model-invocation: true
+allowed-tools: Read Grep Glob Bash(gh issue view *) Bash(gh issue comment *) Bash(gh issue edit *) Bash(git add *) Bash(git commit *) Bash(unzip *) Bash(ls *) Bash(mkdir *)
+---
+Input: the issue number and either a handoff bundle (from Claude Design →
+Export → "Hand off to Claude Code") or a downloaded ZIP path.
+
+1. Read the issue (`gh issue view <n>`). Determine the site
+   (`salonensemble` or `julia-werner`) and a short slug.
+2. Store the bundle unchanged in `design/<site>/<n>-<slug>/`. Never edit the
+   designer's files. If a folder for this issue exists, add the new version
+   as `v2/`, `v3/` … and keep the old ones.
+3. Write `design/<site>/<n>-<slug>/HANDOFF.md` (English):
+   - Claude Design project link and export date (ask me if unknown)
+   - Screens and breakpoints the bundle covers
+   - Every colour, font size and spacing value used that is NOT in the site's
+     tokens (`docs/reference.md`) — list them; do not invent new tokens
+   - Components it reuses vs. new components it implies
+   - Visitor-facing German text, copied exactly
+   - Anything the bundle leaves open (states, errors, empty lists, no-JS)
+4. Comment on the issue with the folder path and the open points. Add
+   acceptance criteria only with my confirmation, e.g. "AC-D1: at 390 px and
+   1280 px the page matches design/<site>/<n>-<slug>/ in layout, hierarchy and
+   tokens". Then replace the label `needs-design` with `ready-for-architect`.
+5. Commit only the design folder: `design(<site>): handoff for #<n>`.
+
+Rules:
+- The design is input, not code. Its HTML/CSS is never copied into the site
+  verbatim; the architect maps it to existing components and tokens.
+- New tokens or design-system changes need my approval, then go into the
+  site's token file in their own issue, followed by `/design-sync` so Claude
+  Design starts from the real system again.
