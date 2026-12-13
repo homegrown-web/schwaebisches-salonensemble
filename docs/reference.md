@@ -15,14 +15,14 @@ CLAUDE.md holds only the rules. This file holds the facts.
 | CMS | Sveltia CMS at `/admin/` on production, GitHub backend, **writes to branch `dev`**; OAuth handled by the site Worker |
 | Form | `POST /api/enquiry`, `send_email` binding locked to one verified address, `Reply-To` = sender |
 | Spam | Honeypot, minimum fill time, Cloudflare Turnstile |
-| Fonts | Bodoni Moda + Jost via the Astro Fonts API (Google provider, downloaded at build time), served from our own domain. Never Google Fonts at runtime |
+| Fonts | Bodoni Moda + Jost as woff2 files in `site/src/assets/fonts/` (from Fontsource, OFL-1.1), loaded with the Astro Fonts API `local` provider and served from our own domain. Nothing is fetched from Google, neither at build time nor at runtime |
 | Images | `astro:assets`, AVIF/WebP. Sveltia converts uploads to WebP, max 2400 px |
 | Video | YouTube via youtube-nocookie.com, two-click consent. Never in git |
 | Analytics | Cloudflare Web Analytics (cookieless). No cookies, no consent banner |
 | Packages | pnpm (version in `packageManager`), Node in `.nvmrc`; `minimumReleaseAge`, `allowBuilds` allow-list |
 | Updates | Renovate, weekly, `minimumReleaseAge` 3 days |
 | Core package | `packages/core` with `workspace:*` until phase 5; then its own repo `homegrown-web/core`, consumed as git dependency `github:homegrown-web/core#semver:^1.0.0`. The release workflow builds `dist` into each `v*` tag; a tag ruleset forbids moving or deleting tags. Changesets for versions and changelog. npm stays optional |
-| Licensing | Code MIT; content, photos, audio, design `LicenseRef-AllRightsReserved`; REUSE 3.x via `REUSE.toml`; dependency allow-list in `scripts/check-licenses.mjs` |
+| Licensing | Code MIT; content, photos, audio, design `LicenseRef-AllRightsReserved`; font files OFL-1.1 (site only, never in the core); REUSE 3.x via `REUSE.toml`; dependency allow-list in `scripts/check-licenses.mjs` |
 | Repos | Organisation `homegrown-web` (ADR 0005). Private until the skeleton stands, public before phase 3 (see `docs/einrichtung.md`). Never put secrets in them |
 
 ## Branches and environments (ADR 0001)
