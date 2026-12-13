@@ -17,6 +17,11 @@ site's UI strings.
 
 ## Workflow (every change)
 
+Shortcuts: `/feature` runs steps 1–7 in one go and stops only at my
+decisions (issue, design hand-off, plan, push/PR). `/small` is the short
+path for small changes: one combined issue-and-plan, one approval, then
+tests, review and PR. The steps below stay the rules for both.
+
 1. `/po` → GitHub issue with acceptance criteria. No code before they exist.
    Claude Design is optional: only new pages, new sections, new components
    or layout changes get the label `needs-design`. Small adjustments (text,
