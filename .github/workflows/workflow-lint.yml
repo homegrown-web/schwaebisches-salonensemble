@@ -18,4 +18,4 @@ jobs:
       - name: actionlint
         run: pipx run actionlint-py -color
       - name: zizmor (offline)
-        run: pipx run zizmor --offline .github/workflows
+        run: pipx run zizmor --offline --config .github/zizmor.yml .github/workflows

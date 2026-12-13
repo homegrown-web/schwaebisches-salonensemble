@@ -1,0 +1,11 @@
+# zizmor configuration (used by .github/workflows/workflow-lint.yml).
+#
+# self-repository recommends `uses: $/…` instead of `./…` for actions and
+# reusable workflows in this repository. actionlint does not accept `$/` yet
+# and fails on it, so this one audit is off. All other audits stay active.
+# Every job checks out the running commit into the default path, so `./`
+# resolves to the same code here.
+# Re-enable once actionlint accepts `$/`, then switch all `./` references.
+rules:
+  self-repository:
+    disable: true
