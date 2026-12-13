@@ -24,7 +24,11 @@ const REVIEWED = new Map([
   // ["package-name", "reason, date"],
 ]);
 
-/** true if an SPDX expression is satisfiable with allowed licences */
+/**
+ * true if an SPDX expression is satisfiable with allowed licences
+ * @param {string} expression
+ * @returns {boolean}
+ */
 function allowed(expression) {
   const expr = expression.replace(/[()]/g, " ").trim();
   if (/\sOR\s/i.test(expr)) return expr.split(/\s+OR\s+/i).some(allowed);

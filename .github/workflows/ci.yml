@@ -96,7 +96,7 @@ jobs:
         run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact # Renovate updates the tag
       - uses: ./.github/actions/setup
       - name: Dependency licences
-        run: pnpm licenses list --prod --json | node scripts/check-licenses.mjs
+        run: pnpm -r licenses list --prod --json | node scripts/check-licenses.mjs # -r: every workspace package
 
   static:
     runs-on: ubuntu-latest
