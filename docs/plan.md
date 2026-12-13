@@ -20,7 +20,7 @@ Jede Seite ist ein eigenes Repo mit eigenem Design; die Technik kommt aus einem 
 | Sprachen | Deutsch unter `/`, weitere Sprachen unter `/en/` usw.; jede Seite darf einsprachig bleiben |
 | Barrierefreiheit | Ziel WCAG 2.2 AA, geprüft in der CI, begründete Ausnahmen erlaubt |
 | Lizenzen | Code MIT; Inhalte, Fotos, Design alle Rechte vorbehalten; REUSE und Lizenzprüfung in der CI |
-| Namen | alles Technische englisch; Name der GitHub-Organisation noch offen (`homegrown-web`) |
+| Namen | alles Technische englisch; GitHub-Organisation `homegrown-web` |
 | Domain | Cloudflare Registrar, Inhaber ist die jeweilige Person oder Gruppe |
 | Kosten | nur Domains, rund 10 USD je .com und Jahr |
 
