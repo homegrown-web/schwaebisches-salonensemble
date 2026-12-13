@@ -14,6 +14,8 @@
     "test:a11y": "playwright test --pass-with-no-tests --grep @a11y"
   },
   "dependencies": {
+    "@fontsource-variable/bodoni-moda": "^5.3.1",
+    "@fontsource/jost": "^5.3.1",
     "@homegrown-web/core": "workspace:*"
   },
   "devDependencies": {

@@ -20,18 +20,3 @@ path = ["site/src/content/**", "site/public/uploads/**", "site/src/assets/**", "
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Schwäbisches Salonensemble"
 SPDX-License-Identifier = "LicenseRef-AllRightsReserved"
-
-# Font files: SIL Open Font License 1.1, taken unchanged from Fontsource
-# (@fontsource-variable/bodoni-moda 5.3.1, @fontsource/jost 5.3.1).
-# Listed after site/src/assets/** so these annotations win for the fonts.
-[[annotations]]
-path = ["site/src/assets/fonts/bodoni-moda/**"]
-precedence = "override"
-SPDX-FileCopyrightText = "2020 The Bodoni Moda Project Authors (https://github.com/indestructible-type/Bodoni)"
-SPDX-License-Identifier = "OFL-1.1"
-
-[[annotations]]
-path = ["site/src/assets/fonts/jost/**"]
-precedence = "override"
-SPDX-FileCopyrightText = "2020 The Jost Project Authors (https://github.com/indestructible-type/Jost)"
-SPDX-License-Identifier = "OFL-1.1"
