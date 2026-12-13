@@ -1,0 +1,74 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:best-practices",
+    ":semanticCommits",
+    "schedule:weekends"
+  ],
+  "timezone": "Europe/Berlin",
+  "minimumReleaseAge": "3 days",
+  "internalChecksFilter": "strict",
+  "lockFileMaintenance": {
+    "enabled": true,
+    "automerge": true
+  },
+  "packageRules": [
+    {
+      "description": "Dev tooling: minor/patch automerge once ci-ok is green",
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "matchCurrentVersion": "!/^0/",
+      "matchDepTypes": [
+        "devDependencies"
+      ],
+      "automerge": true
+    },
+    {
+      "description": "GitHub Actions: digests and minor/patch automerge",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest"
+      ],
+      "automerge": true
+    },
+    {
+      "description": "Majors wait two weeks and need a human",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "minimumReleaseAge": "14 days",
+      "automerge": false
+    },
+    {
+      "groupName": "vitest + cloudflare plugin",
+      "matchPackageNames": [
+        "vitest",
+        "@vitest/**",
+        "@cloudflare/vitest-plugin"
+      ]
+    },
+    {
+      "groupName": "astro",
+      "matchPackageNames": [
+        "astro",
+        "@astrojs/**"
+      ]
+    },
+    {
+      "groupName": "playwright",
+      "matchPackageNames": [
+        "@playwright/test",
+        "playwright",
+        "@axe-core/playwright",
+        "mcr.microsoft.com/playwright"
+      ],
+      "description": "Playwright npm package and container image move together (versions must match)"
+    }
+  ]
+}

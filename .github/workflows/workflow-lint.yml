@@ -1,0 +1,21 @@
+name: workflow-lint
+
+on:
+  pull_request:
+    paths: [".github/**"]
+
+permissions: {}
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v6
+        with: { persist-credentials: false }
+      # Pin both tool versions in phase 1 (e.g. actionlint-py==<x>, zizmor==<y>).
+      - name: actionlint
+        run: pipx run actionlint-py -color
+      - name: zizmor (offline)
+        run: pipx run zizmor --offline .github/workflows

@@ -1,0 +1,16 @@
+name: setup
+description: Install pnpm, Node (from .nvmrc) and dependencies with a frozen lockfile.
+inputs:
+  cache:
+    description: Use the pnpm store cache (never in publish jobs)
+    default: "true"
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v4 # Renovate pins to SHA
+    - uses: actions/setup-node@v6 # Renovate pins to SHA
+      with:
+        node-version-file: .nvmrc
+        cache: ${{ inputs.cache == 'true' && 'pnpm' || '' }}
+    - shell: bash
+      run: pnpm install --frozen-lockfile

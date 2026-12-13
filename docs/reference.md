@@ -1,0 +1,281 @@
+# Reference — read the section you need, when you need it
+
+CLAUDE.md holds only the rules. This file holds the facts.
+
+## Stack (decided)
+
+| Area | Choice |
+|---|---|
+| Framework | Astro 7, fully static output, no client framework |
+| Styling | Plain CSS with custom properties, component-scoped CSS. **No Tailwind.** |
+| Types | TypeScript `strict` + `noUncheckedIndexedAccess` |
+| Hosting | Cloudflare Workers with Static Assets (not Pages); wrangler env `dev` = separate Worker |
+| Worker | Runs only for `/api/*` (contact form) and `/oauth/*` (Sveltia login) via `assets.run_worker_first`. No other server code, no content API. Large downloads (Julia's press originals) come from a public R2 bucket on a subdomain, not through the Worker |
+| Deploy | GitHub Actions + Wrangler only |
+| CMS | Sveltia CMS at `/admin/` on production, GitHub backend, **writes to branch `dev`**; OAuth handled by the site Worker |
+| Form | `POST /api/enquiry`, `send_email` binding locked to one verified address, `Reply-To` = sender |
+| Spam | Honeypot, minimum fill time, Cloudflare Turnstile |
+| Fonts | Bodoni Moda + Jost via the Astro Fonts API, served from our own domain. Never Google Fonts at runtime |
+| Images | `astro:assets`, AVIF/WebP. Sveltia converts uploads to WebP, max 2400 px |
+| Video | YouTube via youtube-nocookie.com, two-click consent. Never in git |
+| Analytics | Cloudflare Web Analytics (cookieless). No cookies, no consent banner |
+| Packages | pnpm (version in `packageManager`), Node in `.nvmrc`; `minimumReleaseAge`, `allowBuilds` allow-list |
+| Updates | Renovate, weekly, `minimumReleaseAge` 3 days |
+| Core package | `packages/core` with `workspace:*` until phase 5; then its own repo `homegrown-web/core`, consumed as git dependency `github:homegrown-web/core#semver:^1.0.0`. The release workflow builds `dist` into each `v*` tag; a tag ruleset forbids moving or deleting tags. Changesets for versions and changelog. npm stays optional |
+| Licensing | Code MIT; content, photos, audio, design `LicenseRef-AllRightsReserved`; REUSE 3.x via `REUSE.toml`; dependency allow-list in `scripts/check-licenses.mjs` |
+| Repos | Organisation `homegrown-web` (ADR 0005). Private until the skeleton stands, public before phase 3 (see `docs/einrichtung.md`). Never put secrets in them |
+
+## Branches and environments (ADR 0001)
+
+| Branch | Receives | Deploys to | Protection |
+|---|---|---|---|
+| `feature/*`, `fix/*` | your commits | nothing (CI runs on the PR) | — |
+| `dev` (default) | squash-merged PRs, CMS content commits | dev site (Cloudflare Access, `noindex`) | PR + `ci-ok`; CMS team may push content only |
+| `main` | merge commits from `dev` only | production | PR from `dev` + `ci-ok` + `dev-verified` |
+
+- `dev` deploys only after `ci-ok`. `dev-verified` is a commit status set after
+  Playwright + axe + header checks pass against the deployed dev site.
+- `dev` → `main` always as a merge commit. Hotfixes also go through `dev`.
+- The dev Worker sends form mails only to the maintainer with a `[DEV]`
+  subject prefix and uses separate Turnstile keys.
+
+## Repository layout (phase 1)
+
+```
+.claude/           agents, skills, hooks, settings (committed)
+.github/           workflows, renovate.json, PR template
+packages/core/     shared technology only
+site/              Salonensemble site: components, styles, content, pages
+design/            design reference — read only, never imported by code
+docs/              plan.md, reference.md, adr/, GLOSSARY.md, einrichtung.md
+```
+
+Core (`packages/core`) contains: content schemas (Zod) plus the matching
+Sveltia field definitions from one source; calendar module; media module; form
+handler; OAuth routes; SEO (meta, OG, sitemap, JSON-LD, `llms.txt`); unstyled
+building blocks (two-click video, gallery/lightbox, audio player, form fields,
+event list); the reusable CI workflow. Package name `@homegrown-web/core`.
+
+## Design source (Salonensemble)
+
+- Binding: `design/salonensemble/Startseite - hell.dc.html` (Claude Design
+  export, 11 Dec 2026). Screenshots: `design/salonensemble/reference/*.png`.
+- The `.dc.html` runs on a Claude Design React runtime (`support.js`). Use it
+  for copy, spacing, structure and the data arrays — not as code.
+- Its arrays (cases, quotes, tracks, programs, refRows, facts, steps, members,
+  reassure) become content collections.
+- No migration of the WordPress site: structure and texts come from this
+  design only. The old site is backed up once (export, media, URL list) and
+  is only a source for photos or audio the design refers to.
+- Texts from the design are drafts until an ensemble author confirms them;
+  they get `draft: true` in front matter until then.
+
+| Token | Value | Use |
+|---|---|---|
+| page | `#FFFFFF` | background |
+| surface | `#F7F1E8` | bands, form area, footer |
+| text | `#2B241F` | body; tints as `rgba(43,36,31,…)` |
+| accent | `#8A6A2E` | eyebrows, prices, focus ring |
+| action | `#94191B` | buttons, selected chips |
+| link | `#7C1618` | links |
+| gold-on-photo | `#E8B84B` | hero wordmark over the image |
+| ivory | `#F0E7DA` | text on dark/photo areas |
+
+Page order: header → hero → fact band → occasions & prices (5 cards) →
+quotes → short enquiry (4 fields) → listen (video + 3 tracks + 3 programs) →
+references → terms & process → ensemble (8 members) → full enquiry form →
+footer, plus a sticky mobile CTA bar.
+
+The ensemble's signature — players swap parts mid-programme — is a deliberate
+motif. Do not optimise it away.
+
+## Scope of the core (ADR 0004)
+
+- Sites: artists (Salonensemble, Julia Werner) and other small,
+  mostly-static sites (e.g. a local farm selling rapeseed oil).
+- Core modules: layout primitives, SEO/structured data, contact form, media,
+  calendar, gallery, press area; later products, opening hours, directions
+  (schema.org `LocalBusiness`, `Product`). Each module optional per site.
+- Out of scope: checkout, payment, stock, customer accounts. Sales =
+  enquiry form or an external payment link / shop service.
+- Editors: Sveltia (GitHub account) or Pages CMS (email invite), per site.
+- Third-party sites need a written maintenance agreement and an exit path
+  (export, handover doc) before go-live.
+
+## Internationalisation (ADR 0005)
+
+- Astro i18n routing: `defaultLocale: "de"`, `prefixDefaultLocale: false`;
+  further locales per site under `/<locale>/`. A site may have one locale.
+- Content: one folder per locale per collection
+  (`src/content/<collection>/<locale>/…`); Sveltia `i18n` with
+  `structure: multiple_folders`. A missing translation means the page does
+  not exist in that locale; no machine fallback text.
+- Slugs are translated (`/ensemble/` ↔ `/en/ensemble/`, `/anfrage/` ↔
+  `/en/enquiry/`); a translation key in front matter links the versions.
+- Core provides: locale-aware date, time and number formatting (`Intl`),
+  `<html lang>`, `hreflang` alternates plus `x-default`, sitemap alternates,
+  a language switch that links to the translated page (or the locale home),
+  and default UI strings (de, en) for its blocks, overridable per site.
+- Form: labels and messages per locale; the mail to the owner states the
+  visitor's locale. iCal and JSON outputs carry the language.
+- Not now: right-to-left scripts, per-locale domains, translation tooling.
+
+## Accessibility (ADR 0005)
+
+Target: WCAG 2.2 level AA, the basis of BITV 2.0. A strong goal, not a legal
+duty for these sites (no public body; an information site is not a service
+under the BFSG; micro-enterprises are exempt). Re-check per client if one
+sells to consumers online and has 10+ staff or > €2 M turnover.
+
+Gate in CI (`pnpm test:a11y`, part of `ci-ok`): axe with the tags `wcag2a`,
+`wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa` on every built page in every
+locale. `critical` and `serious` findings fail; `moderate` and `minor` are
+reported. Exceptions only in `tests/a11y-exceptions.ts`, each with rule,
+page, reason and issue link — that is the "not mandatory" escape hatch.
+
+Token contrast: each site has a unit test listing its text/background token
+pairs; ≥ 4.5:1 for body text, ≥ 3:1 for large text and UI borders.
+Decorative pairs are listed as such.
+
+Manual, before go-live and for new page types: keyboard-only pass (skip
+link, visible focus, order), one screen-reader pass (VoiceOver or NVDA),
+zoom to 200 % and 400 % width reflow, `prefers-reduced-motion`.
+
+Never: accessibility overlay widgets, colour as the only signal, text in
+images, autoplaying media with sound.
+
+### Form and UI patterns (reference: KERN UX-Standard, not a dependency)
+
+Borrow the patterns, not the code or the look:
+- Visible label for every field; never placeholder as label. One column.
+- Mark optional fields "(optional)" instead of starring required ones.
+- Hint text linked with `aria-describedby`; correct `type`, `inputmode`
+  and `autocomplete` (name, email, tel).
+- On error: error summary at the top (heading, focus moves there, links to
+  the fields) plus the message at each field; keep all entered values.
+- Validation on submit, not while typing. Server-side validation in the
+  Worker is the truth; without JavaScript the Worker returns the form page
+  with the same summary.
+- Success page or message that says what happens next and when.
+- Buttons say what they do ("Anfrage senden"), links say where they go.
+- Plain language in all microcopy; short sentences; no jargon.
+
+## Editorial work (ADR 0006)
+
+- Two separate roles. Authors (artists, business owners) write and publish
+  texts; development builds and maintains the site. Neither needs the other
+  for their daily work.
+- Authors write with any AI tool they like. Their style profile lives in a
+  private repo per site, `homegrown-web/<site>-editorial` (plain Markdown,
+  tool-agnostic): `voice.md` (tone, audiences, terms, no-gos, banned AI
+  phrases, facts that must not be invented) and `examples/` (texts that
+  worked). Authors edit it in the GitHub web editor or ask for changes; in
+  Claude they attach it to a project of their own account.
+- No personal data in the editorial repo (no subscriber lists, contacts,
+  fees).
+- Publishing: authors enter texts in Sveltia (`/admin/`). Content-only
+  commits pass the content guard and CI (schema, a11y, links) and are
+  promoted to `main` automatically once `AUTO_PROMOTE_CONTENT=true` for the
+  site. A failing check notifies development, not the author.
+- Blog: optional collection `blog` per locale, added per site when needed.
+- Not now: prompt libraries, skill marketplace, newsletter, automatic
+  posting to Instagram.
+
+## Design workflow (Claude Design ↔ Claude Code)
+
+- Source of truth: tokens and components in the repo. `/design-sync` pulls
+  them into Claude Design after every merged change to them.
+- Claude Design is optional. Small adjustments (text, images, spacing or
+  colour within tokens, variants of existing components, bug fixes) go
+  straight from `/po` to `/architect`, with a screenshot or sketch in the
+  issue if useful.
+- New page, section, component, layout or token: label `needs-design` → design in Claude
+  Design → Export → "Hand off to Claude Code" → `/handoff` stores the bundle
+  in `design/<site>/<issue>-<slug>/` with `HANDOFF.md` → `/architect`.
+- Bundles are input only, never copied into `site/`. Versions stay side by
+  side (`v2/`, …). All of `design/**` is `LicenseRef-AllRightsReserved`.
+- Site owners (artists, clients) review designs in Claude Design via a
+  share link, not on GitHub.
+
+## Content rules
+
+- Form chips are real radio inputs; the form works without JavaScript.
+  "Hochzeit anfragen" etc. preselect the occasion via URL parameter.
+- Both forms post to the same endpoint; a hidden field tells them apart.
+- Person has an optional `website` field (two members link to own sites).
+- Eight members; Achim Blech (drums) and Lena Thanner (violin) are new. The
+  design still says "2–6 Musiker:innen" and the line-up choice ends at
+  "Sextett" — ask before changing either.
+- Items marked `*` in the design are unconfirmed. Keep the marker.
+
+## Redirects (301)
+
+Only so that old links and search results keep working; no old content moves.
+
+| Old | New |
+|---|---|
+| `/das-ensemble/` | `/#ensemble` |
+| `/repertoire/` | `/#hoeren` |
+| `/galerie/` | `/#referenzen` |
+| `/kontakt/` | `/#anfrage` |
+| `/impressum/datenschutz/` | `/datenschutz/` |
+
+`/impressum/` keeps its path.
+
+## Playwright and CI conventions
+
+- Browser jobs run in `mcr.microsoft.com/playwright:v<version>-noble` (user
+  1001). Never `playwright install --with-deps` in CI: it hangs on package
+  downloads. `@playwright/test` is pinned exactly (no `^`) to the image tag;
+  Renovate updates both in one PR.
+- No `gh` CLI inside that container: GitHub API calls there use
+  `actions/github-script`.
+- Projects: `mobile` 390×844 (touch) and `desktop` 1280×800 in Chromium; in
+  CI additionally WebKit for the layout and navigation specs (iPhone Safari
+  matters for this audience). Locally Chromium is enough (`PW_WEBKIT=1` to
+  add WebKit).
+- In CI: `forbidOnly`, 1 retry, 2 workers, reporters `github` + `html`
+  (report uploaded only on failure, kept 7 days). `trace: 'on-first-retry'`:
+  a flaky test leaves a trace in the report, a green run costs nothing.
+- `serviceWorkers: 'block'` in the Playwright config, so a future service
+  worker can never serve tests a cached page.
+- Deploy jobs write URL, commit and Worker version ID to the run page
+  (`$GITHUB_STEP_SUMMARY`). `webServer` builds and
+  runs `astro preview`; `reuseExistingServer` only locally.
+- Every job has `timeout-minutes`. Coverage summary goes to the run page
+  (`$GITHUB_STEP_SUMMARY`).
+- No test sharding while the repo is private: each extra job costs setup
+  minutes from the monthly Actions budget.
+- No custom password protection in the Worker: the dev site uses Cloudflare
+  Access. `preview_urls: false` so old versions never get public URLs.
+
+## Security details
+
+- Cloudflare token and account ID in GitHub Environments `dev` and
+  `production`; Access service token in `dev`; OAuth and Turnstile secrets as
+  Worker secrets.
+- Actions pinned to SHAs; `permissions: {}` at workflow level;
+  `persist-credentials: false`; no `pull_request_target`.
+- `_headers`: CSP, HSTS, `X-Content-Type-Options`, `Referrer-Policy`,
+  `Permissions-Policy`, `frame-ancestors 'none'`; `X-Robots-Tag: noindex` for
+  the dev host and every `*.workers.dev` host.
+- Form: size limit, rate limit, validated `Reply-To`, input only in the mail
+  body, no logging of form contents. OAuth: `state` check, own-domain callback.
+- `/.well-known/security.txt`.
+
+## Quality gates (CI, required check `ci-ok`)
+
+`astro check`, lint, typecheck, unit tests + diff-cover (≥ 90 % changed lines
+in core, ≥ 80 % in the Worker), Worker contract tests, mutation tests on
+changed core files (non-blocking at first), build with size budget (mobile LCP
+< 2.5 s, < 30 KB JS), rejects images over 5 MB and any `.wav`/video file,
+Playwright, axe (`test:a11y`, WCAG 2.2 AA, see Accessibility), link check, release-source check. Job `compliance`:
+`reuse lint`, dependency licences against the allow-list, gitleaks over the
+full history. Deploy jobs run only when the repo variable
+`DEPLOYS_ENABLED=true` (stage B, public repo).
+
+## Never commit
+
+WAV or video files, original photos above 2400 px, the 26 MB Claude Design
+bundle, dark design variants, screenshots or sketches from the export, `.env`
+or `.dev.vars` files.

@@ -1,0 +1,76 @@
+# Production deploy. Runs on every merge into main (only merge commits from
+# dev, which already passed ci-ok and dev-verified) and on dispatch from
+# nightly.yml / promote-content.yml.
+name: deploy-prod
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency: { group: deploy-prod, cancel-in-progress: false }
+
+env:
+  TZ: Europe/Berlin
+
+jobs:
+  deploy:
+    if: vars.DEPLOYS_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v6
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/setup
+      - run: pnpm build
+      - run: pnpm check:budgets
+      - id: wrangler
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: site
+          command: deploy
+      - name: Deployment summary
+        if: success()
+        env:
+          SITE_URL: ${{ vars.PROD_URL }}
+          VERSION_OUTPUT: ${{ steps.wrangler.outputs.command-output }}
+        run: |
+          version=$(printf '%s' "$VERSION_OUTPUT" | grep -Eo 'Version ID: [0-9a-f-]+' | head -1)
+          {
+            echo "### Deployed: production"
+            echo ""
+            echo "- URL: $SITE_URL"
+            echo "- Commit: \`${GITHUB_SHA::7}\` $(git log -1 --pretty=%s | head -c 120)"
+            echo "- ${version:-Version ID: see the wrangler log}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  smoke:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: { contents: read, issues: write }
+    # Playwright image: browsers preinstalled (no `playwright install --with-deps`).
+    # Tag must equal @playwright/test; Renovate groups both.
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --user 1001
+    steps:
+      - uses: actions/checkout@v6
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/setup
+      - env: { BASE_URL: "${{ vars.PROD_URL }}" }
+        run: pnpm test:e2e --project=smoke # read-only checks, never submits the form
+      - if: failure()
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            await github.rest.issues.create({ ...context.repo,
+              title: `Production smoke test failed (${context.sha.slice(0, 7)})`,
+              body: `See ${run}. Roll back with: wrangler rollback (CI) or revert the release merge.` });

@@ -1,0 +1,54 @@
+# Phase 2 (enable with repository variable AUTO_PROMOTE_CONTENT=true):
+# when dev was deployed and verified and the only difference between main
+# and dev is content (CMS edits), promote it to production automatically.
+# As soon as code is pending on dev, content waits for the next /release.
+name: promote-content
+
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [dev]
+
+permissions: {}
+
+jobs:
+  promote:
+    if: >-
+      vars.AUTO_PROMOTE_CONTENT == 'true' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: { contents: write, pull-requests: write, actions: write, statuses: read }
+    concurrency: { group: promote, cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@v6
+        with: { fetch-depth: 0, persist-credentials: false }
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          git fetch origin main dev
+          if [ "$(git rev-parse origin/dev)" != "$RUN_SHA" ]; then
+            echo "dev moved on since this run; the next run decides."; exit 0
+          fi
+          state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$RUN_SHA/status" --jq '.statuses[] | select(.context=="dev-verified") | .state' | head -n1)
+          [ "$state" = "success" ] || { echo "dev-verified missing"; exit 0; }
+          changed=$(git diff --name-only origin/main...origin/dev)
+          [ -n "$changed" ] || { echo "Nothing to promote."; exit 0; }
+          if printf '%s\n' "$changed" | grep -qvE '^site/src/content/|^site/public/uploads/'; then
+            echo "Code is pending on dev; content waits for /release."; exit 0
+          fi
+          echo "promote=true" >> "$GITHUB_OUTPUT"
+      - if: steps.check.outputs.promote == 'true'
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        run: |
+          if ! gh pr view dev --json state --jq .state 2>/dev/null | grep -q OPEN; then
+            gh pr create --base main --head dev --title "Content $(date +%F)" \
+              --body "Automatic content-only promotion after dev-verified."
+          fi
+          gh pr merge dev --merge
+          # Merges made with GITHUB_TOKEN do not trigger push workflows, so start the deploy explicitly.
+          gh workflow run deploy-prod.yml --ref main

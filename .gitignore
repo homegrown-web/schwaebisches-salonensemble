@@ -1,0 +1,25 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+coverage/
+reports/
+test-results/
+playwright-report/
+.stryker-tmp/
+
+# secrets — never commit
+.env
+.env.*
+.dev.vars
+*.dev.vars
+
+# Claude Code: personal settings and session state
+.claude/settings.local.json
+.claude/state/
+
+# media that must not enter git
+*.wav
+*.mp4
+*.mov
+*.m4v

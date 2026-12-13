@@ -1,0 +1,14 @@
+# Skeleton for pnpm-workspace.yaml (pnpm 11+ syntax; onlyBuiltDependencies is gone).
+packages:
+  - "packages/*"
+  - "site"
+
+minimumReleaseAge: 4320 # minutes = 3 days (pnpm default is 1 day)
+minimumReleaseAgeExclude:
+  - "@kuenstlerseiten/*" # our own package, once published
+
+strictDepBuilds: true # default since pnpm 11; listed for clarity
+allowBuilds:
+  esbuild: true
+  sharp: true
+  workerd: true

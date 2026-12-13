@@ -1,0 +1,22 @@
+# Licensing of every file, per the REUSE specification (https://reuse.software).
+# `reuse lint` runs in CI. Source files in packages/core also carry SPDX headers,
+# because they get copied into other projects.
+version = 1
+
+[[annotations]]
+path = "**"
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Matthias Werner"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["design/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Schwäbisches Salonensemble"
+SPDX-License-Identifier = "LicenseRef-AllRightsReserved"
+
+[[annotations]]
+path = ["site/src/content/**", "site/public/uploads/**", "site/src/assets/**", "site/public/audio/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Schwäbisches Salonensemble"
+SPDX-License-Identifier = "LicenseRef-AllRightsReserved"
