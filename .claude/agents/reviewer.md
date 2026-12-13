@@ -32,7 +32,7 @@ Check, in this order, and quote file:line for every finding:
 6. Budgets: new client JS, image sizes, new dependencies (justified?).
 7. Accessibility: semantic HTML, heading order, labels, focus, contrast via
    tokens, form patterns from `docs/reference.md` (Accessibility). New
-   entries in `tests/a11y-exceptions.ts` without reason and issue link are
+   entries in `site/tests/a11y-exceptions.ts` without reason and issue link are
    BLOCKING.
 8. Language and i18n: code/comments English; no visitor text hard-coded in
    components; every visitor string exists for each of the site's locales;
