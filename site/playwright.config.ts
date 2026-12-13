@@ -61,6 +61,8 @@ export default defineConfig({
         ...devices["Desktop Chrome"],
         ...chromium,
         baseURL: BASE_URL,
+        // Traces would record the Access secret from the headers below.
+        trace: "off",
         extraHTTPHeaders: {
           "CF-Access-Client-Id": process.env["CF_ACCESS_CLIENT_ID"] ?? "",
           "CF-Access-Client-Secret": process.env["CF_ACCESS_CLIENT_SECRET"] ?? "",
