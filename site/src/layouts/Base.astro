@@ -3,7 +3,7 @@ import { Font } from "astro:assets";
 import { siteConfig } from "../site.config";
 // Inlined verbatim so tokens keep their documented values (the CSS minifier
 // would shorten #ffffff to #fff).
-import tokens from "../styles/tokens.css?raw";
+import tokensSource from "../styles/tokens.css?raw";
 
 interface Props {
   /** Locale of the page; defaults to the site's default locale. */
@@ -11,6 +11,8 @@ interface Props {
 }
 
 const { lang = siteConfig.defaultLocale } = Astro.props;
+// Developer comments stay out of the page.
+const tokens = tokensSource.replace(/\/\*[\s\S]*?\*\//g, "").trim();
 ---
 
 <!doctype html>
