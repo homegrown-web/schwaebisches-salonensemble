@@ -1,34 +1,28 @@
-# Phase 2 (enable with repository variable AUTO_PROMOTE_CONTENT=true):
-# when dev was deployed and verified and the only difference between main
-# and dev is content (CMS edits), promote it to production automatically.
-# As soon as code is pending on dev, content waits for the next /release.
+# Enabled with repository variable AUTO_PROMOTE_CONTENT=true. Called by
+# ci.yml after verify-dev succeeded on a push to dev (no workflow_run trigger:
+# zizmor flags it as dangerous). When the only difference between main and
+# dev is content (CMS edits), promote it to production automatically. As soon
+# as code is pending on dev, content waits for the next /release.
 name: promote-content
 
 on:
-  workflow_run:
-    workflows: [ci]
-    types: [completed]
-    branches: [dev]
+  workflow_call:
 
 permissions: {}
 
 jobs:
   promote:
-    if: >-
-      vars.AUTO_PROMOTE_CONTENT == 'true' &&
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.event != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions: { contents: write, pull-requests: write, actions: write, statuses: read }
     concurrency: { group: promote, cancel-in-progress: false }
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with: { fetch-depth: 0, persist-credentials: false }
       - id: check
         env:
           GH_TOKEN: ${{ github.token }}
-          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_SHA: ${{ github.sha }}
         run: |
           git fetch origin main dev
           if [ "$(git rev-parse origin/dev)" != "$RUN_SHA" ]; then
