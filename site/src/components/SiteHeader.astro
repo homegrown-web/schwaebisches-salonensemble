@@ -11,11 +11,6 @@ interface Props {
 const { lang, name } = Astro.props;
 const t = ui[lang].header;
 
-// The wordmark sets the last word apart; the link keeps the full name.
-const split = name.lastIndexOf(" ");
-const lead = split > 0 ? name.slice(0, split) : "";
-const last = name.slice(split + 1);
-
 // Section anchors of the home page, in page order. Absolute, so the links
 // also work from other pages. Locale prefixes come with a second locale.
 const sections = [
@@ -31,8 +26,7 @@ const sections = [
     {t.skipLink}
   </a>
   <a class="wordmark" href="/#top">
-    {lead && `${lead} `}
-    <span>{last}</span>
+    {name}
   </a>
   <nav aria-label={t.navLabel}>
     <ul>
@@ -89,7 +83,6 @@ const sections = [
     white-space: nowrap;
   }
 
-  /* Inline block, not flex: a flex container would drop the space between the words. */
   .wordmark {
     display: inline-block;
     line-height: 1.62;
@@ -99,10 +92,6 @@ const sections = [
     font-size: clamp(0.9375rem, 1.4vw, 1.1875rem);
     letter-spacing: 0.03em;
     color: var(--color-text);
-  }
-
-  .wordmark span {
-    color: var(--color-accent);
   }
 
   ul {
