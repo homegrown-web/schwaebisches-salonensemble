@@ -1,0 +1,22 @@
+{
+  "adr": "docs/adr/0007-licence-allow-list.md",
+  "blueOakListVersion": "15.0.0",
+  "licenses": [
+    { "id": "BlueOak-1.0.0", "basis": "blue-oak", "rating": "Model" },
+    { "id": "MIT", "basis": "blue-oak", "rating": "Silver" },
+    { "id": "ISC", "basis": "blue-oak", "rating": "Silver" },
+    { "id": "BSD-2-Clause", "basis": "blue-oak", "rating": "Silver" },
+    { "id": "Apache-2.0", "basis": "blue-oak", "rating": "Silver" },
+    { "id": "MIT-0", "basis": "blue-oak", "rating": "Bronze" },
+    { "id": "0BSD", "basis": "blue-oak", "rating": "Bronze" },
+    { "id": "BSD-3-Clause", "basis": "blue-oak", "rating": "Bronze" },
+    { "id": "CC0-1.0", "basis": "blue-oak", "rating": "Bronze" },
+    { "id": "Unlicense", "basis": "blue-oak", "rating": "Bronze" },
+    {
+      "id": "OFL-1.1",
+      "basis": "reason",
+      "reason": "Font licence, not covered by the Blue Oak list; allows serving the fonts with any software (ADR 0007, point 4). Site fonts only."
+    }
+  ],
+  "reviewed": []
+}
