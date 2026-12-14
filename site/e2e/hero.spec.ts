@@ -4,7 +4,7 @@ import { readEntry, text } from "../tests/content";
 import { siteConfig } from "../src/site.config";
 import { tabTo } from "./support/keyboard";
 
-// Expected texts come from the content entry, which authors change in the CMS
+// Expected texts come from the content entry, which the authors change
 // (ADR 0006, issue #19); the wordmark is the site name. The entry is read
 // inside each test, so an unreadable entry fails the tests that need it, not
 // the listing of every spec.

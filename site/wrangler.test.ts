@@ -9,8 +9,8 @@ const config = JSON.parse(raw) as {
 };
 
 describe("wrangler.jsonc", () => {
-  it("runs the Worker first only for /api/* and /oauth/*", () => {
-    expect(config.assets?.run_worker_first).toEqual(["/api/*", "/oauth/*"]);
+  it("runs the Worker first only for /api/* (AC1)", () => {
+    expect(config.assets?.run_worker_first).toEqual(["/api/*"]);
   });
 
   it("serves the static 404 page for unknown URLs", () => {

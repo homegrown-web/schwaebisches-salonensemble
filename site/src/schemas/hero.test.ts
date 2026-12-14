@@ -27,7 +27,7 @@ const TEXT_FIELDS = [
   "imageAlt",
 ] as const;
 
-// Visitor texts come from the content entry: authors change them in the CMS
+// Visitor texts come from the content entry: the authors change them
 // (ADR 0006, issue #19), so the tests read them instead of retyping them.
 // Read inside the tests, so an unreadable entry fails only the tests using it.
 const readHeroEntry = () => readEntry(new URL("../content/hero/de/hero.yaml", import.meta.url));
