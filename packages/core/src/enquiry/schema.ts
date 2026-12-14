@@ -1,0 +1,66 @@
+// SPDX-FileCopyrightText: 2026 Matthias Werner
+// SPDX-License-Identifier: MIT
+
+import type { z } from "zod";
+
+/** Maximum length in characters of each text field; forms use them as `maxlength`. */
+export const ENQUIRY_LIMITS = {
+  name: 100,
+  email: 254,
+  date: 100,
+  place: 150,
+  guests: 50,
+  message: 2000,
+} as const;
+
+/** The values a site allows for its choice fields. Option values, not labels. */
+export interface EnquiryOptions {
+  /** Occasion slugs, e.g. `hochzeit`. */
+  readonly occasions: readonly string[];
+  /** Budget range values. */
+  readonly budgets: readonly string[];
+  /** Line-up values. */
+  readonly lineUps: readonly string[];
+  /** Locales the site serves; the enquiry names the visitor's locale. */
+  readonly locales: readonly string[];
+}
+
+/** The two forms that post to the endpoint. */
+export type EnquiryKind = "full" | "short";
+
+/** Short form: four required fields. */
+export interface ShortEnquiry {
+  readonly kind: "short";
+  readonly locale: string;
+  readonly occasion: string;
+  readonly date: string;
+  readonly place: string;
+  readonly email: string;
+}
+
+/** Full form: the short form's fields plus contact, details and an optional message. */
+export interface FullEnquiry {
+  readonly kind: "full";
+  readonly locale: string;
+  readonly occasion: string;
+  readonly date: string;
+  readonly place: string;
+  readonly name: string;
+  readonly email: string;
+  readonly guests?: string | undefined;
+  readonly budget?: string | undefined;
+  readonly lineUp?: string | undefined;
+  readonly message?: string | undefined;
+}
+
+/** A validated enquiry of either form. */
+export type Enquiry = ShortEnquiry | FullEnquiry;
+
+/**
+ * Builds the shared enquiry schema, discriminated on `kind`. Text fields are
+ * trimmed; an empty optional field counts as absent.
+ */
+export function createEnquirySchema(options: EnquiryOptions): z.ZodType<Enquiry> {
+  void options;
+  throw new Error("not implemented");
+}
