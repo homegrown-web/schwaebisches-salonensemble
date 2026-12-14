@@ -28,12 +28,15 @@ begrenzt (grob 50 volle CI-Läufe). Deshalb:
 5. Billing → Spending limit für Actions auf **0 $** lassen. Ist das Budget
    aufgebraucht, stoppt CI bis zum Monatsanfang, statt Geld zu kosten.
 6. Ersatz für die fehlenden Schutzregeln:
-   - Claude Code darf `dev`/`main` nicht pushen (`.claude/settings.json`).
+   - Claude Code darf `dev`/`main` nicht pushen (`.claude/settings.json`
+     und der Hook `.claude/hooks/guard-bash.sh`). Das ist nur clientseitig;
+     für den Autopilot deshalb Stufe B vorziehen (unten).
    - Du mergst nur PRs mit grünem `ci-ok` – Disziplin statt Ruleset.
    - Der Job `compliance` sucht mit gitleaks in der **ganzen Historie** nach
      Secrets; das muss grün sein, bevor das Repo öffentlich wird.
 7. Lokal prüfen statt Dev-Site: `pnpm build && pnpm preview`.
-8. Labels anlegen: `needs-design`, `ready-for-architect`, `small`, `content`
+8. Labels anlegen: `needs-design`, `ready-for-architect`, `small`, `content`,
+   `autopilot`
    (Issues → Labels oder `gh label create`).
 9. Minuten sparen: kleine, fertige PRs statt vieler Zwischen-Pushes; Mutation
    und E2E laufen ohnehin nur, wenn ihre Pfade betroffen sind.
@@ -48,6 +51,12 @@ begrenzt (grob 50 volle CI-Läufe). Deshalb:
 4. Keine personenbezogenen Daten im Repo.
 
 ### Stufe B – öffentlich, mit Deployments (ab Phase 3)
+
+**Vorziehen für den Autopilot (`/feature auto`):** Punkte 1–4, 7 und 8
+sofort erledigen, Punkte 5, 6 und 9 erst mit den Deployments.
+`DEPLOYS_ENABLED` bleibt `false`, bis Cloudflare eingerichtet ist. Wichtig:
+Die Claude-App und dein eigenes Konto stehen in **keiner** Bypass-Liste,
+sonst schützt das Ruleset nicht gegen Pushes aus einer Claude-Session.
 
 1. Vorher: `compliance` grün (REUSE, Lizenzen, gitleaks über die Historie),
    README und `SECURITY.md` vorhanden. Dann Settings → Danger Zone →
