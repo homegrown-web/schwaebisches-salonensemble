@@ -89,9 +89,12 @@ left in place (documentation) or moves into the template or core later.
 | Worker tests for `/oauth/` | `site/worker/index.test.ts`, `site/worker/index.worker.test.ts`, `site/wrangler.test.ts` | Remove the `/oauth/` cases; these are locked tests, changed only with `Test-Change-Approved` |
 | Setup: editor team and ruleset bypass | `docs/einrichtung.md`: stage B step 4 (bypass `redaktion` on `dev`) and step 9 (team `redaktion`) | Remove for the Ensemble; keep for template/core as a step for sites with a CMS |
 | Setup: `AUTO_PROMOTE_CONTENT` | `docs/einrichtung.md`, stage B step 6 | Remove for the Ensemble; keep for template/core |
-| Setup: editorial repo | `docs/einrichtung.md`, "Redaktion" | Keep: the style profile does not depend on the CMS (ADR 0006) |
+| Setup: editorial repo | `docs/einrichtung.md`, "Redaktion" steps 1, 2 and 4 | Keep: the style profile does not depend on the CMS (ADR 0006) |
+| Setup: team `redaktion` for authors | `docs/einrichtung.md`, "Redaktion" step 3 | Remove for the Ensemble (no team without a CMS); keep for template/core |
+| Setup: "CMS" before phase 3 | `docs/einrichtung.md`, introduction ("Spätestens vor Phase 3 (CMS, …)") | Remove |
 | README | `README.md`, the CMS sentences in the introduction and in the workflow section | Remove |
-| Sveltia snapshot rule | `CLAUDE.md` (Hard rules), `.claude/rules/testing.md` | Keep for template/core; reword to "where a site has a CMS" when the Ensemble parts are removed |
+| Sveltia snapshot rule | `CLAUDE.md` (Hard rules), `.claude/rules/testing.md`, `.claude/agents/tester.md` | Keep for template/core; reword to "where a site has a CMS" when the Ensemble parts are removed |
 | "Change through the CMS" | `.claude/rules/testing.md`, rule on editorial content | Reword: content changes through the authors (CMS or PR) |
+| Test comments naming the CMS as the way texts change | `site/src/schemas/hero.test.ts`, `site/e2e/hero.spec.ts`, `site/tests/content.ts`, `site/tests/content.test.ts` | Reword to "the authors"; locked tests, changed only with `Test-Change-Approved` |
 | PO interview questions about editors | `.claude/skills/po/SKILL.md` | Keep: they apply to Julia; the answer "no CMS" is valid |
 | CMS in earlier ADRs | ADR 0001 (CMS writes to `dev`, content guard, promotion), ADR 0004 (editor login per site) | Keep: they hold for sites with a CMS; this ADR scopes them |

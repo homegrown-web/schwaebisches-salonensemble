@@ -174,7 +174,7 @@ Jede Seite kann mehrsprachig werden, ohne dass sich Aufbau oder Code ändern. Ba
 
 - Deutsch liegt unter `/`, weitere Sprachen unter `/<sprache>/`, etwa `/en/`. Eine Seite darf einsprachig bleiben.
 - Adressen werden übersetzt, etwa `/anfrage/` und `/en/enquiry/`; ein Schlüssel im Inhalt verbindet die Fassungen.
-- Inhalte liegen je Sammlung und Sprache in eigenen Ordnern; Sveltia pflegt sie nebeneinander. Fehlt eine Übersetzung, gibt es die Seite in dieser Sprache nicht. Es gibt keine automatischen Ersatztexte.
+- Inhalte liegen je Sammlung und Sprache in eigenen Ordnern; auf Seiten mit CMS pflegt Sveltia sie nebeneinander. Fehlt eine Übersetzung, gibt es die Seite in dieser Sprache nicht. Es gibt keine automatischen Ersatztexte.
 - Komponenten enthalten keine Texte. Besuchertexte kommen aus den Inhalten oder den UI-Texten der Seite.
 - Der Core setzt `lang`, `hreflang` mit `x-default`, Sitemap-Verweise und Datums- und Zahlenformate je Sprache. Der Sprachumschalter führt zur übersetzten Seite oder zur Startseite der Sprache.
 - Nicht vorgesehen: Schrift von rechts nach links, eigene Domains je Sprache, Übersetzungswerkzeuge.

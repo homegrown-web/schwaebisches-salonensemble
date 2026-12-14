@@ -124,7 +124,7 @@ motif. Do not optimise it away.
 - Astro i18n routing: `defaultLocale: "de"`, `prefixDefaultLocale: false`;
   further locales per site under `/<locale>/`. A site may have one locale.
 - Content: one folder per locale per collection
-  (`src/content/<collection>/<locale>/…`); Sveltia `i18n` with
+  (`src/content/<collection>/<locale>/…`); on sites with a CMS, Sveltia `i18n` with
   `structure: multiple_folders`. A missing translation means the page does
   not exist in that locale; no machine fallback text.
 - Slugs are translated (`/ensemble/` ↔ `/en/ensemble/`, `/anfrage/` ↔
@@ -136,7 +136,7 @@ motif. Do not optimise it away.
 - Until that core module exists, a site's UI strings live in
   `site/src/i18n/ui.ts`, typed so every locale has every string. They are
   UI microcopy (ADR 0006): development drafts, the maintainer approves,
-  editors do not change them in the CMS.
+  editors do not change them (on sites with a CMS, not in the CMS either).
 - Form: labels and messages per locale; the mail to the owner states the
   visitor's locale. iCal and JSON outputs carry the language.
 - Not now: right-to-left scripts, per-locale domains, translation tooling.
