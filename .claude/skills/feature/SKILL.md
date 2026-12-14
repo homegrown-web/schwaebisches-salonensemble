@@ -23,8 +23,40 @@ skill file; read it when you reach the step. Stop only at the gates below.
    branch name only. Fix every BLOCKING finding, then run the reviewer
    again with the same two inputs. Repeat until it reports `BLOCKING: 0`.
    Stop and ask me after three rounds.
-7. **Pull request** — follow `.claude/skills/ship/SKILL.md`. Pushing and
-   creating the PR ask for permission; that is GATE 4.
+7. **Pull request** — follow `.claude/skills/ship/SKILL.md`. GATE 4: ask me
+   before pushing and creating the PR (the permissions no longer ask).
+
+## Autopilot: `/feature auto <idea>`
+
+Same steps, but GATE 1, GATE 3 and GATE 4 do not wait for me. The pull
+request is the gate: I review it (with the CI screenshots) and merge it, or
+reject it.
+
+- **Issue:** write it yourself following the po skill, without the
+  interview. Put your assumptions in a section "Assumptions" so I can see
+  them. Create it right away and label it `autopilot`.
+- **Plan:** follow the architect skill, but not in plan mode. Post the plan
+  as a comment on the issue, then go on.
+- **Push and PR:** push the work branch and open the PR (the guard hook
+  allows this for work branches only). Mention in the PR body that it was
+  made on autopilot.
+
+Autopilot still stops and asks me, and does nothing in the meantime, when:
+- the issue would need `needs-design` (new page, section, component,
+  layout, or a new or changed design token);
+- a new dependency or a licence outside the allowlist is needed;
+- visitor-facing text is missing or unclear (content belongs to the
+  authors, ADR 0006): use a `[PLACEHOLDER]` only where CLAUDE.md allows
+  it, otherwise ask;
+- a locked test looks wrong (`/flag-test`);
+- the change grows beyond the issue, touches the core's public API, or a
+  hard rule in CLAUDE.md;
+- the reviewer still reports BLOCKING findings after three rounds.
+
+When you stop, post the open question as a comment on the issue too, so I
+see it on my phone.
+
+## Finish
 
 Finish with one short report: issue URL, PR URL, what the tests cover,
 reviewer result, and anything I still have to do (merge, accept on the dev

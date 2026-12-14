@@ -20,7 +20,15 @@ site's UI strings.
 Shortcuts: `/feature` runs steps 1–7 in one go and stops only at my
 decisions (issue, design hand-off, plan, push/PR). `/small` is the short
 path for small changes: one combined issue-and-plan, one approval, then
-tests, review and PR. The steps below stay the rules for both.
+tests, review and PR. `/feature auto <idea>` is the autopilot: it writes
+issue and plan itself and stops only for decisions that are mine (design,
+dependency, content, disputed test); the PR is my gate. The steps below
+stay the rules for all three.
+
+Permissions: routine commands run without asking. `.claude/hooks/guard-bash.sh`
+(logic in `scripts/guard-command.mjs`) refuses pushes to `dev`/`main`, force
+pushes, merges and GitHub writes to repo settings, and asks for anything
+unusual. GitHub rulesets enforce the same on the server.
 
 1. `/po` → GitHub issue with acceptance criteria. No code before they exist.
    Claude Design is optional: only new pages, new sections, new components
