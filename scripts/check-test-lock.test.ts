@@ -198,9 +198,9 @@ describe("parseGitLog", () => {
       subject: "test(x): spec",
       files: [{ status: "A", path: "site/e2e/x.spec.ts" }],
     });
-    expect(commits[1].sha).toBe("bbb");
-    expect(commits[1].body).toContain("Test-Change-Approved: http://x");
-    expect(commits[1].files).toEqual([
+    expect(commits[1]!.sha).toBe("bbb");
+    expect(commits[1]!.body).toContain("Test-Change-Approved: http://x");
+    expect(commits[1]!.files).toEqual([
       { status: "M", path: "site/e2e/x.spec.ts" },
       { status: "D", path: "old.test.ts" },
     ]);
@@ -210,7 +210,7 @@ describe("parseGitLog", () => {
     const text =
       `${RS}aaa${US}fix: z${US}${US}\n\n` +
       `R087\told/a.ts\tnew/a.ts\nC100\tsrc.ts\tcopy.ts\nT\tlink.ts\n`;
-    expect(parseGitLog(text)[0].files).toEqual([
+    expect(parseGitLog(text)[0]!.files).toEqual([
       { status: "R", oldPath: "old/a.ts", path: "new/a.ts" },
       { status: "A", path: "copy.ts" },
       { status: "M", path: "link.ts" },
@@ -221,7 +221,7 @@ describe("parseGitLog", () => {
     expect(parseGitLog("")).toEqual([]);
     const c = parseGitLog(`${RS}aaa${US}chore: empty${US}${US}\n`);
     expect(c).toHaveLength(1);
-    expect(c[0].files).toEqual([]);
+    expect(c[0]!.files).toEqual([]);
   });
 
   it("feeds checkCommits end to end (AC1)", () => {
