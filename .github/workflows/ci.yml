@@ -22,6 +22,9 @@ env:
 
 jobs:
   changes:
+    # Only PRs need it (mutation). On push/dispatch paths-filter would git-fetch
+    # without credentials (persist-credentials: false) and fail on a private repo.
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions: { contents: read, pull-requests: read }
