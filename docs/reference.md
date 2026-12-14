@@ -72,6 +72,9 @@ event list); the reusable CI workflow. Package name `@homegrown-web/core`.
   for copy, spacing, structure and the data arrays — not as code.
 - Its arrays (cases, quotes, tracks, programs, refRows, facts, steps, members,
   reassure) become content collections.
+- Built so far: collection `hero` (`site/src/content/hero/<locale>/hero.yaml`,
+  schema `site/src/schemas/hero.ts`), photo in `site/src/assets/hero/`. The
+  design's scrim colour `rgba(36,9,13,…)` is mapped to tints of `--color-text`.
 - No migration of the WordPress site: structure and texts come from this
   design only. The old site is backed up once (export, media, URL list) and
   is only a source for photos or audio the design refers to.
