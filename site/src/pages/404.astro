@@ -1,11 +1,14 @@
 ---
 import Base from "../layouts/Base.astro";
 import { ui } from "../i18n/ui";
+import { siteConfig } from "../site.config";
 
-const t = ui.de.notFound;
+// The default locale's 404 page; other locales get their own when added.
+const locale = siteConfig.defaultLocale;
+const t = ui[locale].notFound;
 ---
 
-<Base title={t.title}>
+<Base lang={locale} title={t.title}>
   <main>
     <h1>{t.heading}</h1>
     <p>{t.text}</p>
