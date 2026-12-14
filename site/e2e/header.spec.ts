@@ -16,6 +16,7 @@ for (const path of PAGES) {
     test("nav has the five links in order and the wordmark links to /#top (AC1-3)", async ({
       page,
     }) => {
+      await page.setViewportSize({ width: 1280, height: 800 });
       await page.goto(path);
       await expect(page.locator("header")).toHaveCount(1);
       await expect(nav(page)).toHaveCount(1);
