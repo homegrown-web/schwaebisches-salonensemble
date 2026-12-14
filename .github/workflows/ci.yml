@@ -63,9 +63,9 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with: { persist-credentials: false }
       - name: actionlint
-        run: pipx run actionlint-py -color
+        run: pipx run --spec actionlint-py==1.7.12.25 actionlint -color
       - name: zizmor (offline)
-        run: pipx run zizmor --offline --config .github/zizmor.yml .github/workflows
+        run: pipx run --spec zizmor==1.33.1 zizmor --offline --config .github/zizmor.yml .github/workflows
 
   release-source:
     # PRs into main must come from dev.
@@ -116,7 +116,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with: { fetch-depth: 0, persist-credentials: false }
       - name: REUSE lint (every file has licence and copyright)
-        run: pipx run reuse lint # pin the version in phase 1
+        run: pipx run --spec reuse==6.3.0 reuse lint # Renovate updates the pin (customManagers)
       - name: Secret scan (full history)
         run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact # Renovate updates the tag
       - uses: ./.github/actions/setup
@@ -152,10 +152,10 @@ jobs:
         if: github.event_name == 'pull_request'
         env: { BASE_REF: "${{ github.base_ref }}" }
         run: |
-          pipx run diff-cover coverage/cobertura-coverage.xml \
+          pipx run --spec diff-cover==12.0.0 diff-cover coverage/cobertura-coverage.xml \
             --compare-branch="origin/$BASE_REF" --fail-under=90 \
             --include 'packages/core/src/**'
-          pipx run diff-cover coverage/cobertura-coverage.xml \
+          pipx run --spec diff-cover==12.0.0 diff-cover coverage/cobertura-coverage.xml \
             --compare-branch="origin/$BASE_REF" --fail-under=80 \
             --include 'site/worker/**'
 

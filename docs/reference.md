@@ -289,6 +289,8 @@ the Worker runs first and no redirect rule applies.
 - Cloudflare token and account ID in GitHub Environments `dev` and
   `production`; Access service token in `dev`; OAuth and Turnstile secrets as
   Worker secrets.
+- Python tools in CI pinned as `pipx run --spec <pkg>==<version>`; Renovate
+  updates them through a regex manager (PyPI, same three-day release age).
 - Actions pinned to SHAs; `permissions: {}` at workflow level;
   `persist-credentials: false`; no `pull_request_target`.
 - `_headers`: CSP, HSTS, `X-Content-Type-Options`, `Referrer-Policy`,

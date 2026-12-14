@@ -69,6 +69,25 @@
         "mcr.microsoft.com/playwright"
       ],
       "description": "Playwright npm package and container image move together (versions must match)"
+    },
+    {
+      "groupName": "python ci tools",
+      "matchDatasources": [
+        "pypi"
+      ]
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Python tools pinned in workflows as `pipx run --spec <pkg>==<version>`",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/[^/]+\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "pipx run --spec (?<depName>[A-Za-z0-9._-]+)==(?<currentValue>[^\\s]+)"
+      ],
+      "datasourceTemplate": "pypi"
     }
   ]
 }
