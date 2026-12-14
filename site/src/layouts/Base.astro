@@ -29,6 +29,8 @@ const tokens = tokensSource.replace(/\/\*[\s\S]*?\*\//g, "").trim();
     <Font cssVariable="--font-body" />
   </head>
   <body>
-    <slot />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
   </body>
 </html>
