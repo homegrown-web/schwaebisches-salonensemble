@@ -5,6 +5,20 @@ export type Locale = (typeof siteConfig.locales)[number];
 
 /** Visitor microcopy every locale must provide (ADR 0005, ADR 0006). */
 export interface UiStrings {
+  /** Sticky header of every page (issue #29). */
+  readonly header: {
+    /** Skip link to the page's main content. */
+    readonly skipLink: string;
+    /** Accessible name of the jump navigation. */
+    readonly navLabel: string;
+    /** Jump link labels, one per home page section. */
+    readonly occasions: string;
+    readonly listen: string;
+    readonly references: string;
+    readonly ensemble: string;
+    /** The enquiry action; a button on narrow screens. */
+    readonly enquiry: string;
+  };
   readonly notFound: {
     /** Full document title. */
     readonly title: string;
@@ -17,12 +31,24 @@ export interface UiStrings {
   };
 }
 
+/** German header strings, typed as plain strings like every locale's. */
+const deHeader: UiStrings["header"] = {
+  skipLink: "Zum Inhalt springen",
+  navLabel: "Abschnitte der Startseite",
+  occasions: "Anlässe & Preise",
+  listen: "Hören",
+  references: "Referenzen",
+  ensemble: "Ensemble",
+  enquiry: "Anfragen",
+};
+
 /**
  * The site's UI strings per locale. They stay here until the core i18n
  * module with default strings exists (ADR 0005); editors do not change them.
  */
 export const ui = {
   de: {
+    header: deHeader,
     notFound: {
       title: `Seite nicht gefunden – ${siteConfig.name}`,
       heading: "Seite nicht gefunden",

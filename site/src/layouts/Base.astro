@@ -1,5 +1,7 @@
 ---
 import { Font } from "astro:assets";
+import SiteHeader from "../components/SiteHeader.astro";
+import type { Locale } from "../i18n/ui";
 import { siteConfig } from "../site.config";
 // Inlined verbatim so tokens keep their documented values (the CSS minifier
 // would shorten #ffffff to #fff).
@@ -8,7 +10,7 @@ import "../styles/base.css";
 
 interface Props {
   /** Locale of the page; defaults to the site's default locale. */
-  lang?: string;
+  lang?: Locale;
   /** Full document title from the UI strings; defaults to the site name. */
   title?: string;
 }
@@ -29,6 +31,9 @@ const tokens = tokensSource.replace(/\/\*[\s\S]*?\*\//g, "").trim();
     <Font cssVariable="--font-body" />
   </head>
   <body>
-    <slot />
+    <SiteHeader lang={lang} name={siteConfig.name} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
   </body>
 </html>

@@ -10,7 +10,5 @@ if (!hero) throw new Error(`Missing hero entry for locale "${locale}"`);
 ---
 
 <Base lang={locale}>
-  <main>
-    <Hero hero={hero.data} wordmark={siteConfig.name} />
-  </main>
+  <Hero hero={hero.data} wordmark={siteConfig.name} />
 </Base>

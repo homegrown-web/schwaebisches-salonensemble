@@ -9,7 +9,7 @@ const t = ui[locale].notFound;
 ---
 
 <Base lang={locale} title={t.title}>
-  <main>
+  <div class="not-found">
     <h1>{t.heading}</h1>
     <p>{t.text}</p>
     <ul>
@@ -20,11 +20,11 @@ const t = ui[locale].notFound;
         <a href="/#anfrage">{t.enquiryLink}</a>
       </li>
     </ul>
-  </main>
+  </div>
 </Base>
 
 <style>
-  main {
+  .not-found {
     max-width: 40rem;
     padding: clamp(20px, 4vw, 56px);
   }

@@ -102,6 +102,12 @@ quotes → short enquiry (4 fields) → listen (video + 3 tracks + 3 programs) �
 references → terms & process → ensemble (8 members) → full enquiry form →
 footer, plus a sticky mobile CTA bar.
 
+The header (`site/src/components/SiteHeader.astro`) is on every page through
+the layout, which also owns `main` (`id="main"`, the skip-link target). Its
+jump links are absolute (`/#anlaesse`), so they work from every page.
+Anchors stay clear of the sticky header through one root
+`scroll-padding-top` in `base.css`; sections set no `scroll-margin`.
+
 The ensemble's signature — players swap parts mid-programme — is a deliberate
 motif. Do not optimise it away.
 

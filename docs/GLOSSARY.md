@@ -13,3 +13,10 @@ Terms agreed with /po (German term — meaning — code name).
 - **UI-Strings** — visitor microcopy per locale (headings and links of
   system pages, buttons, form messages); written by development, approved by
   the maintainer, not editable in the CMS; `site/src/i18n/ui.ts` — UI strings
+- **Kopfzeile** — sticky header on every page: wordmark, jump links to the
+  home page sections and the enquiry action; up to 700 px only the enquiry
+  button; issue #29 — site header (`SiteHeader.astro`)
+- **Sprunglink** — link in the header to a section of the home page
+  (`/#hoeren`) — jump link
+- **Skip-Link** — first Tab stop of every page, visible only on focus, leads
+  to `main` — skip link

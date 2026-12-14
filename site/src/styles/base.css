@@ -1,4 +1,10 @@
 /* Global rules of the binding design, mapped to the tokens in tokens.css. */
+/* Anchor targets and focused elements stay clear of the sticky header
+   (WCAG 2.4.11). Sections set no scroll-margin of their own. */
+html {
+  scroll-padding-top: 6rem;
+}
+
 body {
   margin: 0;
   background: var(--color-page);
@@ -21,4 +27,9 @@ a {
 :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 3px;
+}
+
+/* Target of the skip link: focused by script-free fragment navigation, not a control. */
+main:focus {
+  outline: none;
 }
