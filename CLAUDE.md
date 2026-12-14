@@ -86,6 +86,11 @@ handoff bundle; map it to existing tokens and components.
   author approve it.
 - When clarity and aesthetics conflict, ask.
 
+## Tools
+
+- Work branch: the one the session prescribes (cloud sessions: `claude/…`),
+  otherwise `feat/<issue>-<slug>` or `fix/<issue>-<slug>`.
+
 ## Commands
 
 - `pnpm verify` — lint, typecheck, `astro check`, unit tests (Stop hook runs it)

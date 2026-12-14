@@ -7,7 +7,7 @@ Input: the issue number and either a handoff bundle (from Claude Design →
 Export → "Hand off to Claude Code") or a downloaded ZIP path.
 
 1. Read the issue (`gh api repos/{owner}/{repo}/issues/<n>`). Determine the site
-   (`salonensemble` or `julia-werner`) and a short slug.
+   (the folder under `design/`, here `salonensemble`) and a short slug.
 2. Store the bundle unchanged in `design/<site>/<n>-<slug>/`. Never edit the
    designer's files. If a folder for this issue exists, add the new version
    as `v2/`, `v3/` … and keep the old ones.
