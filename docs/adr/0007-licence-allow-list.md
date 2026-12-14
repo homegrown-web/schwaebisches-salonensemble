@@ -84,8 +84,10 @@ Alternatives).
    alerts are switched on by the owner (stage B, `docs/einrichtung.md`). In
    stage B, `actions/dependency-review-action` checks the dependencies each PR
    adds against the same list and known vulnerabilities.
-10. **Own scheduled scan: later.** Once more than one site consumes the core,
-   a weekly scan (e.g. OSV-Scanner) runs in the core repository.
+10. **Own scheduled scan and SBOM: later.** Once more than one site consumes
+    the core, or someone asks for an SBOM, one tool covers SBOM, vulnerability
+    scan and licences, run weekly in the core repository. `pnpm sbom` can
+    generate CycloneDX or SPDX without a new dependency (#27).
 
 ## Consequences
 
