@@ -1,0 +1,143 @@
+---
+import { ui, type Locale } from "../i18n/ui";
+
+interface Props {
+  /** Locale of the page; selects the UI strings. */
+  lang: Locale;
+  /** Site name, shown as the wordmark. */
+  name: string;
+}
+
+const { lang, name } = Astro.props;
+const t = ui[lang].header;
+
+// The wordmark sets the last word apart; the link keeps the full name.
+const split = name.lastIndexOf(" ");
+const lead = split > 0 ? name.slice(0, split) : "";
+const last = name.slice(split + 1);
+
+// Section anchors of the home page, in page order. Absolute, so the links
+// also work from other pages. Locale prefixes come with a second locale.
+const sections = [
+  { href: "/#anlaesse", label: t.occasions },
+  { href: "/#hoeren", label: t.listen },
+  { href: "/#referenzen", label: t.references },
+  { href: "/#ensemble", label: t.ensemble },
+];
+---
+
+<header class="site-header">
+  <a class="skip" href="#main">
+    {t.skipLink}
+  </a>
+  <a class="wordmark" href="/#top">
+    {lead && `${lead} `}
+    <span>{last}</span>
+  </a>
+  <nav aria-label={t.navLabel}>
+    <ul>
+      {sections.map(({ href, label }) => (
+        <li class="section">
+          <a href={href}>{label}</a>
+        </li>
+      ))}
+      <li>
+        <a class="enquiry" href="/#anfrage">
+          {t.enquiry}
+        </a>
+      </li>
+    </ul>
+  </nav>
+</header>
+
+<style>
+  /* Values from the binding design (design/salonensemble, #siteHeader). */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px clamp(18px, 4vw, 56px);
+    background: rgb(255 255 255 / 95%);
+    border-bottom: 1px solid rgb(43 36 31 / 12%);
+    backdrop-filter: blur(10px);
+  }
+
+  /* Off-screen until focused; then above the header, in the base link style. */
+  .skip {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 1;
+    padding: 8px 14px;
+    background: var(--color-page);
+    transform: translateY(calc(-100% - 16px));
+  }
+
+  .skip:focus {
+    transform: none;
+  }
+
+  a:not(.skip) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  /* Inline block, not flex: a flex container would drop the space between the words. */
+  .wordmark {
+    display: inline-block;
+    line-height: 1.62;
+    font-family: var(--font-display);
+    font-size: clamp(0.9375rem, 1.4vw, 1.1875rem);
+    letter-spacing: 0.03em;
+    color: var(--color-text);
+  }
+
+  .wordmark span {
+    color: var(--color-accent);
+  }
+
+  ul {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: clamp(14px, 2vw, 28px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  nav a {
+    font-size: 0.8125rem;
+    letter-spacing: 0.06em;
+  }
+
+  .section a {
+    color: rgb(43 36 31 / 68%);
+  }
+
+  .enquiry {
+    color: var(--color-link);
+    font-weight: 500;
+  }
+
+  @media (max-width: 700px) {
+    .section {
+      display: none;
+    }
+
+    .enquiry {
+      padding: 9px 14px;
+      border: 1px solid rgb(124 22 24 / 50%);
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+  }
+</style>
