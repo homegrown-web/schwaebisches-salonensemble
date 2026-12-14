@@ -1,0 +1,32 @@
+{
+  "name": "site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "typecheck": "WRANGLER_HIDE_BANNER=true WRANGLER_SEND_METRICS=false wrangler types worker-configuration.d.ts > /dev/null && tsc --noEmit -p tsconfig.worker.json",
+    "cf-typegen": "wrangler types worker-configuration.d.ts",
+    "test:worker": "vitest run -c vitest.worker.config.ts",
+    "test:e2e": "playwright test --pass-with-no-tests --grep-invert @a11y",
+    "test:a11y": "playwright test --grep @a11y"
+  },
+  "dependencies": {
+    "@fontsource-variable/bodoni-moda": "^5.3.1",
+    "@fontsource/jost": "^5.3.1",
+    "@homegrown-web/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@cloudflare/vitest-plugin": "^1.11.3",
+    "@playwright/test": "1.63.0",
+    "@types/node": "^24.19.5",
+    "astro": "^7.5.0",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.173.1"
+  }
+}

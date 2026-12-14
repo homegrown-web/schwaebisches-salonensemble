@@ -1,0 +1,49 @@
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { expect, test } from "@playwright/test";
+
+const DIST = resolve(import.meta.dirname, "../dist");
+
+function walk(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    return statSync(path).isDirectory() ? walk(path) : [path];
+  });
+}
+
+const textFiles = walk(DIST).filter((f) => /\.(html|css)$/.test(f));
+const sources = textFiles.map((file) => ({ file, text: readFileSync(file, "utf8") }));
+
+function fontFaceRules(): string[] {
+  return sources.flatMap(({ text }) => text.match(/@font-face\s*\{[^}]*\}/g) ?? []);
+}
+
+test.describe("built fonts are self-hosted (AC10)", () => {
+  test("dist contains HTML or CSS to inspect", () => {
+    expect(textFiles.length).toBeGreaterThan(0);
+  });
+
+  test("no HTML or CSS references Google Fonts hosts", () => {
+    for (const { file, text } of sources) {
+      expect(text, file).not.toContain("fonts.googleapis.com");
+      expect(text, file).not.toContain("fonts.gstatic.com");
+    }
+  });
+
+  test("there is an @font-face for Bodoni Moda and one for Jost", () => {
+    const rules = fontFaceRules();
+    expect(rules.some((r) => /font-family:\s*["']?Bodoni Moda/.test(r))).toBe(true);
+    expect(rules.some((r) => /font-family:\s*["']?Jost/.test(r))).toBe(true);
+  });
+
+  test("every @font-face url() is a root-relative path to an existing file", () => {
+    const urls = fontFaceRules().flatMap((rule) =>
+      [...rule.matchAll(/url\(\s*(["']?)([^)"']+)\1\s*\)/g)].map((m) => m[2]!),
+    );
+    expect(urls.length).toBeGreaterThan(0);
+    for (const url of urls) {
+      expect(url, url).toMatch(/^\/(?!\/)/);
+      expect(existsSync(join(DIST, url.split(/[?#]/)[0]!)), url).toBe(true);
+    }
+  });
+});

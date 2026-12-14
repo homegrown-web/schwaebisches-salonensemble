@@ -1,0 +1,13 @@
+# Prettier covers code and config only; prose, design exports and generated
+# files keep their own formatting.
+pnpm-lock.yaml
+LICENSES/
+design/
+docs/
+.claude/
+.github/
+*.md
+site/worker-configuration.d.ts
+site/.astro/
+coverage/
+reports/

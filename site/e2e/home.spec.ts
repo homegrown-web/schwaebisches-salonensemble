@@ -1,0 +1,57 @@
+import { expect, test } from "@playwright/test";
+
+const TOKENS: Record<string, string> = {
+  "--color-page": "#ffffff",
+  "--color-surface": "#f7f1e8",
+  "--color-text": "#2b241f",
+  "--color-accent": "#8a6a2e",
+  "--color-action": "#94191b",
+  "--color-link": "#7c1618",
+  "--color-gold-on-photo": "#e8b84b",
+  "--color-ivory": "#f0e7da",
+};
+
+test("home page is served as German with the site title", async ({ page }) => {
+  const response = await page.goto("/");
+  expect(response?.status()).toBe(200);
+  await expect(page.locator("html")).toHaveAttribute("lang", "de");
+  await expect(page).toHaveTitle("Schwäbisches Salonensemble");
+});
+
+test("default locale has no /de/ route", async ({ request }) => {
+  const response = await request.get("/de/");
+  expect(response.status()).toBe(404);
+});
+
+test("design tokens are custom properties on :root", async ({ page }) => {
+  await page.goto("/");
+  const actual = await page.evaluate((names) => {
+    const style = getComputedStyle(document.documentElement);
+    return Object.fromEntries(
+      names.map((n) => [n, style.getPropertyValue(n).trim().toLowerCase()]),
+    );
+  }, Object.keys(TOKENS));
+  expect(actual).toEqual(TOKENS);
+});
+
+test("fonts are self-hosted", async ({ page }) => {
+  const requests: { url: string; type: string }[] = [];
+  page.on("request", (r) => requests.push({ url: r.url(), type: r.resourceType() }));
+  await page.goto("/", { waitUntil: "networkidle" });
+
+  const origin = new URL(page.url()).origin;
+  for (const { url, type } of requests) {
+    expect(url).not.toMatch(/fonts\.(googleapis|gstatic)\.com/);
+    if (type === "font") expect(new URL(url).origin).toBe(origin);
+  }
+
+  const fonts = await page.evaluate(() => {
+    const style = getComputedStyle(document.documentElement);
+    return {
+      display: style.getPropertyValue("--font-display"),
+      body: style.getPropertyValue("--font-body"),
+    };
+  });
+  expect(fonts.display).toContain("Bodoni Moda");
+  expect(fonts.body).toContain("Jost");
+});

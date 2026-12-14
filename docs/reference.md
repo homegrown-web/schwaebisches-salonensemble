@@ -8,21 +8,21 @@ CLAUDE.md holds only the rules. This file holds the facts.
 |---|---|
 | Framework | Astro 7, fully static output, no client framework |
 | Styling | Plain CSS with custom properties, component-scoped CSS. **No Tailwind.** |
-| Types | TypeScript `strict` + `noUncheckedIndexedAccess` |
+| Types | TypeScript `strict` + `noUncheckedIndexedAccess`; pinned to 6.0.x until `@astrojs/check` and `typescript-eslint` support 7 |
 | Hosting | Cloudflare Workers with Static Assets (not Pages); wrangler env `dev` = separate Worker |
 | Worker | Runs only for `/api/*` (contact form) and `/oauth/*` (Sveltia login) via `assets.run_worker_first`. No other server code, no content API. Large downloads (Julia's press originals) come from a public R2 bucket on a subdomain, not through the Worker |
 | Deploy | GitHub Actions + Wrangler only |
 | CMS | Sveltia CMS at `/admin/` on production, GitHub backend, **writes to branch `dev`**; OAuth handled by the site Worker |
 | Form | `POST /api/enquiry`, `send_email` binding locked to one verified address, `Reply-To` = sender |
 | Spam | Honeypot, minimum fill time, Cloudflare Turnstile |
-| Fonts | Bodoni Moda + Jost via the Astro Fonts API, served from our own domain. Never Google Fonts at runtime |
+| Fonts | Bodoni Moda + Jost from the Fontsource packages (`@fontsource-variable/bodoni-moda`, `@fontsource/jost`, OFL-1.1), loaded with the Astro Fonts API `local` provider and served from our own domain. Nothing is fetched from Google, neither at build time nor at runtime |
 | Images | `astro:assets`, AVIF/WebP. Sveltia converts uploads to WebP, max 2400 px |
 | Video | YouTube via youtube-nocookie.com, two-click consent. Never in git |
 | Analytics | Cloudflare Web Analytics (cookieless). No cookies, no consent banner |
 | Packages | pnpm (version in `packageManager`), Node in `.nvmrc`; `minimumReleaseAge`, `allowBuilds` allow-list |
 | Updates | Renovate, weekly, `minimumReleaseAge` 3 days |
 | Core package | `packages/core` with `workspace:*` until phase 5; then its own repo `homegrown-web/core`, consumed as git dependency `github:homegrown-web/core#semver:^1.0.0`. The release workflow builds `dist` into each `v*` tag; a tag ruleset forbids moving or deleting tags. Changesets for versions and changelog. npm stays optional |
-| Licensing | Code MIT; content, photos, audio, design `LicenseRef-AllRightsReserved`; REUSE 3.x via `REUSE.toml`; dependency allow-list in `scripts/check-licenses.mjs` |
+| Licensing | Code MIT; content, photos, audio, design `LicenseRef-AllRightsReserved`; fonts OFL-1.1 (site only, never in the core); REUSE 3.x via `REUSE.toml`; dependency allow-list in `scripts/check-licenses.mjs`. **Dependency rule:** whatever ends up in `dist/` or in the Worker bundle (fonts, client JS, Worker runtime libraries) is a `dependency` and so passes the licence check (`pnpm -r licenses list --prod`); pure build and test tools are `devDependencies` |
 | Repos | Organisation `homegrown-web` (ADR 0005). Private until the skeleton stands, public before phase 3 (see `docs/einrichtung.md`). Never put secrets in them |
 
 ## Branches and environments (ADR 0001)
@@ -48,7 +48,15 @@ packages/core/     shared technology only
 site/              Salonensemble site: components, styles, content, pages
 design/            design reference — read only, never imported by code
 docs/              plan.md, reference.md, adr/, GLOSSARY.md, einrichtung.md
+scripts/           CI helpers (licence and budget checks)
 ```
+
+Tests: unit tests (`*.test.ts`) next to the code, run in Node by
+`pnpm test:unit` with v8 coverage; Worker contract tests
+(`site/worker/*.worker.test.ts`) in workerd via `@cloudflare/vitest-plugin`
+(`pnpm test:worker`); Playwright specs in `site/e2e/`, axe specs tagged
+`@a11y`. `site/wrangler.jsonc` stays plain JSON (no comments, no trailing
+commas) so tests can `JSON.parse` it.
 
 Core (`packages/core`) contains: content schemas (Zod) plus the matching
 Sveltia field definitions from one source; calendar module; media module; form
@@ -130,7 +138,7 @@ sells to consumers online and has 10+ staff or > €2 M turnover.
 Gate in CI (`pnpm test:a11y`, part of `ci-ok`): axe with the tags `wcag2a`,
 `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa` on every built page in every
 locale. `critical` and `serious` findings fail; `moderate` and `minor` are
-reported. Exceptions only in `tests/a11y-exceptions.ts`, each with rule,
+reported. Exceptions only in `site/tests/a11y-exceptions.ts`, each with rule,
 page, reason and issue link — that is the "not mandatory" escape hatch.
 
 Token contrast: each site has a unit test listing its text/background token
@@ -241,7 +249,8 @@ Only so that old links and search results keep working; no old content moves.
   worker can never serve tests a cached page.
 - Deploy jobs write URL, commit and Worker version ID to the run page
   (`$GITHUB_STEP_SUMMARY`). `webServer` builds and
-  runs `astro preview`; `reuseExistingServer` only locally.
+  runs `astro preview --ignore-lock` (without the flag Astro 7 backgrounds the
+  server when it detects a coding agent); `reuseExistingServer` only locally.
 - Every job has `timeout-minutes`. Coverage summary goes to the run page
   (`$GITHUB_STEP_SUMMARY`).
 - No test sharding while the repo is private: each extra job costs setup
@@ -268,7 +277,7 @@ Only so that old links and search results keep working; no old content moves.
 `astro check`, lint, typecheck, unit tests + diff-cover (≥ 90 % changed lines
 in core, ≥ 80 % in the Worker), Worker contract tests, mutation tests on
 changed core files (non-blocking at first), build with size budget (mobile LCP
-< 2.5 s, < 30 KB JS), rejects images over 5 MB and any `.wav`/video file,
+< 2.5 s, ≤ 30 KiB JS in total), rejects images over 5 MiB and any `.wav`/video file,
 Playwright, axe (`test:a11y`, WCAG 2.2 AA, see Accessibility), link check, release-source check. Job `compliance`:
 `reuse lint`, dependency licences against the allow-list, gitleaks over the
 full history. Deploy jobs run only when the repo variable
