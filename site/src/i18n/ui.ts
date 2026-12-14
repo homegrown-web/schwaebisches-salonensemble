@@ -19,6 +19,11 @@ export interface UiStrings {
     /** The enquiry action; a button on narrow screens. */
     readonly enquiry: string;
   };
+  /** Fact band below the hero on the home page (issue #40). */
+  readonly factBand: {
+    /** Visually hidden heading that names the band for assistive technology. */
+    readonly heading: string;
+  };
   readonly notFound: {
     /** Full document title. */
     readonly title: string;
@@ -49,6 +54,7 @@ const deHeader: UiStrings["header"] = {
 export const ui = {
   de: {
     header: deHeader,
+    factBand: { heading: "Auf einen Blick" },
     notFound: {
       title: `Seite nicht gefunden – ${siteConfig.name}`,
       heading: "Seite nicht gefunden",

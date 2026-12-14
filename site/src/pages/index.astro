@@ -1,14 +1,19 @@
 ---
 import { getEntry } from "astro:content";
 import Base from "../layouts/Base.astro";
+import FactBand from "../components/FactBand.astro";
 import Hero from "../components/Hero.astro";
+import { ui } from "../i18n/ui";
 import { siteConfig } from "../site.config";
 
 const locale = siteConfig.defaultLocale;
 const hero = await getEntry("hero", `${locale}/hero`);
 if (!hero) throw new Error(`Missing hero entry for locale "${locale}"`);
+const facts = await getEntry("facts", `${locale}/facts`);
+if (!facts) throw new Error(`Missing facts entry for locale "${locale}"`);
 ---
 
 <Base lang={locale}>
   <Hero hero={hero.data} wordmark={siteConfig.name} />
+  <FactBand facts={facts.data.facts} heading={ui[locale].factBand.heading} />
 </Base>
