@@ -31,6 +31,11 @@ export interface UiStrings {
     readonly duration: string;
     readonly fee: string;
   };
+  /** Ensemble section on the home page (issue #53). */
+  readonly ensemble: {
+    /** Visually hidden suffix of a member's website link, which opens in a new tab. */
+    readonly newTab: string;
+  };
   readonly notFound: {
     /** Full document title. */
     readonly title: string;
@@ -63,6 +68,7 @@ export const ui = {
     header: deHeader,
     factBand: { heading: "Auf einen Blick" },
     occasions: { lineUp: "Besetzung", duration: "Spieldauer", fee: "Honorar" },
+    ensemble: { newTab: "(öffnet in neuem Tab)" },
     notFound: {
       title: `Seite nicht gefunden – ${siteConfig.name}`,
       heading: "Seite nicht gefunden",

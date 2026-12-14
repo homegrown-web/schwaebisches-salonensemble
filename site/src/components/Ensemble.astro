@@ -1,0 +1,187 @@
+---
+import { Picture } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import type { UiStrings } from "../i18n/ui";
+
+interface Props {
+  /** The locale's ensemble entry: intro texts, group photo and members in display order. */
+  content: CollectionEntry<"ensemble">["data"];
+  /** The section's UI strings. */
+  strings: UiStrings["ensemble"];
+}
+
+const { content, strings } = Astro.props;
+---
+
+<section id="ensemble" class="ensemble" aria-labelledby="ensemble-heading">
+  <div class="intro-grid">
+    <div>
+      <p class="eyebrow">{content.eyebrow}</p>
+      <h2 id="ensemble-heading">{content.heading}</h2>
+      <p class="intro">{content.intro}</p>
+    </div>
+    <figure>
+      <Picture
+        src={content.image}
+        alt={content.imageAlt}
+        formats={["avif", "webp"]}
+        widths={[400, 640, 960, 1280]}
+        width={1280}
+        sizes="(min-width: 760px) 50vw, 100vw"
+        class="photo"
+      />
+    </figure>
+  </div>
+  <ul>
+    {content.members.map((member) => (
+      <li>
+        <span class="name">
+          {member.website ? (
+            <a href={member.website} target="_blank" rel="noopener">
+              {member.name}
+              <span class="visually-hidden"> {strings.newTab}</span>
+            </a>
+          ) : (
+            member.name
+          )}
+        </span>
+        <span class="role">{member.role}</span>
+      </li>
+    ))}
+  </ul>
+  <a class="action" href="/#anfrage">
+    {content.actionLabel}
+    <span class="arrow" aria-hidden="true">
+      &rarr;
+    </span>
+  </a>
+</section>
+
+<style>
+  /* Values from the binding design (design/salonensemble, section #ensemble). */
+  .ensemble {
+    padding: clamp(44px, 6vw, 88px) clamp(20px, 4vw, 56px);
+    border-top: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
+  }
+
+  .ensemble > * {
+    max-width: 1180px;
+  }
+
+  .intro-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: clamp(26px, 4vw, 56px);
+    align-items: start;
+  }
+
+  .eyebrow {
+    margin: 0 0 12px;
+    font-size: 0.8125rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  h2 {
+    margin: 0 0 14px;
+    font-family: var(--font-display);
+    font-size: clamp(1.625rem, 3.6vw, 2.5rem);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .intro {
+    max-width: 48ch;
+    margin: 0;
+    color: color-mix(in srgb, var(--color-text) 72%, var(--color-page));
+  }
+
+  figure {
+    margin: 0;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--color-text) 16%, transparent);
+  }
+
+  figure :global(.photo) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* The design's fixed two columns would scroll at 390 px: two columns
+     where they fit, one on phones (AC6). */
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+    gap: 12px 32px;
+    margin: clamp(28px, 4vw, 44px) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: minmax(120px, auto) 1fr;
+    gap: 6px 18px;
+    align-items: baseline;
+    min-width: 0;
+    padding-bottom: 12px;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
+    overflow-wrap: anywhere;
+  }
+
+  /* Every name gets the link's 44 px box, so rows with and without a link align. */
+  .name {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+  }
+
+  /* Inline-flex gives the name link a 44 px target (AC6); the underline
+     stays on the text, as the design's hairline. */
+  .name a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--color-text) 30%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+
+  .name a:hover,
+  .name a:focus-visible {
+    color: var(--color-accent);
+  }
+
+  .role {
+    font-size: 1rem;
+    color: color-mix(in srgb, var(--color-text) 66%, var(--color-page));
+  }
+
+  .action {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    margin-top: 26px;
+    padding: 0 22px;
+    font-size: 0.875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-text);
+    text-decoration: none;
+    border: 1px solid var(--color-accent);
+  }
+
+  .arrow {
+    color: var(--color-accent);
+  }
+</style>
