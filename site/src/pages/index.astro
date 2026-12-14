@@ -1,5 +1,16 @@
 ---
+import { getEntry } from "astro:content";
 import Base from "../layouts/Base.astro";
+import Hero from "../components/Hero.astro";
+import { siteConfig } from "../site.config";
+
+const locale = siteConfig.defaultLocale;
+const hero = await getEntry("hero", `${locale}/hero`);
+if (!hero) throw new Error(`Missing hero entry for locale "${locale}"`);
 ---
 
-<Base />
+<Base lang={locale}>
+  <main>
+    <Hero hero={hero.data} wordmark={siteConfig.name} />
+  </main>
+</Base>

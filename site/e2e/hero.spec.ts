@@ -1,0 +1,236 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const SITE_NAME = "Schwäbisches Salonensemble";
+const TAGLINE = "Stuttgart · Salonmusik, Tanzmusik, Jazz";
+const HEADING = "Ein Abend, der nachklingt";
+const LEAD = "Zeitlose Klassiker und unvergessliche Melodien — der ganze Abend aus einer Hand.";
+const ACTION = "Anlass & Termin prüfen";
+const ALT = "Das Ensemble in der Klosterbibliothek Roggenburg";
+
+test("hero is the first section of main with one h1 and the texts in order (AC1)", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(HEADING);
+
+  const first = page.locator("main > section").first();
+  await expect(first).toHaveAttribute("id", "top");
+  await expect(first.getByRole("heading", { level: 1 })).toHaveText(HEADING);
+
+  const order = await first.evaluate(
+    (el, texts) => {
+      const text = el.textContent ?? "";
+      return texts.map((t) => text.indexOf(t));
+    },
+    [SITE_NAME, TAGLINE, HEADING, LEAD, ACTION],
+  );
+  expect(order.every((i) => i >= 0)).toBe(true);
+  expect([...order].sort((a, b) => a - b)).toEqual(order);
+});
+
+test("action is a link to #anfrage with the arrow hidden from the name (AC2)", async ({ page }) => {
+  await page.goto("/");
+  const link = page.locator("#top").getByRole("link", { name: ACTION, exact: true });
+  await expect(link).toHaveCount(1);
+  await expect(link).toHaveAttribute("href", "#anfrage");
+  const arrows = await link.evaluate((el) => {
+    const visibleText = el.textContent?.trim() ?? "";
+    return {
+      hasExtra: visibleText !== "Anlass & Termin prüfen",
+      hiddenParts: el.querySelectorAll('[aria-hidden="true"]').length,
+    };
+  });
+  // An arrow exists, and it is aria-hidden.
+  expect(arrows.hasExtra).toBe(true);
+  expect(arrows.hiddenParts).toBeGreaterThan(0);
+});
+
+test("hero photo is an eager, high-priority, same-origin modern image (AC3)", async ({ page }) => {
+  const images: string[] = [];
+  page.on("request", (r) => {
+    if (r.resourceType() === "image") images.push(r.url());
+  });
+  await page.goto("/", { waitUntil: "networkidle" });
+  const origin = new URL(page.url()).origin;
+
+  const img = page.locator("#top img");
+  await expect(img).toHaveCount(1);
+  await expect(img).toHaveAttribute("alt", ALT);
+  await expect(img).toHaveAttribute("loading", "eager");
+  await expect(img).toHaveAttribute("fetchpriority", "high");
+
+  const info = await img.evaluate((el) => {
+    const picture = el.closest("picture");
+    const sources = picture ? [...picture.querySelectorAll("source")] : [];
+    return {
+      srcset: el.getAttribute("srcset") ?? "",
+      src: (el as HTMLImageElement).currentSrc,
+      types: sources.map((s) => s.getAttribute("type")),
+      sourceSrcsets: sources.map((s) => s.getAttribute("srcset") ?? ""),
+    };
+  });
+  const sets = [info.srcset, ...info.sourceSrcsets].filter(Boolean);
+  expect(sets.length).toBeGreaterThan(0);
+  for (const set of sets) expect(set).toMatch(/\d+w/);
+  const modern =
+    info.types.some((t) => t === "image/avif" || t === "image/webp") ||
+    /\.(avif|webp)/.test(info.src);
+  expect(modern).toBe(true);
+  expect(new URL(info.src).origin).toBe(origin);
+  expect(images.length).toBeGreaterThan(0);
+  for (const url of images) expect(new URL(url).origin).toBe(origin);
+});
+
+test("built images are smaller than the original and at most 2400 px wide (AC3)", async ({
+  page,
+}) => {
+  const dims: { name: string; size: number; width: number }[] = [];
+  await page.goto("/", { waitUntil: "networkidle" });
+  const html = await page.content();
+  const urls = [...html.matchAll(/(?:src|srcset)="([^"]+)"/g)]
+    .flatMap((m) => m[1]!.split(",").map((p) => p.trim().split(/\s+/)[0]!))
+    .filter((u) => /\.(avif|webp|jpe?g|png)(\?|$)/.test(u));
+  expect(urls.length).toBeGreaterThan(0);
+  for (const u of new Set(urls)) {
+    dims.push(await measure(page, new URL(u, page.url()).href));
+  }
+  for (const d of dims) {
+    expect(d.size, d.name).toBeLessThan(380547);
+    expect(d.width, d.name).toBeLessThanOrEqual(2400);
+  }
+});
+
+async function measure(page: Page, url: string) {
+  return page.evaluate(async (u) => {
+    const blob = await (await fetch(u)).blob();
+    const bmp = await createImageBitmap(blob);
+    return { name: u, size: blob.size, width: bmp.width };
+  }, url);
+}
+
+test("hero layout and tokens (AC6)", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  const r = await page.evaluate(() => {
+    const root = getComputedStyle(document.documentElement);
+    const probe = (prop: string, token: string) => {
+      const el = document.createElement("span");
+      el.style.setProperty(prop, root.getPropertyValue(token).trim());
+      document.body.append(el);
+      const out = getComputedStyle(el).getPropertyValue(prop);
+      el.remove();
+      return out;
+    };
+    const fontProbe = (token: string) => {
+      const el = document.createElement("span");
+      el.style.fontFamily = `var(${token})`;
+      document.body.append(el);
+      const out = getComputedStyle(el).fontFamily;
+      el.remove();
+      return out;
+    };
+    const cs = (e: Element) => getComputedStyle(e);
+    const hero = document.querySelector("#top")!;
+    const h1 = hero.querySelector("h1")!;
+    const link = hero.querySelector("a")!;
+    const img = hero.querySelector("img")!;
+    // wordmark: the element containing the site name, before the tagline
+    const wordmark = [...hero.querySelectorAll("*")]
+      .filter((e) => e.children.length === 0 && /Salonensemble/.test(e.textContent ?? ""))
+      .at(0)!;
+    const lineCount = (e: Element) => {
+      const range = document.createRange();
+      range.selectNodeContents(e);
+      const tops = new Set([...range.getClientRects()].map((x) => Math.round(x.top)));
+      return tops.size;
+    };
+    const hr = hero.getBoundingClientRect();
+    const ir = img.getBoundingClientRect();
+    const hs = cs(hero);
+    const pad = parseFloat(hs.paddingTop) + parseFloat(hs.paddingBottom);
+    return {
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      vw: document.documentElement.clientWidth,
+      heroLeft: hr.left,
+      heroWidth: hr.width,
+      heroHeight: hr.height,
+      pad,
+      imgCovers:
+        ir.left <= hr.left + 1 &&
+        ir.right >= hr.right - 1 &&
+        ir.top <= hr.top + 1 &&
+        ir.bottom >= hr.bottom - 1,
+      wmFont: cs(wordmark).fontFamily,
+      body: fontProbe("--font-body"),
+      display: fontProbe("--font-display"),
+      wmColor: cs(wordmark).color,
+      gold: probe("color", "--color-gold-on-photo"),
+      wmTransform: cs(wordmark).textTransform,
+      wmLines: lineCount(wordmark),
+      h1Font: cs(h1).fontFamily,
+      h1Color: cs(h1).color,
+      ivory: probe("color", "--color-ivory"),
+      linkBg: cs(link).backgroundColor,
+      linkColor: cs(link).color,
+      action: probe("background-color", "--color-action"),
+      ivoryBg: probe("color", "--color-ivory"),
+    };
+  });
+  expect(r.overflow).toBeLessThanOrEqual(0);
+  expect(r.heroLeft).toBeCloseTo(0, 0);
+  expect(r.heroWidth).toBeCloseTo(r.vw, 0);
+  expect(r.heroHeight).toBeGreaterThanOrEqual(480);
+  expect(r.heroHeight).toBeLessThanOrEqual(720 + r.pad + 1);
+  expect(r.imgCovers).toBe(true);
+  expect(r.wmFont).toBe(r.body);
+  expect(r.wmColor).toBe(r.gold);
+  expect(r.wmTransform).toBe("uppercase");
+  expect(r.wmLines).toBe(2);
+  expect(r.h1Font).toBe(r.display);
+  expect(r.h1Color).toBe(r.ivory);
+  expect(r.linkBg).toBe(r.action);
+  expect(r.linkColor).toBe(r.ivoryBg);
+});
+
+test("home page loads no script (AC7)", async ({ page }) => {
+  const scripts: string[] = [];
+  page.on("request", (r) => {
+    if (r.resourceType() === "script") scripts.push(r.url());
+  });
+  await page.goto("/", { waitUntil: "networkidle" });
+  expect(scripts).toEqual([]);
+  await expect(page.locator("script")).toHaveCount(0);
+});
+
+test("action is keyboard reachable with visible outline and 44px target (AC8)", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const link = page.locator("#top").getByRole("link", { name: ACTION, exact: true });
+  await page.keyboard.press("Tab");
+  await expect(link).toBeFocused();
+  const r = await link.evaluate((el) => {
+    const s = getComputedStyle(el);
+    const probe = document.createElement("span");
+    probe.style.color = getComputedStyle(document.documentElement)
+      .getPropertyValue("--color-accent")
+      .trim();
+    document.body.append(probe);
+    const accent = getComputedStyle(probe).color;
+    probe.remove();
+    const b = el.getBoundingClientRect();
+    return {
+      style: s.outlineStyle,
+      width: parseFloat(s.outlineWidth),
+      color: s.outlineColor,
+      accent,
+      w: b.width,
+      h: b.height,
+    };
+  });
+  expect(r.style).not.toBe("none");
+  expect(r.width).toBeGreaterThan(0);
+  expect(r.color).toBe(r.accent);
+  expect(r.w).toBeGreaterThanOrEqual(44);
+  expect(r.h).toBeGreaterThanOrEqual(44);
+});
