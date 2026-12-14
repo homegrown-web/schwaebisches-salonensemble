@@ -147,7 +147,11 @@ page, reason and issue link — that is the "not mandatory" escape hatch.
 
 Token contrast: each site has a unit test listing its text/background token
 pairs; ≥ 4.5:1 for body text, ≥ 3:1 for large text and UI borders.
-Decorative pairs are listed as such.
+Decorative pairs are listed as such. Salonensemble:
+`site/src/styles/tokens.test.ts`, using the helper `site/tests/contrast.ts`
+(moves to the core in phase 5). Text on photos (`gold-on-photo`, `ivory` in
+the hero) and the rgba shades of `text` are not token pairs; they stay with
+the manual check.
 
 Manual, before go-live and for new page types: keyboard-only pass (skip
 link, visible focus, order), one screen-reader pass (VoiceOver or NVDA),
