@@ -3,6 +3,7 @@ import { glob } from "astro/loaders";
 import { createFactsSchema } from "./schemas/facts";
 import { createHeroSchema } from "./schemas/hero";
 import { createOccasionsSchema } from "./schemas/occasions";
+import { createQuotesSchema } from "./schemas/quotes";
 
 /** Hero of the home page, one entry per locale (`hero/<locale>/hero.yaml`). */
 const hero = defineCollection({
@@ -22,4 +23,10 @@ const occasions = defineCollection({
   schema: createOccasionsSchema(),
 });
 
-export const collections = { hero, facts, occasions };
+/** Quotes section „Stimmen“, one entry per locale (`quotes/<locale>/quotes.yaml`). */
+const quotes = defineCollection({
+  loader: glob({ pattern: "*/*.yaml", base: "./src/content/quotes" }),
+  schema: createQuotesSchema(),
+});
+
+export const collections = { hero, facts, occasions, quotes };
