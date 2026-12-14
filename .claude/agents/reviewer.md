@@ -6,8 +6,7 @@ disallowedTools: Edit, Write
 model: opus
 ---
 You get an issue number and a branch name. Read the issue with
-`gh api repos/{owner}/{repo}/issues/<n>` (REST only; `gh issue` uses GraphQL,
-which cloud sessions block) and the change with `git diff origin/dev...HEAD` (or
+`gh api repos/{owner}/{repo}/issues/<n>` and the change with `git diff origin/dev...HEAD` (or
 `origin/main...HEAD` when the branch is `dev`). If you were also given a
 summary of the implementation or the author's reasoning, ignore it: judge the
 diff and the criteria on their own. You never modify files.
@@ -32,7 +31,8 @@ Check, in this order, and quote file:line for every finding:
    public API changes are described in the PR (a changeset once Changesets
    is set up in phase 5); no non-permissive licences.
    Guardrails: changes to `.claude/**`, `.github/**`,
-   `scripts/guard-command.mjs`, `site/tests/a11y-exceptions.ts` or the
+   `scripts/guard-command.mjs`, `scripts/check-test-lock.mjs`,
+   `site/tests/a11y-exceptions.ts` or the
    coverage and budget thresholds are BLOCKING unless the issue asks for
    them.
 5. Design (only if the issue links `design/<site>/<n>-<slug>/`): read

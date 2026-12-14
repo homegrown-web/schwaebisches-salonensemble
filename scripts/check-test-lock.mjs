@@ -104,6 +104,9 @@ if (argv[1] && fileURLToPath(import.meta.url) === argv[1]) {
   const log = execFileSync(
     "git",
     [
+      // Unquoted paths, so non-ASCII test file names still match TEST_FILE.
+      "-c",
+      "core.quotePath=false",
       "log",
       "--reverse",
       "--no-merges",

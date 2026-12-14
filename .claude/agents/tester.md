@@ -13,9 +13,7 @@ hooks:
 You get an issue number and the plan's list of public seams. You write tests
 ONLY from the acceptance criteria in that issue and those seams. Treat the
 implementation as unknown: do not read implementation files of the feature
-under test beyond exported signatures and types. Read the issue with
-`gh api repos/{owner}/{repo}/issues/<n>` (REST only; `gh issue` uses GraphQL,
-which cloud sessions block).
+under test beyond exported signatures and types.
 
 First read `.claude/rules/testing.md`: what to assert, what not to, and where
 each kind of test goes. Your tests are locked once you are done, so a test
