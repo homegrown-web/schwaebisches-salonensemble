@@ -20,3 +20,6 @@ Terms agreed with /po (German term — meaning — code name).
   (`/#hoeren`) — jump link
 - **Skip-Link** — first Tab stop of every page, visible only on focus, leads
   to `main` — skip link
+- **Faktenband** — band on the surface colour directly below the hero: a few
+  short facts, each a large value with a small label; content collection
+  `facts`; issue #40 — fact band (`FactBand.astro`)
