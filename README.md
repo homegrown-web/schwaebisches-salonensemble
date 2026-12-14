@@ -3,9 +3,9 @@
 The new website of the Schwäbisches Salonensemble, a salon orchestra from
 Stuttgart. It replaces the current WordPress.com site with a static
 [Astro](https://astro.build) site on Cloudflare Workers: fast, without
-cookies, without a database. Texts are maintained by the ensemble in a
-Git-based CMS (Sveltia), so content changes take the same checked path as
-code.
+cookies, without a database. Texts come from the ensemble and go in
+verbatim through a pull request, so content changes take the same checked
+path as code. The site has no CMS (ADR 0008).
 
 The repository also holds `packages/core`, the shared technology for other
 small websites (artists, local businesses) that will move to its own
@@ -58,8 +58,7 @@ production and only receives merges from `dev` (ADR 0001). Every change
 starts as a GitHub issue with acceptance criteria, gets failing tests first,
 a review, and a pull request into `dev` that must pass the `ci-ok` check.
 Most of this runs with Claude Code; the rules are in [CLAUDE.md](CLAUDE.md)
-and the steps in `.claude/skills/`. Content edits from the CMS go to `dev`
-directly and may only touch content.
+and the steps in `.claude/skills/`.
 
 ## Documentation
 

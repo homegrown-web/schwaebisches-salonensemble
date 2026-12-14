@@ -48,7 +48,8 @@ its steps. These rules hold for all of them, and when you run a step by hand:
   looks wrong, use `/flag-test` and stop.
 - Tests only for new and changed code, at public seams (exported functions,
   HTTP routes, rendered HTML). Inject side effects (mail, R2, clock).
-- Snapshots only for generated Sveltia config. `TZ=Europe/Berlin`.
+- Snapshots only for generated Sveltia config, where a site has a CMS
+  (ADR 0008). `TZ=Europe/Berlin`.
 - Separate `refactor:` commits from `feat:`/`fix:` commits.
 - Core vs site: shared logic goes to `packages/core`; design, CSS, content
   and copy never do. No fonts, logos or photos in the core (MIT package).

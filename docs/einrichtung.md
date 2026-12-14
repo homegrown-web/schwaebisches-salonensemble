@@ -10,7 +10,7 @@ Organisation: **`homegrown-web`** (ADR 0005)
 2FA für alle Mitglieder erzwingen.
 
 Es gibt zwei Stufen. Stufe A kostet nichts und reicht, bis das Grundgerüst
-steht. Spätestens vor Phase 3 (CMS, echte Inhalte, Dev-Site für andere) kommt
+steht. Spätestens vor Phase 3 (echte Inhalte, Dev-Site für andere) kommt
 Stufe B.
 
 ### Stufe A – privat, ohne Deployments (Phase 0–2)
@@ -46,8 +46,8 @@ begrenzt (grob 50 volle CI-Läufe). Deshalb:
 1. Privates Repo `homegrown-web/<site>-editorial` anlegen, z. B.
    `homegrown-web/salonensemble-editorial`. Kein CI, keine Secrets.
 2. Darin `voice.md` (Stilprofil) und den Ordner `examples/`.
-3. Autor:innen bekommen Schreibrecht nur auf dieses Repo und das Team
-   `redaktion` der Website. Andere Seiten sehen sie nicht.
+3. Autor:innen bekommen Schreibrecht nur auf dieses Repo. Andere Seiten sehen
+   sie nicht.
 4. Keine personenbezogenen Daten im Repo.
 
 ### Stufe B – öffentlich, mit Deployments (ab Phase 3)
@@ -75,7 +75,7 @@ sonst schützt das Ruleset nicht gegen Pushes aus einer Claude-Session.
    | Ruleset | Ziel | Regeln | Bypass |
    |---|---|---|---|
    | `main` | Branch `main` | PR erforderlich (0 Approvals), Status-Checks `ci-ok` und `dev-verified`, kein Force-Push, kein Löschen, lineare Historie **aus** | niemand |
-   | `dev` | Branch `dev` | PR erforderlich, Status-Check `ci-ok`, kein Force-Push, kein Löschen | Team `redaktion` (nur für CMS-Commits) |
+   | `dev` | Branch `dev` | PR erforderlich, Status-Check `ci-ok`, kein Force-Push, kein Löschen | niemand |
    | `tags` | Tags `v*` | kein Löschen, kein Update (Tags sind unveränderlich) | niemand |
 
    „Require branches to be up to date“ auf `main` **nicht** setzen (siehe ADR 0001).
@@ -85,7 +85,7 @@ sonst schützt das Ruleset nicht gegen Pushes aus einer Claude-Session.
    - `production`: Secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`;
      Variable `PROD_URL`; Deployment-Branch nur `main`.
 6. Repo-Variablen: `DEPLOYS_ENABLED=true`, `NIGHTLY_REBUILD=false`
-   (Julia: `true`), `AUTO_PROMOTE_CONTENT=false` (nach Bedarf `true`).
+   (Julia: `true`).
 7. Security: Secret Scanning mit Push Protection, Private Vulnerability
    Reporting, Dependabot-Alerts an. CodeQL Default Setup. Renovate öffnet
    Sicherheits-PRs mit dem Label `security` (ADR 0007); Dependabot selbst
@@ -94,7 +94,11 @@ sonst schützt das Ruleset nicht gegen Pushes aus einer Claude-Session.
    anlegen: `allow-licenses` aus `scripts/allowed-licenses.json`,
    `fail-on-severity: high`.
 8. Renovate-App für die Organisation installieren (geht auch schon in Stufe A).
-9. Team `redaktion` anlegen; Ensemble-Mitglieder mit Schreibrecht nur auf dieses Repo.
+
+Diese Seite hat kein CMS (ADR 0008). Seiten mit CMS brauchen zusätzlich das
+Team `redaktion` mit Bypass auf dem `dev`-Ruleset, eine OAuth-App und
+`AUTO_PROMOTE_CONTENT`; diese Schritte kommen mit Julias Seite in die Vorlage
+(#38).
 
 Hinweis: Wer die Historie des privaten Repos nicht veröffentlichen will, legt
 stattdessen ein neues öffentliches Repo an und überträgt einen Squash-Stand.

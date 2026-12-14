@@ -32,7 +32,8 @@ Choose the test type by the seam:
 - Pages → Playwright: the criterion's visible behaviour and keyboard use.
   The axe gate (`e2e/a11y.spec.ts`) already covers every page.
 - Built files → `site/e2e/*-dist.spec.ts`.
-- Generated Sveltia config → the only place a snapshot is allowed.
+- Generated Sveltia config (only where a site has a CMS, ADR 0008) → the only
+  place a snapshot is allowed.
 
 Then:
 1. Run the new tests. They must FAIL, and for the expected reason (missing
