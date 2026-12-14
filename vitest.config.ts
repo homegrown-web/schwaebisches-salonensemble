@@ -28,7 +28,6 @@ export default defineConfig({
         },
       },
     ],
-    passWithNoTests: true,
     coverage: {
       provider: "v8",
       include: ["packages/core/src/**", "site/worker/**", "site/src/**/*.ts", "scripts/**/*.mjs"],

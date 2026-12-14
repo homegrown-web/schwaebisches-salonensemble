@@ -11,7 +11,7 @@
     "cf-typegen": "wrangler types worker-configuration.d.ts",
     "test:worker": "vitest run -c vitest.worker.config.ts",
     "test:e2e": "playwright test --pass-with-no-tests --grep-invert @a11y",
-    "test:a11y": "playwright test --pass-with-no-tests --grep @a11y"
+    "test:a11y": "playwright test --grep @a11y"
   },
   "dependencies": {
     "@fontsource-variable/bodoni-moda": "^5.3.1",
