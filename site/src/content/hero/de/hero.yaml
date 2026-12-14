@@ -1,0 +1,9 @@
+# Copied verbatim from the binding design; draft until an ensemble author confirms.
+draft: true
+tagline: "Stuttgart · Salonmusik, Tanzmusik, Jazz"
+heading: "Ein Abend, der nachklingt"
+lead: "Zeitlose Klassiker und unvergessliche Melodien — der ganze Abend aus einer Hand."
+actionLabel: "Anlass & Termin prüfen"
+actionHref: "#anfrage"
+image: "../../../assets/hero/hero-3.jpeg"
+imageAlt: "Das Ensemble in der Klosterbibliothek Roggenburg"
