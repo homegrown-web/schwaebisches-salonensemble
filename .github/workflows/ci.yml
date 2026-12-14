@@ -31,6 +31,7 @@ jobs:
     outputs:
       core: ${{ steps.filter.outputs.core }}
       code: ${{ steps.filter.outputs.code }}
+      site: ${{ steps.filter.outputs.site }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with: { persist-credentials: false }
@@ -39,6 +40,9 @@ jobs:
         with:
           filters: |
             core:
+              - 'packages/core/**'
+            site:
+              - 'site/**'
               - 'packages/core/**'
             code:
               - '**'
@@ -182,7 +186,10 @@ jobs:
         with: { name: dist, path: site/dist, retention-days: 3 }
 
   e2e:
-    needs: build
+    needs: [build, changes]
+    # changes only runs on PRs (screenshot condition); e2e must still run on
+    # pushes to dev, so a skipped `changes` must not skip this job.
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions: { contents: read }
@@ -200,6 +207,14 @@ jobs:
         with: { name: dist, path: site/dist }
       - run: pnpm test:e2e # Playwright against `astro preview`, Chromium + WebKit
       - run: pnpm test:a11y # axe, WCAG 2.2 AA, every page and locale; critical/serious fail
+      # Every page at 390 and 1280 px as JPEG, to review a PR from the phone.
+      # Only for PRs that touch the site; kept 3 days to save artifact storage.
+      - name: Screenshots for review
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.changes.outputs.site == 'true' }}
+        run: pnpm --filter site exec node scripts/screenshots.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.changes.outputs.site == 'true' }}
+        with: { name: screenshots, path: site/screenshots/, retention-days: 3, if-no-files-found: ignore }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: failure()
         with: { name: playwright-report, path: site/playwright-report/, retention-days: 7 }
