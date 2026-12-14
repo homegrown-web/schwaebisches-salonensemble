@@ -255,7 +255,7 @@ In Stufe A laufen nur die Prüfungen der ersten Zeile; alle Deploy-Jobs hängen 
 **Regeln**
 
 - Keine Vorschau je Pull Request: Die geschützte Dev-Site ist die Abnahmeumgebung.
-- `dev` ist Standard-Branch. „Require branches to be up to date“ bleibt für `main` aus, ebenso das automatische Löschen von Head-Branches.
+- `dev` ist Standard-Branch. „Require branches to be up to date“ bleibt für `main` aus. Head-Branches löscht GitHub nach dem Merge automatisch; `dev` als Standard-Branch bleibt.
 - Je Umgebung (`dev`, `production`) ein GitHub-Environment mit eigenen Secrets; API-Token nur mit „Workers Scripts: Edit“ im Konto dieser Seite.
 - Auf Seiten mit CMS speichert das CMS auf `dev`. Ein Inhaltswächter stoppt den Dev-Deploy und öffnet ein Issue, wenn ein direkter Push etwas außerhalb der Inhaltsordner ändert.
 - Rücksprung mit `wrangler rollback` oder Revert des Release-Merges; Hotfixes gehen ebenfalls über `dev`.

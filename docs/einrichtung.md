@@ -23,6 +23,8 @@ begrenzt (grob 50 volle CI-Läufe). Deshalb:
 1. Repo `schwaebisches-salonensemble` **privat** anlegen.
 2. Branch `dev` anlegen und als **Standard-Branch** setzen.
 3. Repo-Einstellungen → Pull Requests wie in Stufe B, Punkt 3.
+   „Automatically delete head branches“ schon jetzt an: `dev` ist als
+   Standard-Branch geschützt, auch ohne Ruleset.
 4. Repo-Variable `DEPLOYS_ENABLED=false`. Damit laufen nur die Prüfjobs; kein
    Workflow braucht Cloudflare-Secrets. **Keine Secrets anlegen.**
 5. Billing → Spending limit für Actions auf **0 $** lassen. Ist das Budget
@@ -68,8 +70,11 @@ sonst schützt das Ruleset nicht gegen Pushes aus einer Claude-Session.
 3. Repo-Einstellungen → Pull Requests:
    - Squash-Merge und Merge-Commit erlauben, Rebase-Merge aus.
    - „Allow auto-merge“ an.
-   - „Automatically delete head branches“ **aus** – sonst löscht GitHub `dev`
-     nach jedem Release.
+   - „Automatically delete head branches“ **an**: Feature-Branches verschwinden
+     nach dem Merge. `dev` bleibt, weil es der Standard-Branch ist und ab
+     Stufe B das `dev`-Ruleset das Löschen verbietet. Nach dem ersten
+     Release-PR `dev` → `main` prüfen, dass `dev` noch existiert; falls nicht,
+     im gemergten Release-PR „Restore branch“ klicken.
 4. Rulesets:
 
    | Ruleset | Ziel | Regeln | Bypass |
