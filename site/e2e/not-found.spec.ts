@@ -51,14 +51,23 @@ test("layout and tokens (AC6)", async ({ page }) => {
       el.remove();
       return out;
     };
+    const fontProbe = (token: string) => {
+      const el = document.createElement("span");
+      el.style.fontFamily = `var(${token})`;
+      document.body.append(el);
+      const out = getComputedStyle(el).fontFamily;
+      el.remove();
+      return out;
+    };
     const h1 = document.querySelector("h1")!;
     const link = document.querySelector("a")!;
     const p = document.querySelector("p")!;
     const cs = (e: Element) => getComputedStyle(e);
     return {
       overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      display: root.getPropertyValue("--font-display").trim(),
-      body: root.getPropertyValue("--font-body").trim(),
+      displayRaw: root.getPropertyValue("--font-display").trim(),
+      display: fontProbe("--font-display"),
+      body: fontProbe("--font-body"),
       h1Font: cs(h1).fontFamily,
       pFont: cs(p).fontFamily,
       linkFont: cs(link).fontFamily,
@@ -73,7 +82,7 @@ test("layout and tokens (AC6)", async ({ page }) => {
     };
   });
   expect(r.overflow).toBeLessThanOrEqual(0);
-  expect(r.display).not.toBe("");
+  expect(r.displayRaw).not.toBe("");
   expect(r.h1Font).toBe(r.display);
   expect(r.pFont).toBe(r.body);
   expect(r.linkFont).toBe(r.body);
