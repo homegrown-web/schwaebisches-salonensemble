@@ -1,6 +1,6 @@
 # Production deploy. Runs on every merge into main (only merge commits from
 # dev, which already passed ci-ok and dev-verified) and on dispatch from
-# nightly.yml / promote-content.yml.
+# nightly.yml.
 name: deploy-prod
 
 on:

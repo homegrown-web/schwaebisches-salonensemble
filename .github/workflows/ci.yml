@@ -96,32 +96,6 @@ jobs:
             exit 1
           fi
 
-  content-guard:
-    # Direct pushes to dev (CMS commits) may only touch content.
-    if: github.event_name == 'push'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions: { contents: read, pull-requests: read, issues: write }
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-        with: { fetch-depth: 0, persist-credentials: false }
-      - env:
-          GH_TOKEN: ${{ github.token }}
-          BEFORE: ${{ github.event.before }}
-          AFTER: ${{ github.sha }}
-        run: |
-          prs=$(gh api "repos/$GITHUB_REPOSITORY/commits/$AFTER/pulls" --jq 'length')
-          if [ "$prs" != "0" ]; then echo "Push came from a merged PR."; exit 0; fi
-          if [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then BEFORE=$(git rev-parse "$AFTER^"); fi
-          changed=$(git diff --name-only "$BEFORE" "$AFTER")
-          bad=$(printf '%s\n' "$changed" | grep -vE '^site/src/content/|^site/public/uploads/' || true)
-          if [ -n "$bad" ]; then
-            body=$(printf 'Files outside content changed without a PR:\n\n%s\n' "$bad")
-            gh issue create --title "Blocked: direct push to dev outside content ($AFTER)" --body "$body"
-            echo "::error::Direct push to dev touched code. Dev deploy blocked."
-            exit 1
-          fi
-
   compliance:
     # Licences of our files (REUSE), of our dependencies (allow-list) and no
     # secrets anywhere in the history (gitleaks; matters before going public).
@@ -257,7 +231,7 @@ jobs:
     # The ONLY required check. Skipped jobs are fine; failures are not.
     if: always()
     # `mutation` joins this list once it is blocking (phase 5).
-    needs: [changes, workflow-lint, test-lock, release-source, content-guard, compliance, static, unit, worker, build, e2e]
+    needs: [changes, workflow-lint, test-lock, release-source, compliance, static, unit, worker, build, e2e]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -336,9 +310,3 @@ jobs:
               ...context.repo, sha: context.sha, state: 'success', context: 'dev-verified',
               description: 'E2E + axe passed on the dev site', target_url: process.env.DEV_URL,
             });
-
-  promote-content:
-    needs: verify-dev
-    if: vars.AUTO_PROMOTE_CONTENT == 'true'
-    permissions: { contents: write, pull-requests: write, actions: write, statuses: read }
-    uses: ./.github/workflows/promote-content.yml
