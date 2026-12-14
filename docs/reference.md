@@ -9,7 +9,7 @@ CLAUDE.md holds only the rules. This file holds the facts.
 | Framework | Astro 7, fully static output, no client framework |
 | Styling | Plain CSS with custom properties, component-scoped CSS. **No Tailwind.** |
 | Types | TypeScript `strict` + `noUncheckedIndexedAccess`; pinned to 6.0.x until `@astrojs/check` and `typescript-eslint` support 7 |
-| Hosting | Cloudflare Workers with Static Assets (not Pages); wrangler env `dev` = separate Worker |
+| Hosting | Cloudflare Workers with Static Assets (not Pages); wrangler env `dev` = separate Worker; unknown paths get `404.html` with status 404 (`assets.not_found_handling: "404-page"`) |
 | Worker | Runs only for `/api/*` (contact form) and `/oauth/*` (Sveltia login) via `assets.run_worker_first`. No other server code, no content API. Large downloads (Julia's press originals) come from a public R2 bucket on a subdomain, not through the Worker |
 | Deploy | GitHub Actions + Wrangler only |
 | CMS | Sveltia CMS at `/admin/` on production, GitHub backend, **writes to branch `dev`**; OAuth handled by the site Worker |
@@ -124,6 +124,10 @@ motif. Do not optimise it away.
   `<html lang>`, `hreflang` alternates plus `x-default`, sitemap alternates,
   a language switch that links to the translated page (or the locale home),
   and default UI strings (de, en) for its blocks, overridable per site.
+- Until that core module exists, a site's UI strings live in
+  `site/src/i18n/ui.ts`, typed so every locale has every string. They are
+  UI microcopy (ADR 0006): development drafts, the maintainer approves,
+  editors do not change them in the CMS.
 - Form: labels and messages per locale; the mail to the owner states the
   visitor's locale. iCal and JSON outputs carry the language.
 - Not now: right-to-left scripts, per-locale domains, translation tooling.
