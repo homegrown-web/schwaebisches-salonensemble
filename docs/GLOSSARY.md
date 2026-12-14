@@ -7,3 +7,9 @@ Terms agreed with /po (German term — meaning — code name).
   project skeleton
 - **Worker-Stub** — Worker route that is reserved but has no logic yet and
   answers `501 Not Implemented` without visitor text — worker stub
+- **404-Seite** — page served with status 404 for every path that is neither
+  an asset nor a redirect; links back to the home page and the enquiry form;
+  issue #10 — not-found page
+- **UI-Strings** — visitor microcopy per locale (headings and links of
+  system pages, buttons, form messages); written by development, approved by
+  the maintainer, not editable in the CMS; `site/src/i18n/ui.ts` — UI strings

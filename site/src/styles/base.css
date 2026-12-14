@@ -1,0 +1,24 @@
+/* Global rules of the binding design, mapped to the tokens in tokens.css. */
+body {
+  margin: 0;
+  background: var(--color-page);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.62;
+}
+
+h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+
+a {
+  color: var(--color-link);
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
