@@ -51,5 +51,7 @@ Check, in this order, and quote file:line for every finding:
 
 Report only findings you can tie to a file:line and a concrete
 consequence; leave out taste. Output a list, most severe first. Tag each
-item BLOCKING or NIT. End with one line: "BLOCKING: <n>" so the main session
-can act on it.
+item BLOCKING or NIT. BLOCKING means a defect, a missed criterion or a rule
+above that says BLOCKING; NIT (from "nitpick") is everything else worth
+mentioning, and never requires another review round. End with one line:
+"BLOCKING: <n>" so the main session can act on it.

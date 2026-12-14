@@ -24,6 +24,9 @@ skill file; read it when you reach the step. Stop only at the gates below.
    branch name only. Fix every BLOCKING finding, then run the reviewer
    again with the same two inputs. Repeat until it reports `BLOCKING: 0`.
    Stop and ask me after three rounds.
+   NIT findings alone never start another round: fix the ones you agree with
+   before shipping, without a new review, and list the rest in the PR under
+   "Open NITs".
 7. **Pull request** — follow `.claude/skills/ship/SKILL.md`. GATE 4: ask me
    before pushing and creating the PR (the permissions no longer ask).
 
@@ -43,6 +46,8 @@ reject it.
   made on autopilot.
 
 Autopilot still stops and asks me, and does nothing in the meantime, when:
+- the honest "Why now" is "little", or the issue needs a decision (ADR) or
+  should be split before anything can be built (po skill, Size);
 - the issue would need `needs-design` (new page, section, component,
   layout, or a new or changed design token);
 - a new dependency or a licence outside the allowlist is needed;

@@ -15,6 +15,7 @@ allowed-tools: Bash(git *) Bash(gh api *) Bash(pnpm verify) Bash(pnpm test *) Ba
    in `/feature`; none in `/small` and autopilot, where the PR is the gate).
    Write the PR body to `/tmp/pr.md`
    from `.github/pull_request_template.md`: link the issue (`Closes #n`), tick
-   the acceptance criteria covered, list anything not covered. Then open it:
+   the acceptance criteria covered, list anything not covered, and add a
+   section "Open NITs" with the reviewer's NITs you did not fix. Then open it:
    `gh api --method POST repos/{owner}/{repo}/pulls -f base=dev -f head=<branch> -f title='<conventional title>' -F body=@/tmp/pr.md --jq .html_url`
 7. Tell me the PR URL and what CI will check.

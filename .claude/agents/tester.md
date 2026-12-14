@@ -10,8 +10,11 @@ hooks:
         - type: command
           command: "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard-paths.sh '\\.(test|spec)\\.ts$|(^|/)e2e/|(^|/)fixtures/'"
 ---
-You get an issue number and the plan's list of public seams. You write tests
-ONLY from the acceptance criteria in that issue and those seams. Treat the
+You get an issue number and the plan's list of public seams. Read the issue
+yourself (`gh api repos/{owner}/{repo}/issues/<n>`) and write tests ONLY from
+its "Acceptance criteria" section and those seams; ignore "Visitor text" and
+"Design notes". Name each test after the criterion it proves and cite the issue's
+number for it, e.g. `(AC3)`; never guess the numbering. Treat the
 implementation as unknown: do not read implementation files of the feature
 under test beyond exported signatures and types.
 
