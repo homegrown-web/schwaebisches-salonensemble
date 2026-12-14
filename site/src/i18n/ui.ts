@@ -24,6 +24,13 @@ export interface UiStrings {
     /** Visually hidden heading that names the band for assistive technology. */
     readonly heading: string;
   };
+  /** Occasions & prices section on the home page (issue #46). */
+  readonly occasions: {
+    /** Terms of each card's description list. */
+    readonly lineUp: string;
+    readonly duration: string;
+    readonly fee: string;
+  };
   readonly notFound: {
     /** Full document title. */
     readonly title: string;
@@ -55,6 +62,7 @@ export const ui = {
   de: {
     header: deHeader,
     factBand: { heading: "Auf einen Blick" },
+    occasions: { lineUp: "Besetzung", duration: "Spieldauer", fee: "Honorar" },
     notFound: {
       title: `Seite nicht gefunden – ${siteConfig.name}`,
       heading: "Seite nicht gefunden",

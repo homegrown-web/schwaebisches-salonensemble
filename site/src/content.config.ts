@@ -2,6 +2,7 @@ import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { createFactsSchema } from "./schemas/facts";
 import { createHeroSchema } from "./schemas/hero";
+import { createOccasionsSchema } from "./schemas/occasions";
 
 /** Hero of the home page, one entry per locale (`hero/<locale>/hero.yaml`). */
 const hero = defineCollection({
@@ -15,4 +16,10 @@ const facts = defineCollection({
   schema: createFactsSchema(),
 });
 
-export const collections = { hero, facts };
+/** Occasions & prices section, one entry per locale (`occasions/<locale>/occasions.yaml`). */
+const occasions = defineCollection({
+  loader: glob({ pattern: "*/*.yaml", base: "./src/content/occasions" }),
+  schema: createOccasionsSchema(),
+});
+
+export const collections = { hero, facts, occasions };

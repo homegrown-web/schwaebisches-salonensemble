@@ -1,0 +1,49 @@
+# Copied verbatim from the binding design; draft until an ensemble author confirms.
+# The design's note "Die Spannen bitte vor Veröffentlichung bestätigen." is dropped
+# from the footnote; the draft flag carries it (issue #46).
+draft: true
+eyebrow: "Anlässe, Ablauf, Honorar"
+heading: "Ein Ensemble trägt den ganzen Abend — ohne Bandwechsel"
+intro: "Überraschungen beim Publikum sind vorprogrammiert: Es werden zwischen zwei Werken die Stimmen getauscht; eine:r der Musiker:innen spielt solistisch, während das Ensemble begleitet; Jazzsoli werden improvisiert und mit einem Mal beginnt der Pianist während des Klavierspiels zu singen! Diese musikalische Vielfalt sorgt für ein buntes und unterhaltsames Programm, das durch Spielfreude, musikalischen Witz und Spontanität besticht."
+footnote: "Festpreis inklusive Anfahrt in Süddeutschland, Aufbau und GEMA-freier Programmzusammenstellung."
+occasions:
+  - slug: firmenfeier
+    kind: "Firmenfeier"
+    title: "Jubiläum und Mitarbeiterfest"
+    description: "Von Hintergrundmusik bis Tanzband, erweiterbar um Saxophon, Trompete und Schlagzeug. Auch in großen Hallen, verstärkt."
+    lineUp: "Sextett, erweiterbar"
+    duration: "3 × 45 Min"
+    fee: "2.400–3.600 €, inkl. Bläser und Schlagzeug"
+    action: "Firmenfeier anfragen"
+  - slug: hochzeit
+    kind: "Hochzeit"
+    title: "Trauung, Empfang, Tanz"
+    description: "Kirchliche Trauung mit Orgel und Gesang, Streicher zum Standesamt, Gesang zum Empfang, Walzer und Swing für die Tanzfläche. Wunschtitel stimmen wir vorher ab."
+    lineUp: "Duo bis Quintett"
+    duration: "3 × 45 Min"
+    fee: "900–2.900 €"
+    action: "Hochzeit anfragen"
+  - slug: konzert
+    kind: "Konzert"
+    title: "Matinee und Benefizkonzert"
+    description: "Salonmusik als Hauptact, moderiert — eine Stunde Programm, akustisch spielbar auch in Sälen ohne Technik."
+    lineUp: "Quartett bis Sextett"
+    duration: "1 Std Konzert"
+    fee: "1.400–3.600 €"
+    action: "Konzert anfragen"
+  - slug: privatfeier
+    kind: "Privatfeier"
+    title: "Runder Geburtstag, Jubiläum, Empfang"
+    description: "Auch im kleinen Rahmen: Streichduo zum Sektempfang, Gesang zur Tischrede, danach Salonmusik im Hintergrund. Im Wohnzimmer wie im Gewölbekeller."
+    lineUp: "Duo bis Quintett"
+    duration: "2 × 45 Min"
+    fee: "900–2.900 €"
+    action: "Privatfeier anfragen"
+  - slug: gala-dinner
+    kind: "Gala-Dinner"
+    title: "Empfang, Dinner, Absacker"
+    description: "Jazz und leichte Salonmusik zum Empfang und während des Essens, danach ein konzertanter Block — ohne Bandwechsel."
+    lineUp: "Quartett bis Sextett"
+    duration: "3 × 45 Min"
+    fee: "1.900–3.600 €"
+    action: "Gala-Dinner anfragen"
