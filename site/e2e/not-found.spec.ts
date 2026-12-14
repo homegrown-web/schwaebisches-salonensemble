@@ -1,0 +1,85 @@
+import { expect, test } from "@playwright/test";
+
+const MISSING = "/gibt-es-nicht/";
+
+test("unknown URL answers 404 with the 404 page (AC2)", async ({ page }) => {
+  const response = await page.goto(MISSING);
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Seite nicht gefunden");
+});
+
+test("the 404 page makes no script requests (AC4)", async ({ page }) => {
+  const scripts: string[] = [];
+  page.on("request", (r) => {
+    if (r.resourceType() === "script") scripts.push(r.url());
+  });
+  await page.goto(MISSING, { waitUntil: "networkidle" });
+  expect(scripts).toEqual([]);
+});
+
+test("Tab reaches both links in order with a visible outline (AC5)", async ({ page }) => {
+  await page.goto(MISSING);
+  const home = page.getByRole("link", { name: "Zur Startseite" });
+  const form = page.getByRole("link", { name: "Zum Anfrageformular" });
+  await page.keyboard.press("Tab");
+  await expect(home).toBeFocused();
+  const outline = await home.evaluate((el) => {
+    const s = getComputedStyle(el);
+    return { style: s.outlineStyle, width: parseFloat(s.outlineWidth) };
+  });
+  expect(outline.style).not.toBe("none");
+  expect(outline.width).toBeGreaterThan(0);
+  await page.keyboard.press("Tab");
+  await expect(form).toBeFocused();
+  const outline2 = await form.evaluate((el) => {
+    const s = getComputedStyle(el);
+    return { style: s.outlineStyle, width: parseFloat(s.outlineWidth) };
+  });
+  expect(outline2.style).not.toBe("none");
+  expect(outline2.width).toBeGreaterThan(0);
+});
+
+test("layout and tokens (AC6)", async ({ page }) => {
+  await page.goto(MISSING);
+  const r = await page.evaluate(() => {
+    const root = getComputedStyle(document.documentElement);
+    const probe = (prop: string, value: string) => {
+      const el = document.createElement("span");
+      el.style.setProperty(prop, value);
+      document.body.append(el);
+      const out = getComputedStyle(el).getPropertyValue(prop);
+      el.remove();
+      return out;
+    };
+    const h1 = document.querySelector("h1")!;
+    const link = document.querySelector("a")!;
+    const p = document.querySelector("p")!;
+    const cs = (e: Element) => getComputedStyle(e);
+    return {
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      display: root.getPropertyValue("--font-display").trim(),
+      body: root.getPropertyValue("--font-body").trim(),
+      h1Font: cs(h1).fontFamily,
+      pFont: cs(p).fontFamily,
+      linkFont: cs(link).fontFamily,
+      text: probe("color", root.getPropertyValue("--color-text").trim()),
+      page: probe("background-color", root.getPropertyValue("--color-page").trim()),
+      link: probe("color", root.getPropertyValue("--color-link").trim()),
+      pColor: cs(p).color,
+      bodyBg: cs(document.body).backgroundColor,
+      h1Color: cs(h1).color,
+      linkColor: cs(link).color,
+      underline: cs(link).textDecorationLine,
+    };
+  });
+  expect(r.overflow).toBeLessThanOrEqual(0);
+  expect(r.display).not.toBe("");
+  expect(r.h1Font).toBe(r.display);
+  expect(r.pFont).toBe(r.body);
+  expect(r.linkFont).toBe(r.body);
+  expect(r.h1Color).toBe(r.text);
+  expect(r.pColor).toBe(r.text);
+  expect(r.bodyBg).toBe(r.page);
+  expect(r.linkColor).toBe(r.link);
+  expect(r.underline).toContain("underline");
+});
