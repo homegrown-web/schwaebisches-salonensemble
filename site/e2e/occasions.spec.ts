@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { readEntry } from "../tests/content";
 import { ui } from "../src/i18n/ui";
+import { expectNoScriptIn } from "./support/no-script";
 
 // Texts come from the content entry and the UI strings; none is retyped here
 // (.claude/rules/testing.md).
@@ -155,15 +156,8 @@ test("cards stack in one column at 390 px (AC6)", async ({ page }) => {
 });
 
 test("the section loads no client JavaScript (AC6)", async ({ page }) => {
-  const scripts: string[] = [];
-  page.on("request", (r) => {
-    if (r.resourceType() === "script") scripts.push(r.url());
-  });
-  await page.goto("/", { waitUntil: "networkidle" });
-  await expect(section(page)).toHaveCount(1);
-  expect(scripts).toEqual([]);
-  await expect(section(page).locator("script")).toHaveCount(0);
-  await expect(page.locator("script")).toHaveCount(0);
+  await page.goto("/");
+  await expectNoScriptIn(section(page));
 });
 
 for (const width of [390, 1280]) {

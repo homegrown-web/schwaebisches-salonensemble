@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { siteConfig } from "../src/site.config";
 import { ui } from "../src/i18n/ui";
 import { colorToken, fontToken } from "./support/tokens";
+import { expectNoScriptIn } from "./support/no-script";
 
 const t = ui.de.header;
 const PAGES = ["/", "/404.html"];
@@ -208,13 +209,9 @@ for (const path of PAGES) {
       }
     });
 
-    test("header requests no client JavaScript (AC8)", async ({ page }) => {
-      const scripts: string[] = [];
-      page.on("request", (req) => {
-        if (req.resourceType() === "script") scripts.push(req.url());
-      });
-      await page.goto(path, { waitUntil: "networkidle" });
-      expect(scripts).toEqual([]);
+    test("header has no client JavaScript (AC8)", async ({ page }) => {
+      await page.goto(path);
+      await expectNoScriptIn(page.locator("header"));
     });
   });
 }

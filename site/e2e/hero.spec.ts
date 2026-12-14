@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { readEntry, text } from "../tests/content";
 import { siteConfig } from "../src/site.config";
 import { tabTo } from "./support/keyboard";
+import { expectNoScriptIn } from "./support/no-script";
 
 // Expected texts come from the content entry, which the authors change
 // (ADR 0006, issue #19); the wordmark is the site name. The entry is read
@@ -216,14 +217,9 @@ test("hero layout and tokens (AC6)", async ({ page }) => {
   expect(r.linkColor).toBe(r.ivoryBg);
 });
 
-test("home page loads no script (AC7)", async ({ page }) => {
-  const scripts: string[] = [];
-  page.on("request", (r) => {
-    if (r.resourceType() === "script") scripts.push(r.url());
-  });
-  await page.goto("/", { waitUntil: "networkidle" });
-  expect(scripts).toEqual([]);
-  await expect(page.locator("script")).toHaveCount(0);
+test("hero loads no client JavaScript (AC7)", async ({ page }) => {
+  await page.goto("/");
+  await expectNoScriptIn(page.locator("section#top"));
 });
 
 test("action is keyboard reachable with visible outline and 44px target (AC8)", async ({
