@@ -54,9 +54,7 @@ test.describe("legacy redirects (AC1-AC4)", () => {
 
   test("AC3: no rule matches /impressum/ or any unlisted path", () => {
     const rules = readRules();
-    const allowed = new Set(
-      Object.keys(EXPECTED).flatMap((s) => [s, s.slice(0, -1)]),
-    );
+    const allowed = new Set(Object.keys(EXPECTED).flatMap((s) => [s, s.slice(0, -1)]));
     expect(rules.length).toBe(allowed.size);
     for (const { source } of rules) {
       expect(allowed.has(source), `unexpected source ${source}`).toBe(true);
