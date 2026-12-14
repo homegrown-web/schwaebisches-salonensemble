@@ -266,7 +266,7 @@ In Stufe A laufen nur die Prüfungen der ersten Zeile; alle Deploy-Jobs hängen 
 - Die Dev-Site ist ein eigener Worker (`wrangler deploy --env dev`), erst unter workers.dev, nach dem DNS-Umzug unter `dev.<domain>`. Beide Adressen sitzen hinter Cloudflare Access ([One-Click Access](https://developers.cloudflare.com/changelog/2025-10-03-one-click-access-for-workers)).
 - Freigegebene Personen bekommen einen Einmalcode per E-Mail ([One-time PIN](https://developers.cloudflare.com/cloudflare-one/identity/idp-integration/one-time-pin)); der Zugang lässt sich pro Person entziehen. Kostenlos bis 50 Nutzer.
 - Die CI erreicht die Dev-Site über ein Access-Service-Token.
-- Die Dev-Site setzt `noindex`, schickt Formular-Mails nur an den Betreuer mit „\[DEV\]“ im Betreff und nutzt eigene Turnstile-Schlüssel.
+- Die Dev-Site setzt `noindex`, schickt Formular-Mails nur an den Betreuer mit „\[DEV\]“ im Betreff.
 - Die Produktion ist nur unter der eigenen Domain erreichbar; ihre workers.dev-Adresse ist abgeschaltet.
 
 ## Domain, DNS und E-Mail
@@ -310,9 +310,9 @@ Anfragen landen als E-Mail im Postfach, ohne Datenbank und ohne Formulardienst. 
 **Anfrageformular (`/api/enquiry` im Site-Worker)**
 
 - Geprüft wird mit demselben Zod-Schema, das die Felder beschreibt. Aufbau und Fehlermeldungen folgen den Mustern im Abschnitt Barrierefreiheit; Texte gibt es je Sprache, und die Mail nennt die Sprache der Anfrage.
-- Spamschutz: verstecktes Honigtopf-Feld, Mindest-Ausfüllzeit, Cloudflare Turnstile im unsichtbaren Modus, Größenlimit, Drosselung.
-- Versand über die `send_email`-Bindung, fest auf die verifizierte Adresse beschränkt; `Reply-To` ist die anfragende Person. Mails an verifizierte Adressen sind in jedem Tarif kostenlos ([Cloudflare-Doku](https://developers.cloudflare.com/email-service/platform/pricing/)).
-- Ohne JavaScript: normaler POST, danach Erfolgsseite oder Formular mit Fehlerübersicht. Mit JavaScript: Bestätigung direkt im Formular.
+- Spamschutz: verstecktes Honigtopf-Feld, Mindest-Ausfüllzeit (wo das Formular einen Zeitstempel mitschickt), Größenlimit, Drosselung. Vorerst ohne Turnstile (Entscheidung des Inhabers, 14.12.2026); kommt Spam an, folgt Turnstile als eigenes Issue.
+- Versand über die `send_email`-Bindung, die nur im Konto verifizierte Adressen erreicht; Empfänger und Absender stehen als Worker-Secrets je Umgebung bereit, nicht im Repo; `Reply-To` ist die anfragende Person. Mails an verifizierte Adressen sind in jedem Tarif kostenlos ([Cloudflare-Doku](https://developers.cloudflare.com/email-service/platform/pricing/)).
+- Ohne JavaScript: normaler POST, danach Erfolgs- oder Fehlerseite. Mit JavaScript: Bestätigung direkt im Formular.
 - Scheitert der Versand, zeigt die Seite einen `mailto:`-Link; der Fehler steht in den Workers Logs.
 - Eine automatische Eingangsbestätigung an die anfragende Person ist im kostenlosen Tarif nicht möglich und bewusst weggelassen.
 
@@ -329,7 +329,7 @@ Ein CMS bekommt eine Seite nur, wenn dort jemand regelmäßig Inhalte pflegt: Ju
 **Datenschutz und Recht**
 
 - Keine Cookies: Cloudflare Web Analytics ohne Cookies, Schriften von der eigenen Domain, YouTube erst nach Klick über youtube-nocookie.com.
-- Die Datenschutzerklärung nennt Cloudflare (Hosting, E-Mail-Weiterleitung, Statistik, Turnstile), das Formular mit Zweck und Speicherdauer sowie YouTube.
+- Die Datenschutzerklärung nennt Cloudflare (Hosting, E-Mail-Weiterleitung, Statistik), das Formular mit Zweck und Speicherdauer sowie YouTube.
 - Impressum nach § 5 Digitale-Dienste-Gesetz; fürs Ensemble mit ladungsfähiger Anschrift der verantwortlichen Person.
 - Impressum und Datenschutzerklärung vor dem Go-live mit einem Generator für deutsches Recht erstellen oder anwaltlich prüfen lassen.
 - Bildrechte und Nennungen schriftlich bestätigen lassen (Fotos von michaelsetz.com, Ballfotos des Musikvereins Gomaringen, Referenz Dr. Willmar Schwabe).
@@ -443,7 +443,7 @@ Die Architektur ist robust: kein Server, keine Datenbank, kein Login für Besuch
 | Manipulierte Core-Version | kein npm-Konto und kein Token; Seiten binden den Core per Git-Tag ein, ein Tag-Ruleset verbietet Verschieben und Löschen |
 | Secrets im öffentlichen Repo | nie Secrets im Repo; gitleaks prüft die ganze Historie, bevor ein Repo öffentlich wird; danach Secret Scanning mit Push Protection |
 | Schadcode über CMS-Inhalte | Astro maskiert Ausgaben, kein rohes HTML in Markdown, strenge Content-Security-Policy |
-| Missbrauch des Formulars | Turnstile, Honigtopf, Größenlimit, Drosselung, Empfänger fest in der Bindung, Eingaben nur im Mailtext, Dev-Site sendet nur an den Betreuer |
+| Missbrauch des Formulars | Honigtopf, Mindest-Ausfüllzeit, Größenlimit, Drosselung, nur verifizierte Empfänger, Eingaben nur im Mailtext, Dev-Site sendet nur an den Betreuer |
 | CMS-Anmeldung | OAuth mit `state`-Prüfung, Secret nur als Worker-Secret, Rückruf nur auf die eigene Domain, Rechte nur auf das eigene Repo |
 | DNS- und Mailfälschung | DNSSEC, CAA, SPF, DKIM, DMARC |
 | Transportverschlüsselung | nur HTTPS, HSTS, mindestens TLS 1.2 |
@@ -564,7 +564,7 @@ flowchart LR
    - Abnahme: Ein Feature-PR durchläuft den vollständigen Ablauf mit Claude Code und besteht `ci-ok`; `pnpm preview` zeigt die leere Seite.
 2. **Salonensemble umsetzen** (privat)
    - Den Entwurf in eigene Astro-Komponenten überführen, alle Inhalte als Content Collections, Texte als Entwurf markiert.
-   - Anfrage-Endpunkt mit Turnstile und Mailversand, Weiterleitungen.
+   - Anfrage-Endpunkt mit Mailversand, Weiterleitungen.
    - Abnahme: Die Seite entspricht dem Entwurf bei 390 und 1280 px; `test:a11y` und Kontrasttest sind grün.
 3. **Stufe B, Qualität, Sicherheit und Recht**
    - Repo öffentlich nach grünem gitleaks-Lauf; Rulesets, Environments, CodeQL, Secret Scanning; Dev-Site hinter Access, Deployments an.
@@ -606,7 +606,7 @@ Im Regelbetrieb kosten beide Seiten zusammen rund 21 USD im Jahr, nur für die D
 | --- | --- |
 | Domain schwaebisches-salonensemble.com | ca. 10,46 USD |
 | Domain julia-werner.com | ca. 10,46 USD |
-| Cloudflare Workers, Web Analytics, Email Routing, Turnstile | 0 |
+| Cloudflare Workers, Web Analytics, Email Routing | 0 |
 | Cloudflare Access für die Dev-Sites, bis 50 Nutzer | 0 |
 | Cloudflare R2 für Pressefotos, Videodateien und später Bilder, bis 10 GB | 0 |
 | GitHub Free: Repos erst privat im Actions-Budget von 12 USD im Monat, dann öffentlich mit freien Actions; Redaktions-Repos privat ohne CI | 0 |
