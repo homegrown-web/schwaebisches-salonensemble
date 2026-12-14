@@ -1,6 +1,6 @@
 # CI for feature PRs (→ dev), release PRs (dev → main) and every push to dev.
 # On dev, a green `ci-ok` deploys the protected dev site and verifies it.
-# Template: phase 1 wires the pnpm scripts referenced here.
+# Every pnpm script called here is defined in package.json (phase 1, #3).
 name: ci
 
 on:
@@ -123,9 +123,9 @@ jobs:
       - uses: ./.github/actions/setup
       - name: Unit tests with coverage (summary in the run page)
         run: |
+          set -o pipefail # a failing test must fail the job despite `tee`
           pnpm test:unit --coverage 2>&1 | tee unit.log
           { echo "### Coverage"; echo '```'; sed -n '/Coverage summary/,$p' unit.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-      # diff-cover flags: verify against `diff-cover --help` in phase 1.
       - name: Changed-lines coverage (only new code is gated)
         if: github.event_name == 'pull_request'
         env: { BASE_REF: "${{ github.base_ref }}" }
@@ -174,7 +174,7 @@ jobs:
         with: { persist-credentials: false }
       - uses: ./.github/actions/setup
       - run: pnpm build
-      - run: pnpm check:budgets # JS < 30 KB, images < 5 MB, no .wav/video
+      - run: pnpm check:budgets # JS <= 30 KiB, images <= 5 MiB, no .wav/video
       - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         # --root-dir resolves root-relative links such as /_astro/fonts/… against dist.
         with: { args: "--offline --no-progress --root-dir ${{ github.workspace }}/site/dist 'site/dist/**/*.html'" }
