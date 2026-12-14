@@ -1,0 +1,12 @@
+# Copied verbatim from the binding design; draft until an ensemble author confirms.
+# The design's note "Noch offen: …" is a note to the authors and is dropped (issue #48).
+draft: true
+eyebrow: "Stimmen"
+heading: "Stimmen, die für uns sprechen"
+quotes:
+  - text: "„Mit flottem Bossa-Nova und einem Gläschen Wein — das Schwäbische Salonensemble unterhielt die Gäste vorzüglich.“"
+    source: "Ellwanger Zeitung"
+    detail: "24. Mai 2022 · Benefizkonzert Rotary Club Ellwangen"
+  - text: "„Das renommierte Ensemble … begleitet Sie auch während des Buffets mit eleganter Dinnermusik.“"
+    source: "Musikverein Gomaringen e. V."
+    detail: "Ankündigung zum Herbstball — seit 2021 jedes Jahr gebucht"

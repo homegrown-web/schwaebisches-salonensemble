@@ -5,6 +5,7 @@ import Ensemble from "../components/Ensemble.astro";
 import FactBand from "../components/FactBand.astro";
 import Hero from "../components/Hero.astro";
 import Occasions from "../components/Occasions.astro";
+import Quotes from "../components/Quotes.astro";
 import { ui } from "../i18n/ui";
 import { siteConfig } from "../site.config";
 
@@ -15,6 +16,8 @@ const facts = await getEntry("facts", `${locale}/facts`);
 if (!facts) throw new Error(`Missing facts entry for locale "${locale}"`);
 const occasions = await getEntry("occasions", `${locale}/occasions`);
 if (!occasions) throw new Error(`Missing occasions entry for locale "${locale}"`);
+const quotes = await getEntry("quotes", `${locale}/quotes`);
+if (!quotes) throw new Error(`Missing quotes entry for locale "${locale}"`);
 const ensemble = await getEntry("ensemble", `${locale}/ensemble`);
 if (!ensemble) throw new Error(`Missing ensemble entry for locale "${locale}"`);
 ---
@@ -23,5 +26,6 @@ if (!ensemble) throw new Error(`Missing ensemble entry for locale "${locale}"`);
   <Hero hero={hero.data} wordmark={siteConfig.name} />
   <FactBand facts={facts.data.facts} heading={ui[locale].factBand.heading} />
   <Occasions content={occasions.data} terms={ui[locale].occasions} />
+  <Quotes content={quotes.data} />
   <Ensemble content={ensemble.data} strings={ui[locale].ensemble} />
 </Base>
