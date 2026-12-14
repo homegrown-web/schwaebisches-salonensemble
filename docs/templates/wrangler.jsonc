@@ -8,7 +8,8 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*", "/oauth/*"]
+    "run_worker_first": ["/api/*", "/oauth/*"],
+    "not_found_handling": "404-page"
   },
   "workers_dev": false, // production is served on the custom domain only
   "preview_urls": false,
