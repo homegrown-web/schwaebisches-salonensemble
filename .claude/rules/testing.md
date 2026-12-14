@@ -19,8 +19,9 @@ page, and fails only when the promised behaviour breaks. Read by the `tester`
   `site/src/content/**` belong to the authors and change through the CMS
   (ADR 0006). Never retype them in a test and never assert their values
   (`draft: true`, a heading). Assert that the page renders what the entry
-  holds: read the content file as text and check that the rendered text
-  occurs in it, or assert roles and structure instead of wording.
+  holds: read the entry with `readEntry`/`text` from `site/tests/content.ts`
+  inside the test (never match raw YAML), or assert roles and structure
+  instead of wording.
 - UI strings belong to development: import them from `site/src/i18n/ui.ts`
   instead of retyping them.
 - No change detectors: do not restate values that already live in the repo

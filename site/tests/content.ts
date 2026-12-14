@@ -24,9 +24,13 @@ export function readEntry(path: string | URL): ContentEntry {
   return parseEntry(readFileSync(path, "utf8"));
 }
 
-/** The string value of `key`; throws if it is missing or not a string. */
+/**
+ * The string value of `key`, trimmed as the content schemas trim it (so a
+ * block scalar's final newline does not count); throws if it is missing or
+ * not a string.
+ */
 export function text(entry: ContentEntry, key: string): string {
   const value = entry[key];
   if (typeof value !== "string") throw new Error(`Entry has no text field "${key}"`);
-  return value;
+  return value.trim();
 }
