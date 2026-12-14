@@ -230,7 +230,7 @@ describe("enquiry handler", () => {
       const send = vi.fn(async () => {
         throw new Error("smtp down");
       });
-      return { send, ...setup({ send }) };
+      return { ...setup({ send }), send };
     };
 
     it("tries once and redirects to the error page with 303 (AC5)", async () => {
