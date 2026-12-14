@@ -27,8 +27,9 @@ Alternatives).
 2. **Data.** The list lives in `scripts/allowed-licenses.json`, with the
    Blue Oak list version it was checked against, the basis and rating of each
    entry, and the reviewed package exceptions. `scripts/check-licenses.mjs`
-   reads it; every future licence check (SBOM #27, dependency review in
-   stage B) reads the same file.
+   reads it; every future licence check (dependency review in stage B, a
+   scanner once point 10 applies) reads the same file. An SBOM (#27) is not
+   generated for now; it comes back with point 10.
 3. **Allowed today** (Blue Oak list 15.0.0):
 
    | Licence | Basis |
@@ -83,8 +84,10 @@ Alternatives).
    alerts are switched on by the owner (stage B, `docs/einrichtung.md`). In
    stage B, `actions/dependency-review-action` checks the dependencies each PR
    adds against the same list and known vulnerabilities.
-10. **Own scheduled scan: later.** Once more than one site consumes the core,
-   a weekly scan (e.g. OSV-Scanner) runs in the core repository.
+10. **Own scheduled scan and SBOM: later.** Once more than one site consumes
+    the core, or someone asks for an SBOM, one tool covers SBOM, vulnerability
+    scan and licences, run weekly in the core repository. `pnpm sbom` can
+    generate CycloneDX or SPDX without a new dependency (#27).
 
 ## Consequences
 
