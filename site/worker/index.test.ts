@@ -36,4 +36,12 @@ describe("worker fetch", () => {
       expect(await response.text()).toBe("asset");
     },
   );
+
+  it("returns a 404 from the assets binding unchanged", async () => {
+    const status = 404;
+    const { env } = makeEnv(new Response("nothing here", { status }));
+    const response = await worker.fetch(new Request("https://example.test/old-wp/page"), env);
+    expect(response.status).toBe(status);
+    expect(await response.text()).toBe("nothing here");
+  });
 });

@@ -22,6 +22,9 @@ env:
 
 jobs:
   changes:
+    # Only PRs need it (mutation). On push/dispatch paths-filter would git-fetch
+    # without credentials (persist-credentials: false) and fail on a private repo.
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions: { contents: read, pull-requests: read }
@@ -177,7 +180,8 @@ jobs:
       - run: pnpm build
       - run: pnpm check:budgets # JS < 30 KB, images < 5 MB, no .wav/video
       - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
-        with: { args: "--offline --no-progress 'site/dist/**/*.html'" }
+        # --root-dir resolves root-relative links such as /_astro/fonts/… against dist.
+        with: { args: "--offline --no-progress --root-dir ${{ github.workspace }}/site/dist 'site/dist/**/*.html'" }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with: { name: dist, path: site/dist, retention-days: 3 }
 
