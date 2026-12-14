@@ -89,16 +89,54 @@ export function findViolations(byLicense, policy) {
 }
 
 /**
- * true if an SPDX expression is satisfiable with allowed licences
+ * true if an SPDX expression is satisfiable with allowed licences. AND binds
+ * tighter than OR; parentheses group. A malformed expression is never allowed.
  * @param {string} expression
  * @param {Set<string>} allowed
  * @returns {boolean}
  */
 function satisfies(expression, allowed) {
-  const expr = expression.replace(/[()]/g, " ").trim();
-  if (/\sOR\s/i.test(expr)) return expr.split(/\s+OR\s+/i).some((e) => satisfies(e, allowed));
-  if (/\sAND\s/i.test(expr)) return expr.split(/\s+AND\s+/i).every((e) => satisfies(e, allowed));
-  return allowed.has(expr.replace(/\+$/, ""));
+  const tokens = expression.match(/\(|\)|[^\s()]+/g) ?? [];
+  let pos = 0;
+  /** @returns {boolean} */
+  const orExpr = () => {
+    let value = andExpr();
+    while (/^OR$/i.test(tokens[pos] ?? "")) {
+      pos++;
+      const right = andExpr();
+      value = value || right;
+    }
+    return value;
+  };
+  /** @returns {boolean} */
+  const andExpr = () => {
+    let value = term();
+    while (/^AND$/i.test(tokens[pos] ?? "")) {
+      pos++;
+      const right = term();
+      value = value && right;
+    }
+    return value;
+  };
+  /** @returns {boolean} */
+  const term = () => {
+    const token = tokens[pos++];
+    if (token === "(") {
+      const value = orExpr();
+      if (tokens[pos++] !== ")") throw new SyntaxError("unbalanced parentheses");
+      return value;
+    }
+    if (token === undefined || token === ")" || /^(AND|OR)$/i.test(token)) {
+      throw new SyntaxError(`unexpected ${token ?? "end"}`);
+    }
+    return allowed.has(token.replace(/\+$/, ""));
+  };
+  try {
+    const value = orExpr();
+    return pos === tokens.length && value;
+  } catch {
+    return false;
+  }
 }
 
 /**
