@@ -11,7 +11,8 @@ Use this path only if ALL of these hold; otherwise say why and switch to
 - about an hour of work, a handful of files
 
 1. Look at the code, then show me ONE draft that combines issue and plan:
-   - Problem (two sentences)
+   - Problem (two sentences) and Why now (one sentence, as in
+     `.claude/skills/po/SKILL.md`; if it is worth little, say so)
    - Acceptance criteria AC1, AC2 … (Given/When/Then), durable as described
      in `.claude/skills/po/SKILL.md` (no wording, draft flags or exact
      measurements)
@@ -27,6 +28,9 @@ Use this path only if ALL of these hold; otherwise say why and switch to
 4. Start the `reviewer` agent with the issue number and branch name only.
    Fix BLOCKING findings and re-run it until `BLOCKING: 0`. Stop and ask me
    after three rounds.
+   NIT findings alone never start another round: fix the ones you agree with
+   before shipping, without a new review, and list the rest in the PR under
+   "Open NITs".
 5. Follow `.claude/skills/ship/SKILL.md`. There is no further gate: push and
    PR run without asking, and the PR is my gate.
 

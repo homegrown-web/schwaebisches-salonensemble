@@ -24,6 +24,9 @@ skill file; read it when you reach the step. Stop only at the gates below.
    branch name only. Fix every BLOCKING finding, then run the reviewer
    again with the same two inputs. Repeat until it reports `BLOCKING: 0`.
    Stop and ask me after three rounds.
+   NIT findings alone never start another round: fix the ones you agree with
+   before shipping, without a new review, and list the rest in the PR under
+   "Open NITs".
 7. **Pull request** — follow `.claude/skills/ship/SKILL.md`. GATE 4: ask me
    before pushing and creating the PR (the permissions no longer ask).
 

@@ -23,6 +23,9 @@ visitors in its shop or enquiries.
    - Core or site? (Technology shared by two sites → core; design → site.)
 2. Draft the issue:
    - **Problem** (one paragraph)
+   - **Why now** — what the change is worth (bookings, editors' time, risk
+     removed) and what happens if we do not do it. If the honest answer is
+     "little", say so and propose not doing it before drafting further.
    - **Non-goals**
    - **Acceptance criteria** — Given/When/Then, each independently testable,
      numbered AC1, AC2, … They become locked tests, so each one must still
@@ -48,6 +51,13 @@ visitors in its shop or enquiries.
      When unsure, ask me; default to no design for changes under about an
      hour of work.
    - **Open questions** (if any remain, stop here)
+
+   Size: one issue is one behaviour or one decision, with about six
+   criteria at most. If it needs more, spans site, CI and agent setup, or
+   needs a decision (ADR) before anything can be built, split it: the
+   decision first, then the implementation. Settle every decision in this
+   interview, not during `/architect` or the implementation; a new decision
+   that comes up later goes into a follow-up issue unless it blocks.
 3. Show me the draft. Only after I confirm, create it with labels in one call:
    `gh api --method POST repos/{owner}/{repo}/issues -f title='<title>' -F body=@/tmp/issue.md -f 'labels[]=ready-for-architect'`
    (or `needs-design`). Write the body to `/tmp/issue.md` first. Tell me the
