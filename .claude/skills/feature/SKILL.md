@@ -46,6 +46,8 @@ reject it.
   made on autopilot.
 
 Autopilot still stops and asks me, and does nothing in the meantime, when:
+- the honest "Why now" is "little", or the issue needs a decision (ADR) or
+  should be split before anything can be built (po skill, Size);
 - the issue would need `needs-design` (new page, section, component,
   layout, or a new or changed design token);
 - a new dependency or a licence outside the allowlist is needed;
