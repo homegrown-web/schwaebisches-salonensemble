@@ -1,0 +1,199 @@
+---
+import type { CollectionEntry } from "astro:content";
+import type { UiStrings } from "../i18n/ui";
+
+interface Props {
+  /** The locale's occasions entry: intro texts and cards in display order. */
+  content: CollectionEntry<"occasions">["data"];
+  /** Terms of each card's description list, from the UI strings. */
+  terms: UiStrings["occasions"];
+}
+
+const { content, terms } = Astro.props;
+
+/** Enquiry link that preselects the occasion; the form reads `anlass` (docs/reference.md). */
+const enquiryHref = (slug: string) => `/?anlass=${encodeURIComponent(slug)}#anfrage`;
+---
+
+<section id="anlaesse" class="occasions" aria-labelledby="occasions-heading">
+  <p class="eyebrow">{content.eyebrow}</p>
+  <h2 id="occasions-heading">{content.heading}</h2>
+  <p class="intro">{content.intro}</p>
+  <ul>
+    {content.occasions.map((occasion) => (
+      <li>
+        <p class="eyebrow kind">{occasion.kind}</p>
+        <h3>{occasion.title}</h3>
+        <p class="description">{occasion.description}</p>
+        <dl>
+          <div>
+            <dt>{terms.lineUp}</dt>
+            <dd>{occasion.lineUp}</dd>
+          </div>
+          <div>
+            <dt>{terms.duration}</dt>
+            <dd>{occasion.duration}</dd>
+          </div>
+          <div>
+            <dt class="fee-term">{terms.fee}</dt>
+            <dd class="fee">{occasion.fee}</dd>
+          </div>
+        </dl>
+        <div class="action">
+          <a href={enquiryHref(occasion.slug)}>{occasion.action}</a>
+        </div>
+      </li>
+    ))}
+  </ul>
+  <p class="footnote">
+    <span aria-hidden="true">* </span>
+    {content.footnote}
+  </p>
+</section>
+
+<style>
+  /* Values from the binding design (design/salonensemble, section #anlaesse). */
+  .occasions {
+    padding: clamp(44px, 6vw, 88px) clamp(20px, 4vw, 56px);
+    border-top: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
+  }
+
+  .eyebrow {
+    margin: 0 0 12px;
+    font-size: 0.8125rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  h2 {
+    max-width: 26ch;
+    margin: 0 0 14px;
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 4vw, 2.875rem);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .intro {
+    max-width: 58ch;
+    margin: 0 0 clamp(30px, 4vw, 44px);
+    color: color-mix(in srgb, var(--color-text) 72%, var(--color-page));
+  }
+
+  /* 1 px gaps on a tinted background draw the lines between the cards. */
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 1px;
+    max-width: 1180px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: color-mix(in srgb, var(--color-text) 14%, var(--color-page));
+    border: 1px solid color-mix(in srgb, var(--color-text) 14%, var(--color-page));
+  }
+
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+    padding: clamp(22px, 2.6vw, 30px);
+    background: var(--color-page);
+    overflow-wrap: anywhere;
+  }
+
+  .kind {
+    margin: 0;
+  }
+
+  h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.375rem, 2.2vw, 1.6875rem);
+    font-weight: 400;
+    line-height: 1.2;
+  }
+
+  .description {
+    margin: 0;
+    font-size: 1rem;
+    color: color-mix(in srgb, var(--color-text) 70%, var(--color-page));
+  }
+
+  dl {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    font-size: 0.9375rem;
+  }
+
+  dl > div {
+    display: flex;
+    gap: 10px;
+    justify-content: space-between;
+  }
+
+  dl > div:not(:last-child) {
+    padding-bottom: 7px;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-text) 12%, var(--color-page));
+  }
+
+  /* The design's 52 % shade gives 3.3:1 on page; 64 % reaches 4.7:1 (issue #46, AC6). */
+  dt {
+    flex-shrink: 0;
+    color: color-mix(in srgb, var(--color-text) 64%, var(--color-page));
+  }
+
+  /* Ties the fee to the footnote; empty alternative text keeps it out of
+     the accessibility tree, and it cannot wrap away from the term. */
+  .fee-term::after {
+    content: "*" / "";
+  }
+
+  dd {
+    margin: 0;
+    text-align: right;
+  }
+
+  .fee {
+    color: var(--color-accent);
+  }
+
+  .action {
+    display: flex;
+    margin-top: auto;
+  }
+
+  .action a {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    padding: 0 18px;
+    font-size: 0.9375rem;
+    color: var(--color-action);
+    text-align: center;
+    text-decoration: none;
+    background: var(--color-page);
+    border: 1px solid var(--color-action);
+  }
+
+  .action a:hover,
+  .action a:focus-visible {
+    color: var(--color-ivory);
+    background: var(--color-action);
+  }
+
+  /* Same shade as the terms: the design's 52 % misses 4.5:1 (AC6). */
+  .footnote {
+    max-width: 70ch;
+    margin: 18px 0 0;
+    font-size: 0.9375rem;
+    color: color-mix(in srgb, var(--color-text) 64%, var(--color-page));
+  }
+</style>
