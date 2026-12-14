@@ -26,7 +26,8 @@ $12 of compute a month. Public repositories get all of that and free Actions.
    `LicenseRef-AllRightsReserved`. Every file is covered via `REUSE.toml`;
    core source files also carry SPDX headers because they get copied.
 4. CI job `compliance` (part of `ci-ok`): `reuse lint`, production dependency
-   licences against an allow-list (`scripts/check-licenses.mjs`), gitleaks over
+   licences against an allow-list (`scripts/check-licenses.mjs`; source and
+   rules in ADR 0007), gitleaks over
    the full history.
 5. Repos start private (stage A) with all deploy jobs off
    (`DEPLOYS_ENABLED=false`) and no secrets stored. Before phase 3 the repo
