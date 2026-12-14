@@ -113,7 +113,7 @@ describe("findViolations", () => {
     expect(findViolations({ "Apache-2.0+": [pkg("a")] }, basicPolicy())).toEqual([]);
   });
 
-  it("passes a reviewed package even with a disallowed licence (AC3)", () => {
+  it("passes a reviewed package even with a disallowed licence (AC1)", () => {
     const policy = loadPolicy(
       policyJson(
         [{ id: "MIT", basis: "blue-oak", rating: "Model" }],
@@ -133,11 +133,11 @@ describe("scripts/allowed-licenses.json", () => {
       licenses: { basis: string; rating?: string }[];
     };
 
-  it("passes loadPolicy (AC4)", () => {
+  it("passes loadPolicy (AC2)", () => {
     expect(() => loadPolicy(read())).not.toThrow();
   });
 
-  it("rates every blue-oak entry Bronze or better (AC4)", () => {
+  it("rates every blue-oak entry Bronze or better (AC2)", () => {
     const ok = ["Model", "Gold", "Silver", "Bronze"];
     for (const entry of read().licenses.filter((l) => l.basis === "blue-oak")) {
       expect(ok).toContain(entry.rating);
