@@ -8,6 +8,7 @@ const TOKENS: Record<string, string> = {
   "--color-action": "#94191b",
   "--color-link": "#7c1618",
   "--color-gold-on-photo": "#e8b84b",
+  "--color-border": "#918a84",
   "--color-ivory": "#f0e7da",
 };
 
@@ -54,4 +55,19 @@ test("fonts are self-hosted", async ({ page }) => {
   });
   expect(fonts.display).toContain("Bodoni Moda");
   expect(fonts.body).toContain("Jost");
+});
+
+test("body font size is 17px by default", async ({ page }) => {
+  await page.goto("/");
+  const size = await page.evaluate(() => getComputedStyle(document.body).fontSize);
+  expect(size).toBe("17px");
+});
+
+test("body font size follows the root font size", async ({ page }) => {
+  await page.goto("/");
+  const size = await page.evaluate(() => {
+    document.documentElement.style.fontSize = "20px";
+    return getComputedStyle(document.body).fontSize;
+  });
+  expect(size).toBe("21.25px");
 });

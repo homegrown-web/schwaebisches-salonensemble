@@ -43,11 +43,12 @@ Verbindlich ist `Startseite - hell.dc.html` aus dem Claude-Design-Export vom 11.
 | Seite | #FFFFFF | Grundfläche |
 | Fläche | #F7F1E8 | Bänder, Formularbereich, Fußzeile |
 | Text | #2B241F | Fließtext; Abstufungen als rgba(43,36,31, …) |
-| Akzent | #8A6A2E | Überzeilen, Preise, Fokusrahmen |
+| Akzent | #89692E | Überzeilen, Preise, Fokusrahmen |
 | Aktion | #94191B | Knöpfe, gewählte Auswahlfelder |
 | Link | #7C1618 | Links |
 | Gold auf Foto | #E8B84B | Hero-Schrift über dem Bild |
 | Elfenbein | #F0E7DA | Text auf dunklen Flächen |
+| Rand | #918A84 | Ränder von Auswahlfeldern und Feldern, mindestens 3:1 |
 | Schriften | Bodoni Moda, Jost | Überschriften, Fließtext; über die Fonts-API von der eigenen Domain |
 
 **Aufbau der Startseite**
