@@ -3,7 +3,7 @@
  * ensemble and the static result pages for requests without JavaScript.
  * The pages themselves are built with the form (#55).
  */
-import type { EnquiryMailText } from "@homegrown-web/core";
+import type { EnquiryMailText } from "../src/enquiry/handler";
 
 /** Labels of the internal mail to the ensemble (German; UI microcopy, needs approval). */
 export const enquiryMailText = {

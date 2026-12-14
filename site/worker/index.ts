@@ -6,7 +6,7 @@
  * every other `/api/*` path stays reserved and answers 501. This site has no
  * CMS and so no `/oauth/*` route (ADR 0008).
  */
-import { createEnquiryHandler } from "@homegrown-web/core";
+import { createEnquiryHandler } from "../src/enquiry/handler";
 import { enquiryMailText, enquiryPages } from "./enquiry-config";
 import { enquiryOptions } from "./enquiry-options";
 

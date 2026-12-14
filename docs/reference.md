@@ -336,7 +336,7 @@ the Worker runs first and no redirect rule applies.
 - `_headers`: CSP, HSTS, `X-Content-Type-Options`, `Referrer-Policy`,
   `Permissions-Policy`, `frame-ancestors 'none'`; `X-Robots-Tag: noindex` for
   the dev host and every `*.workers.dev` host.
-- Form (`/api/enquiry`, handler in `packages/core/src/enquiry/`): body at
+- Form (`/api/enquiry`, schema and handler in `site/src/enquiry/` until the phase-5 move to the core): body at
   most 16 KiB (413, checked before parsing); 5 requests per 60 s per client IP
   (`ratelimits` binding, 429); honeypot field `homepage` and a minimum fill
   time of 3 s when the form sent the `started` stamp (both answer like a

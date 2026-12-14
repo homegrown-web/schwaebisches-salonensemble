@@ -4,7 +4,7 @@
  * listed here; a unit test fails when they drift from the occasions entry.
  * The forms (#55, #56) post these values and show labels from their content.
  */
-import type { EnquiryOptions } from "@homegrown-web/core";
+import type { EnquiryOptions } from "../src/enquiry/schema";
 import { siteConfig } from "../src/site.config";
 
 export const enquiryOptions = {

@@ -10,5 +10,3 @@ export interface SiteConfig {
   /** All locales, default included. Others live under `/<locale>/`. */
   readonly locales: readonly string[];
 }
-
-export * from "./enquiry/index";

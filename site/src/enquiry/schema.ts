@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Matthias Werner
 // SPDX-License-Identifier: MIT
 
-import { z } from "zod";
+import { z } from "astro/zod";
 
 /** Maximum length in characters of each text field; forms use them as `maxlength`. */
 export const ENQUIRY_LIMITS = {
