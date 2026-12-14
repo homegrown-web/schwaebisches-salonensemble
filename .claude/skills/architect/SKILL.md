@@ -38,7 +38,7 @@ Rules:
 - i18n: routes, slugs and UI strings per locale; no text in components.
 - Accessibility: name the a11y seams (form error summary, focus handling,
   contrast pairs) so the tester covers them.
-- Prefer the platform over new dependencies. A new dependency needs licence
-  (MIT/ISC/BSD/Apache-2.0), maintenance status, size, and why the platform is
-  not enough.
+- Prefer the platform over new dependencies. A new dependency needs its
+  licence (on `scripts/allowed-licenses.json`, ADR 0007), maintenance status,
+  size, and why the platform is not enough.
 - Public API changes of core need a changeset; say so in the plan.

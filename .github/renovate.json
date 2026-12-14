@@ -8,6 +8,13 @@
   "timezone": "Europe/Berlin",
   "minimumReleaseAge": "3 days",
   "internalChecksFilter": "strict",
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "description": "Security PRs (ADR 0007); defaults already skip the schedule and minimumReleaseAge",
+    "labels": [
+      "security"
+    ]
+  },
   "lockFileMaintenance": {
     "enabled": true,
     "automerge": true
