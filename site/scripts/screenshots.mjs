@@ -9,7 +9,8 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { chromium } from "@playwright/test";
 
 const PORT = 4322;
-const BASE = `http://localhost:${PORT}`;
+const HOST = "127.0.0.1";
+const BASE = `http://${HOST}:${PORT}`;
 const DIST = "dist";
 const OUT = "screenshots";
 const SIZES = [
@@ -33,7 +34,8 @@ async function pages(dir, prefix = "/") {
 async function waitForServer() {
   for (let attempt = 0; attempt < 120; attempt++) {
     try {
-      if ((await fetch(BASE)).ok) return;
+      await fetch(BASE);
+      return;
     } catch {
       // preview server not up yet
     }
@@ -42,8 +44,9 @@ async function waitForServer() {
   throw new Error(`Preview server did not start on ${BASE}`);
 }
 
-// Same flags as the Playwright webServer (playwright.config.ts); output shown for debugging.
-const server = spawn("pnpm", ["preview", "--port", String(PORT), "--ignore-lock"], {
+// Same flags as the Playwright webServer (playwright.config.ts), but bound to IPv4 explicitly:
+// "localhost" may resolve to ::1 while the server listens on 127.0.0.1. Output shown for debugging.
+const server = spawn("pnpm", ["preview", "--host", HOST, "--port", String(PORT), "--ignore-lock"], {
   stdio: ["ignore", "inherit", "inherit"],
 });
 try {
