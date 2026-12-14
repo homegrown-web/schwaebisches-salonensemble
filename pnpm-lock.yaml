@@ -185,6 +185,9 @@ importers:
 
   .:
     devDependencies:
+      '@blueoak/list':
+        specifier: 15.0.0
+        version: 15.0.0
       '@stryker-mutator/core':
         specifier: ^10.1.1
         version: 10.1.1(@types/node@24.19.5)
@@ -679,6 +682,9 @@ packages:
   '@bcoe/v8-coverage@1.0.2':
     resolution: {integrity: sha512-6zABk/ECA/QYSCQ1NGiVwwbQerUCZ+TQbp64Q3AgmfNvurHH0j8TtXa1qbShXA6qqkpAj4V5W8pP6mLe1mcMqA==}
     engines: {node: '>=18'}
+
+  '@blueoak/list@15.0.0':
+    resolution: {integrity: sha512-xW5Xb9Fr3WtYAOwavxxWL0CaJK/ReT+HKb5/R6dR1p9RVJ55MTdaxPdeTKY2ukhFchv2YHPMM8YuZyfyLqxedg==}
 
   '@bruits/satteri-android-arm64@0.11.7':
     resolution: {integrity: sha512-ej+1rIKs+yb6/OtcIe1SO22OXjJV0qqUopl5VNZF8Sqc/Pj4m1DXoqBQsPxW5OUYYiDUymIy6hnnn8M78VYk2w==}
@@ -4257,6 +4263,8 @@ snapshots:
       '@babel/helper-validator-identifier': 8.1.5
 
   '@bcoe/v8-coverage@1.0.2': {}
+
+  '@blueoak/list@15.0.0': {}
 
   '@bruits/satteri-android-arm64@0.11.7':
     optional: true

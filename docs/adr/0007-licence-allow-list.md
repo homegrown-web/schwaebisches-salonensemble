@@ -59,12 +59,16 @@ Alternatives).
 6. **Exceptions.** A package with a licence outside the list may pass only as
    an entry in `reviewed` with package name, reason and date, added in a pull
    request the owner approves. Adding a licence to the list works the same way
-   and names its Blue Oak rating. When the Blue Oak list is updated,
-   `blueOakListVersion` and the ratings are checked and raised together.
-7. **Scope.** Development tools (`devDependencies`) are not checked: they are
+   and names its Blue Oak rating.
+7. **Kept in sync automatically.** The Blue Oak list is a devDependency
+   (`@blueoak/list`). `scripts/allowed-licenses.test.ts` fails if
+   `blueOakListVersion` differs from the installed list or a rating differs
+   from the list's tier. A Renovate update of the list therefore cannot merge
+   until someone re-checks the ratings.
+8. **Scope.** Development tools (`devDependencies`) are not checked: they are
    not distributed with the site. Their licences matter only if one is ever
    bundled, and then it must move to `dependencies` (reference, Licensing).
-8. **Vulnerabilities.** Renovate opens security PRs from OSV data
+9. **Vulnerabilities.** Renovate opens security PRs from OSV data
    (`osvVulnerabilityAlerts`) and from GitHub's alerts, labelled `security`,
    outside the weekend schedule and without Renovate's release-age wait.
    pnpm's own `minimumReleaseAge` (3 days, `pnpm-workspace.yaml`) still
@@ -76,7 +80,7 @@ Alternatives).
    alerts are switched on by the owner (stage B, `docs/einrichtung.md`). In
    stage B, `actions/dependency-review-action` checks the dependencies each PR
    adds against the same list and known vulnerabilities.
-9. **Own scheduled scan: later.** Once more than one site consumes the core,
+10. **Own scheduled scan: later.** Once more than one site consumes the core,
    a weekly scan (e.g. OSV-Scanner) runs in the core repository.
 
 ## Consequences
