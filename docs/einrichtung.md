@@ -30,7 +30,7 @@ begrenzt (grob 50 volle CI-Läufe). Deshalb:
 6. Ersatz für die fehlenden Schutzregeln:
    - Claude Code darf `dev`/`main` nicht pushen (`.claude/settings.json`
      und der Hook `.claude/hooks/guard-bash.sh`). Das ist nur clientseitig;
-     für den Autopilot deshalb Stufe B vorziehen (unten).
+     siehe „Autopilot und Stufe B“ unten.
    - Du mergst nur PRs mit grünem `ci-ok` – Disziplin statt Ruleset.
    - Der Job `compliance` sucht mit gitleaks in der **ganzen Historie** nach
      Secrets; das muss grün sein, bevor das Repo öffentlich wird.
@@ -52,10 +52,12 @@ begrenzt (grob 50 volle CI-Läufe). Deshalb:
 
 ### Stufe B – öffentlich, mit Deployments (ab Phase 3)
 
-**Vorziehen für den Autopilot (`/feature auto`):** Punkte 1–4, 7 und 8
-sofort erledigen, Punkte 5, 6 und 9 erst mit den Deployments.
-`DEPLOYS_ENABLED` bleibt `false`, bis Cloudflare eingerichtet ist. Wichtig:
-Die Claude-App und dein eigenes Konto stehen in **keiner** Bypass-Liste,
+**Autopilot (`/feature auto`) und Stufe B:** In Stufe A schützt nur der Hook
+`guard-bash.sh` vor Pushes auf `dev`/`main`, auf Client-Seite. Das reicht,
+solange `DEPLOYS_ENABLED=false` ist: Ein versehentlicher Push deployt nichts
+und lässt sich mit einem Revert-PR zurücknehmen. Spätestens bevor
+`DEPLOYS_ENABLED=true` gesetzt wird, muss Stufe B mit den Rulesets stehen.
+Die Claude-App und dein eigenes Konto stehen dann in **keiner** Bypass-Liste,
 sonst schützt das Ruleset nicht gegen Pushes aus einer Claude-Session.
 
 1. Vorher: `compliance` grün (REUSE, Lizenzen, gitleaks über die Historie),
