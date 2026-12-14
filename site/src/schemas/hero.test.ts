@@ -16,7 +16,14 @@ const valid = {
   draft: true,
 };
 
-const TEXT_FIELDS = ["tagline", "heading", "lead", "actionLabel", "actionHref", "imageAlt"] as const;
+const TEXT_FIELDS = [
+  "tagline",
+  "heading",
+  "lead",
+  "actionLabel",
+  "actionHref",
+  "imageAlt",
+] as const;
 
 const VISITOR_TEXTS = [
   "Stuttgart · Salonmusik, Tanzmusik, Jazz",
@@ -57,7 +64,14 @@ describe("hero schema (AC4)", () => {
     expect(schema.safeParse(rest).success).toBe(false);
   });
 
-  for (const href of ["anfrage", "https://example.org/", "mailto:a@b.de", "./x", " #anfrage", "x#y"]) {
+  for (const href of [
+    "anfrage",
+    "https://example.org/",
+    "mailto:a@b.de",
+    "./x",
+    " #anfrage",
+    "x#y",
+  ]) {
     it(`rejects actionHref ${JSON.stringify(href)}`, () => {
       expect(schema.safeParse({ ...valid, actionHref: href }).success).toBe(false);
     });

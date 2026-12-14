@@ -29,9 +29,7 @@ test("hero is the first section of main with one h1 and the texts in order (AC1)
   expect([...order].sort((a, b) => a - b)).toEqual(order);
 });
 
-test("action is a link to #anfrage with the arrow hidden from the name (AC2)", async ({
-  page,
-}) => {
+test("action is a link to #anfrage with the arrow hidden from the name (AC2)", async ({ page }) => {
   await page.goto("/");
   const link = page.locator("#top").getByRole("link", { name: ACTION, exact: true });
   await expect(link).toHaveCount(1);
@@ -48,9 +46,7 @@ test("action is a link to #anfrage with the arrow hidden from the name (AC2)", a
   expect(arrows.hiddenParts).toBeGreaterThan(0);
 });
 
-test("hero photo is an eager, high-priority, same-origin modern image (AC3)", async ({
-  page,
-}) => {
+test("hero photo is an eager, high-priority, same-origin modern image (AC3)", async ({ page }) => {
   const images: string[] = [];
   page.on("request", (r) => {
     if (r.resourceType() === "image") images.push(r.url());
@@ -77,7 +73,8 @@ test("hero photo is an eager, high-priority, same-origin modern image (AC3)", as
   const sets = [info.srcset, ...info.sourceSrcsets].filter(Boolean);
   expect(sets.length).toBeGreaterThan(0);
   for (const set of sets) expect(set).toMatch(/\d+w/);
-  const modern = info.types.some((t) => t === "image/avif" || t === "image/webp") ||
+  const modern =
+    info.types.some((t) => t === "image/avif" || t === "image/webp") ||
     /\.(avif|webp)/.test(info.src);
   expect(modern).toBe(true);
   expect(new URL(info.src).origin).toBe(origin);
