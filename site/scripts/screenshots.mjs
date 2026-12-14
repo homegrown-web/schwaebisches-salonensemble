@@ -31,7 +31,7 @@ async function pages(dir, prefix = "/") {
 }
 
 async function waitForServer() {
-  for (let attempt = 0; attempt < 60; attempt++) {
+  for (let attempt = 0; attempt < 120; attempt++) {
     try {
       if ((await fetch(BASE)).ok) return;
     } catch {
@@ -42,8 +42,9 @@ async function waitForServer() {
   throw new Error(`Preview server did not start on ${BASE}`);
 }
 
-const server = spawn("pnpm", ["exec", "astro", "preview", "--port", String(PORT)], {
-  stdio: "ignore",
+// Same flags as the Playwright webServer (playwright.config.ts); output shown for debugging.
+const server = spawn("pnpm", ["preview", "--port", String(PORT), "--ignore-lock"], {
+  stdio: ["ignore", "inherit", "inherit"],
 });
 try {
   await waitForServer();
