@@ -78,6 +78,8 @@ its steps. These rules hold for all of them, and when you run a step by hand:
 - GitHub only through `gh api` (REST): `gh issue …` and `gh pr …` use
   GraphQL, which Claude Code cloud sessions block. Write long bodies to a
   file and pass `-F body=@<file>`.
+- Commits and PRs: keep the `Co-Authored-By` trailer; no `Claude-Session`
+  link and no session URL in commit messages or PR bodies.
 - Work branch: the one the session prescribes (cloud sessions: `claude/…`),
   otherwise `feat/<issue>-<slug>` or `fix/<issue>-<slug>`.
 - Permissions: routine commands run without asking.
