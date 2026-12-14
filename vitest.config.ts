@@ -16,7 +16,7 @@ export default defineConfig({
         test: {
           name: "site",
           root: "site",
-          include: ["src/**/*.test.ts", "worker/**/*.test.ts", "*.test.ts"],
+          include: ["src/**/*.test.ts", "worker/**/*.test.ts", "tests/**/*.test.ts", "*.test.ts"],
           exclude: ["**/*.worker.test.ts"],
         },
       },
