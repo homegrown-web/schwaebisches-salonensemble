@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Matthias Werner
 // SPDX-License-Identifier: MIT
 
-import type { z } from "zod";
+import { z } from "zod";
 
 /** Maximum length in characters of each text field; forms use them as `maxlength`. */
 export const ENQUIRY_LIMITS = {
@@ -61,6 +61,31 @@ export type Enquiry = ShortEnquiry | FullEnquiry;
  * trimmed; an empty optional field counts as absent.
  */
 export function createEnquirySchema(options: EnquiryOptions): z.ZodType<Enquiry> {
-  void options;
-  throw new Error("not implemented");
+  const text = (max: number) => z.string().trim().min(1).max(max);
+  const optional = (field: z.ZodType<string>) =>
+    z.preprocess(
+      (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+      field.optional(),
+    );
+  const oneOf = (values: readonly string[]) =>
+    z.string().refine((value) => values.includes(value), { message: "Unknown value" });
+
+  const common = {
+    locale: oneOf(options.locales),
+    occasion: oneOf(options.occasions),
+    date: text(ENQUIRY_LIMITS.date),
+    place: text(ENQUIRY_LIMITS.place),
+    email: z.string().trim().max(ENQUIRY_LIMITS.email).pipe(z.email()),
+  };
+  const short = z.object({ kind: z.literal("short"), ...common });
+  const full = z.object({
+    kind: z.literal("full"),
+    ...common,
+    name: text(ENQUIRY_LIMITS.name),
+    guests: optional(text(ENQUIRY_LIMITS.guests)),
+    budget: optional(oneOf(options.budgets)),
+    lineUp: optional(oneOf(options.lineUps)),
+    message: optional(text(ENQUIRY_LIMITS.message)),
+  });
+  return z.discriminatedUnion("kind", [short, full]) as z.ZodType<Enquiry>;
 }

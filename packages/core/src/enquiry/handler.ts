@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Matthias Werner
 // SPDX-License-Identifier: MIT
 
-import type { EnquiryKind, EnquiryOptions } from "./schema";
+import { createEnquirySchema, type Enquiry, type EnquiryKind, type EnquiryOptions } from "./schema";
 
 /** One composed mail. The handler never sends anything else. */
 export interface EnquiryMail {
@@ -56,14 +56,163 @@ export const HONEYPOT_FIELD = "homepage";
 /** Name of the hidden field with the epoch-ms time the form was shown (set by JavaScript). */
 export const STARTED_FIELD = "started";
 
+const DEFAULT_MIN_FILL_MS = 3000;
+const DEFAULT_MAX_BODY_BYTES = 16 * 1024;
+
+/** Thrown inside `readCapped` when the body grows past the limit. */
+class TooLarge extends Error {}
+
 /**
  * Builds the request handler of `POST /api/enquiry`. Form-encoded or
  * multipart bodies; a request whose `Accept` header contains
  * `application/json` gets JSON, any other a 303 redirect to a result page.
+ * Order: method, size, rate limit, spam checks, validation, one send attempt.
  */
 export function createEnquiryHandler(
   deps: EnquiryHandlerDeps,
 ): (request: Request) => Promise<Response> {
-  void deps;
-  throw new Error("not implemented");
+  const schema = createEnquirySchema(deps.options);
+  const minFillMs = deps.minFillMs ?? DEFAULT_MIN_FILL_MS;
+  const maxBodyBytes = deps.maxBodyBytes ?? DEFAULT_MAX_BODY_BYTES;
+  const defaultLocale = deps.options.locales[0] ?? "";
+
+  return async (request) => {
+    if (request.method !== "POST") {
+      return new Response(null, { status: 405, headers: { allow: "POST" } });
+    }
+    const declared = Number(request.headers.get("content-length"));
+    if (Number.isFinite(declared) && declared > maxBodyBytes) {
+      return new Response(null, { status: 413 });
+    }
+    let body: Uint8Array;
+    try {
+      body = await readCapped(request, maxBodyBytes);
+    } catch (error) {
+      if (error instanceof TooLarge) return new Response(null, { status: 413 });
+      throw error;
+    }
+    if (!(await deps.allow(request.headers.get("cf-connecting-ip") ?? "unknown"))) {
+      return new Response(null, { status: 429 });
+    }
+
+    const fields = await parseFields(body, request.headers.get("content-type"));
+    const json = (request.headers.get("accept") ?? "").includes("application/json");
+    const locale = deps.options.locales.includes(fields["locale"] ?? "")
+      ? (fields["locale"] as string)
+      : defaultLocale;
+    const pages = deps.pages(locale);
+    const success = () =>
+      json ? jsonResponse(200, { ok: true }) : redirect(request, pages.success);
+    const failure = (status: number, extra: Record<string, unknown> = {}) =>
+      json ? jsonResponse(status, { ok: false, ...extra }) : redirect(request, pages.error);
+
+    if (isSpam(fields, deps.now(), minFillMs)) return success();
+
+    const result = schema.safeParse(fields);
+    if (!result.success) {
+      const invalid = [...new Set(result.error.issues.map((issue) => String(issue.path[0] ?? "")))];
+      return failure(400, { invalid });
+    }
+
+    const enquiry = result.data;
+    try {
+      if (deps.to === "" || deps.from === "") throw new NotConfigured();
+      await deps.send({
+        to: deps.to,
+        from: deps.from,
+        replyTo: enquiry.email,
+        subject: `${deps.subjectPrefix}${deps.mailText.subject[enquiry.kind]}: ${enquiry.occasion}`,
+        text: mailBody(enquiry, deps.mailText),
+      });
+    } catch (error) {
+      deps.log("enquiry.mail_failed", {
+        kind: enquiry.kind,
+        error: error instanceof Error ? error.name : "unknown",
+      });
+      return failure(502);
+    }
+    return success();
+  };
+}
+
+/** Recipient or sender missing in the Worker's configuration. */
+class NotConfigured extends Error {
+  override name = "NotConfigured";
+}
+
+/** Reads the body, but stops and throws `TooLarge` as soon as it passes `max` bytes. */
+async function readCapped(request: Request, max: number): Promise<Uint8Array> {
+  if (request.body === null) return new Uint8Array();
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > max) {
+      await reader.cancel();
+      throw new TooLarge();
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return bytes;
+}
+
+/** Text fields of a form body, first value per name; files and unreadable bodies are ignored. */
+async function parseFields(
+  body: Uint8Array,
+  contentType: string | null,
+): Promise<Record<string, string>> {
+  const fields: Record<string, string> = {};
+  try {
+    const data = await new Response(body, {
+      headers: { "content-type": contentType ?? "" },
+    }).formData();
+    for (const [name, value] of data) {
+      if (typeof value === "string" && !(name in fields)) fields[name] = value;
+    }
+  } catch {
+    // Not a form body: validation reports the missing fields.
+  }
+  return fields;
+}
+
+/** Honeypot filled, or a fill-time stamp that is younger than the minimum or not a number. */
+function isSpam(fields: Record<string, string>, now: number, minFillMs: number): boolean {
+  if ((fields[HONEYPOT_FIELD] ?? "") !== "") return true;
+  const stamp = fields[STARTED_FIELD];
+  if (stamp === undefined || stamp === "") return false;
+  const started = Number(stamp);
+  return !Number.isFinite(started) || now - started < minFillMs;
+}
+
+/** One line per submitted field in label order, then the visitor's locale. */
+function mailBody(enquiry: Enquiry, text: EnquiryMailText): string {
+  const values = enquiry as unknown as Readonly<Record<string, string | undefined>>;
+  const lines = Object.entries(text.fields)
+    .filter(([name]) => values[name] !== undefined)
+    .map(([name, label]) => `${label}: ${values[name]}`);
+  lines.push(`${text.locale}: ${enquiry.locale}`);
+  return `${lines.join("\n")}\n`;
+}
+
+function redirect(request: Request, path: string): Response {
+  return new Response(null, {
+    status: 303,
+    headers: { location: new URL(path, request.url).toString() },
+  });
+}
+
+function jsonResponse(status: number, body: unknown): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8" },
+  });
 }
