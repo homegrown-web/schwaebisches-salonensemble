@@ -35,7 +35,7 @@ Alternatives).
    |---|---|
    | BlueOak-1.0.0 | Blue Oak: Model |
    | MIT, ISC, BSD-2-Clause, Apache-2.0 | Blue Oak: Silver |
-   | MIT-0, 0BSD, BSD-3-Clause, CC0-1.0, Unlicense | Blue Oak: Bronze |
+   | MIT-0, 0BSD, BSD-3-Clause, CC0-1.0 | Blue Oak: Bronze |
    | OFL-1.1 | Reason, see 4 |
 
    Only licences we have needed or expect are listed; another Bronze-or-better
@@ -55,7 +55,10 @@ Alternatives).
    - non-commercial, "source-available" and ethical-use licences (CC-BY-NC,
      BUSL, SSPL, Hippocratic): not open source, and the ensemble is paid;
    - Creative Commons licences other than CC0 for code: not made for software;
-   - Blue Oak "Lead", and missing, unknown or custom licences.
+   - Blue Oak "Lead", and missing, unknown or custom licences;
+   - `Unlicense`, although rated Bronze: it rests on dedicating the work to
+     the public domain, which German copyright does not allow, and unlike
+     CC0 it has no fallback licence (owner decision, #26).
 6. **Exceptions.** A package with a licence outside the list may pass only as
    an entry in `reviewed` with package name, reason and date, added in a pull
    request the owner approves. Adding a licence to the list works the same way
