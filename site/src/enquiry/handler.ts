@@ -184,13 +184,19 @@ async function parseFields(
   return fields;
 }
 
-/** Honeypot filled, or a fill-time stamp that is younger than the minimum or not a number. */
+/**
+ * Honeypot filled, or a fill-time stamp that is not a number or younger than
+ * the minimum. A stamp in the future (the visitor's clock runs ahead) is not
+ * held against the visitor.
+ */
 function isSpam(fields: Record<string, string>, now: number, minFillMs: number): boolean {
   if ((fields[HONEYPOT_FIELD] ?? "") !== "") return true;
   const stamp = fields[STARTED_FIELD];
   if (stamp === undefined || stamp === "") return false;
   const started = Number(stamp);
-  return !Number.isFinite(started) || now - started < minFillMs;
+  if (!Number.isFinite(started)) return true;
+  const elapsed = now - started;
+  return elapsed >= 0 && elapsed < minFillMs;
 }
 
 /** One line per submitted field in label order, then the visitor's locale. */
