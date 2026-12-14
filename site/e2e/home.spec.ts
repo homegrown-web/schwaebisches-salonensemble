@@ -4,7 +4,7 @@ const TOKENS: Record<string, string> = {
   "--color-page": "#ffffff",
   "--color-surface": "#f7f1e8",
   "--color-text": "#2b241f",
-  "--color-accent": "#8a6a2e",
+  "--color-accent": "#89692e",
   "--color-action": "#94191b",
   "--color-link": "#7c1618",
   "--color-gold-on-photo": "#e8b84b",
