@@ -83,6 +83,10 @@ event list); the reusable CI workflow. Package name `@homegrown-web/core`.
   schema `site/src/schemas/occasions.ts`) for the occasions & prices section
   `#anlaesse` (#46). Term and footnote shade is 64 % of `--color-text` on
   page; the design's 52 % misses 4.5:1.
+- Collection `quotes` (`site/src/content/quotes/<locale>/quotes.yaml`, schema
+  `site/src/schemas/quotes.ts`) for the quotes section `#stimmen` after the
+  occasions (#48). Source shade is 72 %, detail shade 64 % of `--color-text`
+  on page; the design's 58 % and 42 % miss 4.5:1.
 - No migration of the WordPress site: structure and texts come from this
   design only. The old site is backed up once (export, media, URL list) and
   is only a source for photos or audio the design refers to.
