@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { parseFlatYaml, text } from "./content";
+import { parseEntry, text } from "./content";
 
-describe("parseFlatYaml", () => {
+describe("parseEntry", () => {
   it("reads quoted, plain and boolean values and skips comments", () => {
-    const entry = parseFlatYaml(
+    const entry = parseEntry(
       [
         "# comment",
         "draft: false",
@@ -11,7 +11,7 @@ describe("parseFlatYaml", () => {
         "lead: 'It''s late'",
         "",
         'actionHref: "#anfrage"',
-        "image: ../../../assets/hero/hero-3.jpeg",
+        "image: ../../../assets/hero/hero-3.jpeg # trailing comment",
       ].join("\n"),
     );
     expect(entry).toEqual({
@@ -23,22 +23,34 @@ describe("parseFlatYaml", () => {
     });
   });
 
-  it.each([
-    "list:\n  - a",
-    "  nested: x",
-    "block: |",
-    "empty:",
-    "bad: 'open",
-    "href: #x",
-    "a: b # c",
-  ])("refuses YAML it does not read: %j", (yaml) => {
-    expect(() => parseFlatYaml(yaml)).toThrow();
+  it("reads multi-line values the CMS may write", () => {
+    const entry = parseEntry(
+      [
+        "lead: >-",
+        "  Zeitlose Klassiker",
+        "  und Melodien",
+        'heading: "Ein Abend,',
+        '  der nachklingt"',
+        "note: |",
+        "  line one",
+        "  line two",
+      ].join("\n"),
+    );
+    expect(entry).toEqual({
+      lead: "Zeitlose Klassiker und Melodien",
+      heading: "Ein Abend, der nachklingt",
+      note: "line one\nline two\n",
+    });
+  });
+
+  it.each(["- a\n- b", "just text", ""])("refuses a document that is not a mapping: %j", (yaml) => {
+    expect(() => parseEntry(yaml)).toThrow();
   });
 });
 
 describe("text", () => {
   it("returns a string field and throws for missing or boolean fields", () => {
-    const entry = parseFlatYaml('a: "x"\nb: true');
+    const entry = parseEntry('a: "x"\nb: true');
     expect(text(entry, "a")).toBe("x");
     expect(() => text(entry, "b")).toThrow();
     expect(() => text(entry, "c")).toThrow();

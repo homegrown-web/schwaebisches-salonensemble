@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { z } from "astro/zod";
 import { describe, expect, it } from "vitest";
-import { readFlatYaml, text } from "../../tests/content";
+import { readEntry, text } from "../../tests/content";
 import { siteConfig } from "../site.config";
 import { createHeroSchema } from "./hero";
 
@@ -29,10 +29,8 @@ const TEXT_FIELDS = [
 
 // Visitor texts come from the content entry: authors change them in the CMS
 // (ADR 0006, issue #19), so the tests read them instead of retyping them.
-const entry = readFlatYaml(new URL("../content/hero/de/hero.yaml", import.meta.url));
-const VISITOR_TEXTS = ["tagline", "heading", "lead", "actionLabel", "imageAlt"].map((key) =>
-  text(entry, key),
-);
+// Read inside the tests, so an unreadable entry fails only the tests using it.
+const readHeroEntry = () => readEntry(new URL("../content/hero/de/hero.yaml", import.meta.url));
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 
@@ -82,13 +80,17 @@ describe("hero schema (AC4)", () => {
 describe("hero texts live in content, not in source (AC4, AC5)", () => {
   for (const file of ["./../components/Hero.astro", "./../pages/index.astro"]) {
     it(`${file} contains none of the visitor texts`, () => {
+      const entry = readHeroEntry();
+      const visitorTexts = ["tagline", "heading", "lead", "actionLabel", "imageAlt"].map((key) =>
+        text(entry, key),
+      );
       const src = read(file);
-      for (const t of VISITOR_TEXTS) expect(src).not.toContain(t);
+      for (const t of visitorTexts) expect(src).not.toContain(t);
       expect(src).not.toContain(siteConfig.name);
     });
   }
 
   it("the de content entry is valid for the schema", () => {
-    expect(schema.safeParse(entry).success).toBe(true);
+    expect(schema.safeParse(readHeroEntry()).success).toBe(true);
   });
 });
