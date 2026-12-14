@@ -27,8 +27,9 @@ Alternatives).
 2. **Data.** The list lives in `scripts/allowed-licenses.json`, with the
    Blue Oak list version it was checked against, the basis and rating of each
    entry, and the reviewed package exceptions. `scripts/check-licenses.mjs`
-   reads it; every future licence check (SBOM #27, dependency review in
-   stage B) reads the same file.
+   reads it; every future licence check (dependency review in stage B, a
+   scanner once point 10 applies) reads the same file. An SBOM (#27) is not
+   generated for now; it comes back with point 10.
 3. **Allowed today** (Blue Oak list 15.0.0):
 
    | Licence | Basis |
