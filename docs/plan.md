@@ -1,4 +1,4 @@
-<!-- Exported from the online plan (Claude Docs), 13 Dec 2026. The online doc is the source; diagrams live there. -->
+<!-- This file is the source of the plan, including its diagrams (Mermaid). It started as an export of a Claude Docs draft on 13 Dec 2026; that draft is no longer maintained. -->
 # Plan: Kleine Webseiten auf gemeinsamem Core – Salonensemble, Julia Werner und weitere
 
 Dec 13, 2026 · @Matthias
@@ -82,7 +82,41 @@ Dazu Impressum und Datenschutz als eigene Seiten. Die Auswahlfelder sind echte R
 
 Alles Technische, was mehrere Seiten brauchen, steckt im Core; das Aussehen gehört der Seite. Eine neue Seite ist damit ein neues Repo mit eigenem Design, aber ohne neue Technik.
 
-*(Diagramm Architektur: siehe Plan online)*
+**Ein Core für die Technik, je Seite eigenes Design, Repo und Konto**
+
+```mermaid
+flowchart TB
+  core["<b>Core @homegrown-web/core</b>, eingebunden per Git-Tag<br/>Schemas · Kalender · Medien · Formular · CMS-Login · Sprachen · CI-Vorlage"]
+
+  subgraph salon["Salonensemble"]
+    direction TB
+    rs["<b>Repo Salonensemble</b><br/>eigenes Design · Inhalte"]
+    cs["<b>GitHub Actions</b><br/>Prüfen · Dev-Site · Produktion"]
+    fs["<b>Cloudflare-Konto</b> (gehört dem Ensemble)<br/>Worker, Static Assets<br/>Domain, Mail-Routing<br/>/admin: Sveltia CMS"]
+    rs --> cs --> fs
+    fs -. "CMS-Änderung als Commit" .-> rs
+  end
+
+  subgraph julia["Julia Werner"]
+    direction TB
+    rj["<b>Repo Julia Werner</b><br/>eigenes Design · Inhalte"]
+    cj["<b>GitHub Actions</b><br/>Prüfen · Dev-Site · Produktion"]
+    fj["<b>Cloudflare-Konto</b> (gehört Julia Werner)<br/>Worker, Static Assets<br/>Domain, Mail-Routing<br/>/admin: Sveltia CMS"]
+    rj --> cj --> fj
+  end
+
+  subgraph next["Weitere Seite (später)"]
+    direction TB
+    rn["<b>Repo weitere Seite</b><br/>z. B. Hof, aus der Vorlage"]
+    cn["<b>GitHub Actions</b><br/>dieselbe CI-Vorlage"]
+    fn["<b>Cloudflare-Konto</b> (gehört den Inhabern)<br/>Worker, Domain, CMS"]
+    rn -.-> cn -.-> fn
+  end
+
+  core -- "Update-PR bei Core-Release" --> rs
+  core --> rj
+  core -.-> rn
+```
 
 CMS-Änderungen laufen als Commit ins Repo und nehmen denselben Weg durch die Pipeline wie Code.
 
@@ -166,7 +200,25 @@ Jede Seite kann mehrsprachig werden, ohne dass sich Aufbau oder Code ändern. Ba
 
 Jede Seite ist ein Cloudflare Worker mit Static Assets und läuft in zwei Umgebungen: einer geschützten Dev-Site aus `dev` und der Produktion aus `main`. Nach `main` kommt nur, was auf der Dev-Site alle Tests bestanden hat (ADR 0001).
 
-*(Diagramm Branch-Modell: siehe Plan online)*
+**Nach `main` kommt nur, was auf der Dev-Site bestanden hat**
+
+```mermaid
+flowchart LR
+  feat["<b>Feature-Branch</b><br/>Claude Code<br/>Tests zuerst, Review"]
+  prdev["<b>PR nach dev</b><br/>Pflicht: ci-ok<br/>Squash-Merge"]
+  cms["<b>Sveltia CMS</b><br/>Inhalte direkt auf dev"]
+  dev["<b>Branch dev</b><br/>Standard-Branch<br/>Deploy nach ci-ok"]
+  devsite["<b>Dev-Site</b><br/>hinter Access<br/>E2E, axe, Header"]
+  release["<b>Release-PR</b><br/>dev → main<br/>ci-ok + dev-verified"]
+  main["<b>Branch main</b><br/>nur Merge-Commits aus dev"]
+  prod["<b>Produktion</b><br/>Deploy<br/>Rauchtest"]
+
+  feat --> prdev --> dev --> devsite
+  cms --> dev
+  devsite -- "dev-verified" --> release --> main --> prod
+```
+
+Hotfixes nehmen denselben Weg.
 
 **Hosting**
 
@@ -483,7 +535,18 @@ Eine neue Seite entsteht aus dem Vorlagen-Repo: `site.config.ts` und Tokens fül
 
 Erst das Salonensemble vollständig live bringen, dann den Core als Version 1.0 auslagern, dann Julia Werners Seite darauf bauen. Jede Phase endet mit einer prüfbaren Abnahme; die Rauten markieren die Schwellen, ohne die die nächste Phase nicht beginnt.
 
-*(Diagramm Roadmap: siehe Plan online)*
+**Erst das Ensemble live, dann Core 1.0, dann die zweite Seite**
+
+```mermaid
+flowchart LR
+  subgraph salon["Salonensemble"]
+    direction LR
+    p0["Phase 0<br/><b>Klären</b>"] --> p1["Phase 1<br/><b>Fundament</b>"] --> p2["Phase 2<br/><b>Umsetzen</b>"] --> p3["Phase 3<br/><b>Qualität</b>"]
+    p3 -- "Freigabe durch das Ensemble" --> p4["Phase 4<br/><b>Go-live</b>"]
+  end
+  p4 -- "4–6 Wochen stabil live" --> p5["Phase 5<br/><b>Core 1.0</b>"]
+  p5 -- "Core 1.0 als Release-Tag" --> p6["Phase 6<br/><b>Zweite Seite</b><br/>Julia Werner"]
+```
 
 0. **Klären, sichern, einrichten**
    - Registrar, Inhaber und Ablaufdatum beider Domains feststellen, alle DNS-Einträge sichern.
