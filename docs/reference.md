@@ -83,7 +83,7 @@ event list); the reusable CI workflow. Package name `@homegrown-web/core`.
 | page | `#FFFFFF` | background |
 | surface | `#F7F1E8` | bands, form area, footer |
 | text | `#2B241F` | body; tints as `rgba(43,36,31,…)` |
-| accent | `#8A6A2E` | eyebrows, prices, focus ring |
+| accent | `#89692E` | eyebrows, prices, focus ring; darkened from the design's `#8A6A2E` for 4.5:1 on surface (#13) |
 | action | `#94191B` | buttons, selected chips |
 | link | `#7C1618` | links |
 | gold-on-photo | `#E8B84B` | hero wordmark over the image |
