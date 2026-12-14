@@ -9,7 +9,7 @@
 // Input: `pnpm licenses list --prod --json` on stdin (keys = licence expressions).
 // Usage: pnpm -r licenses list --prod --json | node scripts/check-licenses.mjs
 
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { argv, exit, stdin } from "node:process";
 import { fileURLToPath } from "node:url";
 
@@ -109,7 +109,9 @@ function isObject(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-if (argv[1] && fileURLToPath(import.meta.url) === argv[1]) {
+// Run only when executed, not when imported. Compare real paths: a symlinked
+// checkout must not skip the check silently.
+if (argv[1] && realpathSync(fileURLToPath(import.meta.url)) === realpathSync(argv[1])) {
   if (stdin.isTTY) {
     console.error("Usage: pnpm -r licenses list --prod --json | node scripts/check-licenses.mjs");
     exit(2);

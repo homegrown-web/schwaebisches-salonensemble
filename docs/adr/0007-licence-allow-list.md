@@ -66,7 +66,13 @@ Alternatives).
    bundled, and then it must move to `dependencies` (reference, Licensing).
 8. **Vulnerabilities.** Renovate opens security PRs from OSV data
    (`osvVulnerabilityAlerts`) and from GitHub's alerts, labelled `security`,
-   outside the weekend schedule and without the release-age wait. Dependabot
+   outside the weekend schedule and without Renovate's release-age wait.
+   pnpm's own `minimumReleaseAge` (3 days, `pnpm-workspace.yaml`) still
+   applies when Renovate updates the lockfile, so a fix younger than 3 days
+   arrives up to 3 days late. We accept that: the site ships almost no
+   third-party code, and the wait protects against compromised releases.
+   For an urgent fix the owner adds the package to `minimumReleaseAgeExclude`
+   by hand. Dependabot
    alerts are switched on by the owner (stage B, `docs/einrichtung.md`). In
    stage B, `actions/dependency-review-action` checks the dependencies each PR
    adds against the same list and known vulnerabilities.
