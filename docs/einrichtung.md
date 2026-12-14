@@ -33,7 +33,7 @@ begrenzt (grob 50 volle CI-Läufe). Deshalb:
    - Der Job `compliance` sucht mit gitleaks in der **ganzen Historie** nach
      Secrets; das muss grün sein, bevor das Repo öffentlich wird.
 7. Lokal prüfen statt Dev-Site: `pnpm build && pnpm preview`.
-8. Labels anlegen: `needs-design`, `ready-for-architect`, `content`
+8. Labels anlegen: `needs-design`, `ready-for-architect`, `small`, `content`
    (Issues → Labels oder `gh label create`).
 9. Minuten sparen: kleine, fertige PRs statt vieler Zwischen-Pushes; Mutation
    und E2E laufen ohnehin nur, wenn ihre Pfade betroffen sind.
