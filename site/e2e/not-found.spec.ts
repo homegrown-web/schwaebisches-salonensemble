@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { tabTo } from "./support/keyboard";
 
 const MISSING = "/gibt-es-nicht/";
 
@@ -21,7 +22,7 @@ test("Tab reaches both links in order with a visible outline (AC5)", async ({ pa
   await page.goto(MISSING);
   const home = page.getByRole("link", { name: "Zur Startseite" });
   const form = page.getByRole("link", { name: "Zum Anfrageformular" });
-  await page.keyboard.press("Tab");
+  await tabTo(page, home);
   await expect(home).toBeFocused();
   const outline = await home.evaluate((el) => {
     const s = getComputedStyle(el);

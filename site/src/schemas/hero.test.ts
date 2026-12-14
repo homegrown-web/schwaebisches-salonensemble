@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { z } from "astro/zod";
 import { describe, expect, it } from "vitest";
+import { readFlatYaml, text } from "../../tests/content";
+import { siteConfig } from "../site.config";
 import { createHeroSchema } from "./hero";
 
 const schema = createHeroSchema(() => z.string());
@@ -25,13 +27,12 @@ const TEXT_FIELDS = [
   "imageAlt",
 ] as const;
 
-const VISITOR_TEXTS = [
-  "Stuttgart · Salonmusik, Tanzmusik, Jazz",
-  "Ein Abend, der nachklingt",
-  "Zeitlose Klassiker und unvergessliche Melodien — der ganze Abend aus einer Hand.",
-  "Anlass & Termin prüfen",
-  "Das Ensemble in der Klosterbibliothek Roggenburg",
-];
+// Visitor texts come from the content entry: authors change them in the CMS
+// (ADR 0006, issue #19), so the tests read them instead of retyping them.
+const entry = readFlatYaml(new URL("../content/hero/de/hero.yaml", import.meta.url));
+const VISITOR_TEXTS = ["tagline", "heading", "lead", "actionLabel", "imageAlt"].map((key) =>
+  text(entry, key),
+);
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 
@@ -83,14 +84,11 @@ describe("hero texts live in content, not in source (AC4, AC5)", () => {
     it(`${file} contains none of the visitor texts`, () => {
       const src = read(file);
       for (const t of VISITOR_TEXTS) expect(src).not.toContain(t);
-      expect(src).not.toContain("Ein Abend, der");
+      expect(src).not.toContain(siteConfig.name);
     });
   }
 
-  it("the de content entry holds the texts and is a draft", () => {
-    const yaml = read("../content/hero/de/hero.yaml");
-    for (const t of VISITOR_TEXTS) expect(yaml).toContain(t);
-    expect(yaml).toContain("#anfrage");
-    expect(yaml).toMatch(/^draft:\s*true\s*$/m);
+  it("the de content entry is valid for the schema", () => {
+    expect(schema.safeParse(entry).success).toBe(true);
   });
 });
