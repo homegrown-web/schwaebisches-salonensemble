@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { contrastFailures } from "../../tests/contrast";
+import { contrastFailures, type PairKind, type TokenPair } from "../../tests/contrast";
 
 const css = readFileSync(new URL("./tokens.css", import.meta.url), "utf8");
 const tokens: Record<string, string> = {};
@@ -8,8 +8,7 @@ for (const m of css.matchAll(/--color-([a-z-]+):\s*(#[0-9a-fA-F]{6})/g)) {
   tokens[m[1]!] = m[2]!.toLowerCase();
 }
 
-type Kind = "text" | "large" | "ui" | "decorative";
-const pair = (foreground: string, background: string, kind: Kind) => ({
+const pair = (foreground: string, background: string, kind: PairKind): TokenPair => ({
   foreground,
   background,
   kind,
