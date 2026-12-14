@@ -1,5 +1,6 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
+import { createEnsembleSchema } from "./schemas/ensemble";
 import { createFactsSchema } from "./schemas/facts";
 import { createHeroSchema } from "./schemas/hero";
 import { createOccasionsSchema } from "./schemas/occasions";
@@ -28,5 +29,10 @@ const quotes = defineCollection({
   loader: glob({ pattern: "*/*.yaml", base: "./src/content/quotes" }),
   schema: createQuotesSchema(),
 });
+/** Ensemble section with members, one entry per locale (`ensemble/<locale>/ensemble.yaml`). */
+const ensemble = defineCollection({
+  loader: glob({ pattern: "*/*.yaml", base: "./src/content/ensemble" }),
+  schema: ({ image }) => createEnsembleSchema(image),
+});
 
-export const collections = { hero, facts, occasions, quotes };
+export const collections = { hero, facts, occasions, quotes, ensemble };

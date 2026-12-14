@@ -30,3 +30,7 @@ Terms agreed with /po (German term — meaning — code name).
 - **Anlass-Slug** — URL value of an occasion (`hochzeit`, `gala-dinner`),
   stored with the occasion; the enquiry form preselects it from
   `?anlass=<slug>` — occasion slug
+- **Ensemble-Mitglied** — musician listed in the section „Das Ensemble“
+  (`#ensemble`) with name, instrument and role, and optionally a link to
+  their own website; content collection `ensemble`; issue #53 — member
+  (`Ensemble.astro`)

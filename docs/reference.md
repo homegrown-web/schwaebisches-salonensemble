@@ -87,6 +87,12 @@ event list); the reusable CI workflow. Package name `@homegrown-web/core`.
   `site/src/schemas/quotes.ts`) for the quotes section `#stimmen` after the
   occasions (#48). Source shade is 72 %, detail shade 64 % of `--color-text`
   on page; the design's 58 % and 42 % miss 4.5:1.
+- Collection `ensemble` (`site/src/content/ensemble/<locale>/ensemble.yaml`,
+  schema `site/src/schemas/ensemble.ts`) for the section `#ensemble` (#53):
+  members with name, role and an optional `https` website; group photo in
+  `site/src/assets/ensemble/`. Website links open in a new tab and say so in
+  a visually hidden UI string. The design's fixed two member columns become
+  `auto-fit` columns, one on phones.
 - No migration of the WordPress site: structure and texts come from this
   design only. The old site is backed up once (export, media, URL list) and
   is only a source for photos or audio the design refers to.

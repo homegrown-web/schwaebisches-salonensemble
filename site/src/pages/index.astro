@@ -1,6 +1,7 @@
 ---
 import { getEntry } from "astro:content";
 import Base from "../layouts/Base.astro";
+import Ensemble from "../components/Ensemble.astro";
 import FactBand from "../components/FactBand.astro";
 import Hero from "../components/Hero.astro";
 import Occasions from "../components/Occasions.astro";
@@ -17,6 +18,8 @@ const occasions = await getEntry("occasions", `${locale}/occasions`);
 if (!occasions) throw new Error(`Missing occasions entry for locale "${locale}"`);
 const quotes = await getEntry("quotes", `${locale}/quotes`);
 if (!quotes) throw new Error(`Missing quotes entry for locale "${locale}"`);
+const ensemble = await getEntry("ensemble", `${locale}/ensemble`);
+if (!ensemble) throw new Error(`Missing ensemble entry for locale "${locale}"`);
 ---
 
 <Base lang={locale}>
@@ -24,4 +27,5 @@ if (!quotes) throw new Error(`Missing quotes entry for locale "${locale}"`);
   <FactBand facts={facts.data.facts} heading={ui[locale].factBand.heading} />
   <Occasions content={occasions.data} terms={ui[locale].occasions} />
   <Quotes content={quotes.data} />
+  <Ensemble content={ensemble.data} strings={ui[locale].ensemble} />
 </Base>
