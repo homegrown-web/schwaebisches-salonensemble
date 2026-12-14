@@ -75,6 +75,10 @@ event list); the reusable CI workflow. Package name `@homegrown-web/core`.
 - Built so far: collection `hero` (`site/src/content/hero/<locale>/hero.yaml`,
   schema `site/src/schemas/hero.ts`), photo in `site/src/assets/hero/`. The
   design's scrim colour `rgba(36,9,13,…)` is mapped to tints of `--color-text`.
+- Collection `facts` (`site/src/content/facts/<locale>/facts.yaml`, schema
+  `site/src/schemas/facts.ts`) for the fact band below the hero (#40). Its
+  label shade is 68 % of `--color-text` on surface; the design's 64 % misses
+  4.5:1.
 - No migration of the WordPress site: structure and texts come from this
   design only. The old site is backed up once (export, media, URL list) and
   is only a source for photos or audio the design refers to.

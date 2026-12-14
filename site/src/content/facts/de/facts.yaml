@@ -1,0 +1,11 @@
+# Copied verbatim from the binding design; draft until an ensemble author confirms.
+draft: true
+facts:
+  - value: "2006"
+    label: "erste gemeinsame Auftritte"
+  - value: "2015"
+    label: "gegründet an der Musikhochschule Stuttgart"
+  - value: "2–6"
+    label: "Musiker:innen, frei wählbar"
+  - value: "Süddeutschland"
+    label: "Anfahrt inklusive"
