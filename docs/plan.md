@@ -12,10 +12,10 @@ Jede Seite ist ein eigenes Repo mit eigenem Design; die Technik kommt aus einem 
 | Bereich | Entscheidung |
 | --- | --- |
 | Framework | Astro 7, rein statischer Build, TypeScript strict, CSS Custom Properties, kein Tailwind |
-| Hosting | Cloudflare Workers mit Static Assets; Worker nur für Formular und CMS-Anmeldung |
+| Hosting | Cloudflare Workers mit Static Assets; Worker nur für das Formular und, wo es ein CMS gibt, für die CMS-Anmeldung |
 | Deployment | GitHub Actions mit Wrangler: geschützte Dev-Site aus `dev`, Produktion aus `main` nur nach bestandenen Tests |
 | Code-Struktur | Core `@homegrown-web/core` plus ein Repo je Seite; Core als Git-Abhängigkeit, kein npm |
-| Inhalte | Dateien im Git, gepflegt mit Sveltia CMS; keine Content-API |
+| Inhalte | Dateien im Git; Sveltia CMS nur, wo Inhalte regelmäßig gepflegt werden (Julia), sonst per PR (ADR 0008); keine Content-API |
 | Texte | schreiben die Künstler:innen bzw. Inhaber selbst; Stilprofil in einem privaten Repo je Seite |
 | Sprachen | Deutsch unter `/`, weitere Sprachen unter `/en/` usw.; jede Seite darf einsprachig bleiben |
 | Barrierefreiheit | Ziel WCAG 2.2 AA, geprüft in der CI, begründete Ausnahmen erlaubt |
@@ -24,7 +24,7 @@ Jede Seite ist ein eigenes Repo mit eigenem Design; die Technik kommt aus einem 
 | Domain | Cloudflare Registrar, Inhaber ist die jeweilige Person oder Gruppe |
 | Kosten | nur Domains, rund 10 USD je .com und Jahr |
 
-Domain-Inhaber und Impressums-Verantwortlicher für das Ensemble ist Matthias Werner. Weitere Domains sind vorerst nicht geplant. Die Entscheidungen sind als ADR 0001 bis 0006 im Repo festgehalten.
+Domain-Inhaber und Impressums-Verantwortlicher für das Ensemble ist Matthias Werner. Weitere Domains sind vorerst nicht geplant. Die Entscheidungen sind als ADR 0001 bis 0008 im Repo festgehalten.
 
 ## Design Salonensemble
 
@@ -32,7 +32,7 @@ Verbindlich ist `Startseite - hell.dc.html` aus dem Claude-Design-Export vom 11.
 
 - Die Datei, die Fotos aus `uploads/` und Referenz-Screenshots liegen unter `design/salonensemble/` im Repo. Vorstufen aus dem Export (dunkle Fassung, Hero-Varianten, großes Bundle) bleiben draußen.
 - Die Datei läuft auf einer React-Laufzeit von Claude Design. Sie ist Vorlage für Texte, Abstände, Aufbau und Daten, nicht für Code.
-- Ihre Datenlisten (Anlässe, Zitate, Titel, Programme, Referenzen, Fakten, Schritte, Mitglieder) werden Content Collections und sind damit im CMS pflegbar.
+- Ihre Datenlisten (Anlässe, Zitate, Titel, Programme, Referenzen, Fakten, Schritte, Mitglieder) werden Content Collections. Ein CMS bekommt das Ensemble nicht, weil sich die Inhalte nach dem Start nicht ändern (ADR 0008); Änderungen kommen als PR.
 - Texte aus dem Entwurf gelten als Entwurf (`draft: true`), bis jemand aus dem Ensemble sie bestätigt. Mit `*` markierte Angaben bleiben markiert.
 - Von WordPress.com wird nur gesichert: Export, Medien und die Liste der alten URLs. Gebraucht werden daraus nur die Hörbeispiele (WAV, vor dem Commit in komprimiertes Audio wandeln).
 
@@ -93,9 +93,8 @@ flowchart TB
     direction TB
     rs["<b>Repo Salonensemble</b><br/>eigenes Design · Inhalte"]
     cs["<b>GitHub Actions</b><br/>Prüfen · Dev-Site · Produktion"]
-    fs["<b>Cloudflare-Konto</b> (gehört dem Ensemble)<br/>Worker, Static Assets<br/>Domain, Mail-Routing<br/>/admin: Sveltia CMS"]
+    fs["<b>Cloudflare-Konto</b> (gehört dem Ensemble)<br/>Worker, Static Assets<br/>Domain, Mail-Routing"]
     rs --> cs --> fs
-    fs -. "CMS-Änderung als Commit" .-> rs
   end
 
   subgraph julia["Julia Werner"]
@@ -104,13 +103,14 @@ flowchart TB
     cj["<b>GitHub Actions</b><br/>Prüfen · Dev-Site · Produktion"]
     fj["<b>Cloudflare-Konto</b> (gehört Julia Werner)<br/>Worker, Static Assets<br/>Domain, Mail-Routing<br/>/admin: Sveltia CMS"]
     rj --> cj --> fj
+    fj -. "CMS-Änderung als Commit" .-> rj
   end
 
   subgraph next["Weitere Seite (später)"]
     direction TB
     rn["<b>Repo weitere Seite</b><br/>z. B. Hof, aus der Vorlage"]
     cn["<b>GitHub Actions</b><br/>dieselbe CI-Vorlage"]
-    fn["<b>Cloudflare-Konto</b> (gehört den Inhabern)<br/>Worker, Domain, CMS"]
+    fn["<b>Cloudflare-Konto</b> (gehört den Inhabern)<br/>Static Assets, Domain<br/>Worker nur mit Formular"]
     rn -.-> cn -.-> fn
   end
 
@@ -119,7 +119,7 @@ flowchart TB
   core -.-> rn
 ```
 
-CMS-Änderungen laufen als Commit ins Repo und nehmen denselben Weg durch die Pipeline wie Code.
+Ein CMS gibt es nur, wo Inhalte regelmäßig gepflegt werden, zunächst bei Julia (ADR 0008). Seine Änderungen laufen als Commit ins Repo und nehmen denselben Weg durch die Pipeline wie Code. Auf den anderen Seiten kommen Textänderungen als PR.
 
 **Core `@homegrown-web/core`** (nur Technik, MIT-Lizenz, ohne Schriften, Logos oder Fotos):
 
@@ -129,7 +129,7 @@ CMS-Änderungen laufen als Commit ins Repo und nehmen denselben Weg durch die Pi
 - **Module, je Seite zuschaltbar:** Kalender (kommende und vergangene Termine, Jahresarchiv, iCal-Feed, `MusicEvent`), Medien (Galerie-Alben mit Bildrechten, Videos), Pressebereich, später Produkte, Öffnungszeiten und Anfahrt (`LocalBusiness`, `Product`).
 - **Mehrsprachigkeit:** Routing, `hreflang`, Formatierung je Sprache, Standardtexte der Bausteine auf Deutsch und Englisch.
 - **Auffindbarkeit:** Meta- und OG-Tags, Sitemap, `robots.txt`, JSON-LD, `llms.txt`.
-- **Site-Worker** mit genau zwei Routen: `/api/enquiry` (Formular) und `/oauth/*` (CMS-Anmeldung). Seiteneffekte wie Mailversand, Speicher und Uhrzeit werden hineingereicht; das hält den Core testbar und Anbieter austauschbar.
+- **Site-Worker** mit höchstens zwei Routen: `/api/enquiry` (Formular) und, nur auf Seiten mit CMS, `/oauth/*` (CMS-Anmeldung). Eine Seite ohne Formular braucht keinen Worker. Seiteneffekte wie Mailversand, Speicher und Uhrzeit werden hineingereicht; das hält den Core testbar und Anbieter austauschbar.
 - **CI-Vorlage** als wiederverwendbarer GitHub-Workflow.
 
 **Site-Repo**, je Seite:
@@ -138,7 +138,7 @@ CMS-Änderungen laufen als Commit ins Repo und nehmen denselben Weg durch die Pi
 - `src/styles/`: Tokens in drei Ebenen (Rohwerte, Bedeutungen wie `--color-action`, Komponenten-Variablen); der Core kennt nur die Bedeutungs-Ebene. Reihenfolge per `@layer`: reset, tokens, core, site, utilities
 - `src/components/` und `src/pages/`: eigene Abschnitte und Seiten, dazu Impressum und Datenschutz
 - `src/content/`: alle Inhalte, je Sammlung und Sprache ein Ordner
-- `public/admin/`: Sveltia CMS, Konfiguration aus dem Core erzeugt
+- `public/admin/`, nur auf Seiten mit CMS: Sveltia CMS, Konfiguration aus dem Core erzeugt
 - `design/`: verbindlicher Entwurf und Handoff-Pakete aus Claude Design
 - `wrangler.jsonc`, Weiterleitungen, ein kurzer Workflow, der die CI-Vorlage aufruft, und `CLAUDE.md`
 
@@ -207,7 +207,7 @@ Jede Seite ist ein Cloudflare Worker mit Static Assets und läuft in zwei Umgebu
 flowchart LR
   feat["<b>Feature-Branch</b><br/>Claude Code<br/>Tests zuerst, Review"]
   prdev["<b>PR nach dev</b><br/>Pflicht: ci-ok<br/>Squash-Merge"]
-  cms["<b>Sveltia CMS</b><br/>Inhalte direkt auf dev"]
+  cms["<b>Sveltia CMS</b><br/>nur Seiten mit CMS<br/>Inhalte direkt auf dev"]
   dev["<b>Branch dev</b><br/>Standard-Branch<br/>Deploy nach ci-ok"]
   devsite["<b>Dev-Site</b><br/>hinter Access<br/>E2E, axe, Header"]
   release["<b>Release-PR</b><br/>dev → main<br/>ci-ok + dev-verified"]
@@ -223,7 +223,7 @@ Hotfixes nehmen denselben Weg.
 
 **Hosting**
 
-- Statische Dateien liefert Cloudflare ohne Worker-Aufruf aus. Der Worker läuft nur für `/api/*` und `/oauth/*` (`assets.run_worker_first`).
+- Statische Dateien liefert Cloudflare ohne Worker-Aufruf aus. Der Worker läuft nur für `/api/*` und, auf Seiten mit CMS, `/oauth/*` (`assets.run_worker_first`).
 - Grenzen im kostenlosen Tarif: 100.000 Worker-Aufrufe pro Tag, 20.000 Dateien pro Version, 25 MiB pro Datei ([Limits](https://developers.cloudflare.com/workers/platform/limits)). Für diese Seiten ist das weit entfernt.
 - Weiterleitungen und Header kommen als `_redirects` und `_headers` aus dem Build.
 - Die Domain hängt als Custom Domain direkt am Worker; die Zone liegt im selben Cloudflare-Konto.
@@ -242,10 +242,10 @@ In Stufe A kostet GitHub nichts, begrenzt Actions aber auf 12 USD Rechenzeit im 
 | Auslöser | Schritte | Ergebnis |
 | --- | --- | --- |
 | Pull Request nach `dev` | Compliance (REUSE, Lizenzen, gitleaks), statische Prüfungen, Unit-Tests mit Changed-Lines-Coverage, Worker-Tests, Mutationstests auf geänderten Core-Dateien, Build mit Budgets, Playwright, axe (`test:a11y`) | `ci-ok`, Squash-Merge möglich |
-| Push auf `dev` (Merge oder CMS) | Inhaltswächter, alle Prüfungen, Deploy der Dev-Site, Playwright und Header-Prüfung gegen die Dev-Site | Status `dev-verified` |
+| Push auf `dev` (Merge oder CMS) | Inhaltswächter (nur Seiten mit CMS), alle Prüfungen, Deploy der Dev-Site, Playwright und Header-Prüfung gegen die Dev-Site | Status `dev-verified` |
 | Pull Request `dev` → `main` | Quelle muss `dev` sein; Pflicht `ci-ok` und `dev-verified` | Merge-Commit möglich |
 | Push auf `main` | Build, Deploy, Rauchtest gegen die Produktion | live; bei Fehler ein Issue |
-| Nur Inhalt geändert, optional je Seite | automatischer Release-PR und Merge nach `dev-verified` | CMS-Änderungen nach wenigen Minuten live |
+| Nur Inhalt geändert, optional je Seite mit CMS | automatischer Release-PR und Merge nach `dev-verified` | CMS-Änderungen nach wenigen Minuten live |
 | Nächtlich, nur Seiten mit Kalender | Neubau von Dev-Site und Produktion | Archiv und iCal-Feed aktuell |
 | Wöchentlich | Live-Check: Seiten, Links, axe, Sicherheits-Header | Issue bei Fehler |
 | Renovate, wöchentlich | Update-PRs nach `dev` | normaler Weg über die Dev-Site |
@@ -257,7 +257,7 @@ In Stufe A laufen nur die Prüfungen der ersten Zeile; alle Deploy-Jobs hängen 
 - Keine Vorschau je Pull Request: Die geschützte Dev-Site ist die Abnahmeumgebung.
 - `dev` ist Standard-Branch. „Require branches to be up to date“ bleibt für `main` aus, ebenso das automatische Löschen von Head-Branches.
 - Je Umgebung (`dev`, `production`) ein GitHub-Environment mit eigenen Secrets; API-Token nur mit „Workers Scripts: Edit“ im Konto dieser Seite.
-- Das CMS speichert auf `dev`. Ein Inhaltswächter stoppt den Dev-Deploy und öffnet ein Issue, wenn ein direkter Push etwas außerhalb der Inhaltsordner ändert.
+- Auf Seiten mit CMS speichert das CMS auf `dev`. Ein Inhaltswächter stoppt den Dev-Deploy und öffnet ein Issue, wenn ein direkter Push etwas außerhalb der Inhaltsordner ändert.
 - Rücksprung mit `wrangler rollback` oder Revert des Release-Merges; Hotfixes gehen ebenfalls über `dev`.
 - Node-Version in `.nvmrc`, pnpm-Version im Feld `packageManager`.
 
@@ -316,7 +316,9 @@ Anfragen landen als E-Mail im Postfach, ohne Datenbank und ohne Formulardienst. 
 - Scheitert der Versand, zeigt die Seite einen `mailto:`-Link; der Fehler steht in den Workers Logs.
 - Eine automatische Eingangsbestätigung an die anfragende Person ist im kostenlosen Tarif nicht möglich und bewusst weggelassen.
 
-**CMS (`/admin/`, Anmeldung über `/oauth/*`)**
+**CMS (`/admin/`, Anmeldung über `/oauth/*`), nur auf Seiten mit CMS**
+
+Ein CMS bekommt eine Seite nur, wenn dort jemand regelmäßig Inhalte pflegt: Julia ja, das Ensemble, der Hof und eine Lebenslauf-Seite nicht (ADR 0008).
 
 - Sveltia CMS mit GitHub als Speicher. Je Seite eine GitHub-OAuth-App mit Rückruf auf die eigene Domain; das Secret liegt als Worker-Secret.
 - Redakteure brauchen ein kostenloses GitHub-Konto (mit Passkey) und Schreibrecht nur auf das Repo ihrer Seite. GitHub selbst sehen sie danach nur beim Anmelden. Sveltia läuft auch am Handy.
@@ -339,14 +341,15 @@ Texte schreiben und veröffentlichen die Künstler:innen bzw. Inhaber selbst, me
 |  | Autor:innen | Entwicklung |
 | --- | --- | --- |
 | Verantwortet | alle Inhalte: Texte, Termine, Bilder, Blog, Instagram, Mails | Code, Designsystem, UI-Texte wie Knöpfe und Fehlermeldungen |
-| Werkzeuge | ein KI-Werkzeug ihrer Wahl, Sveltia CMS, das eigene Stilprofil | Claude Code, GitHub, Cloudflare |
-| Veröffentlicht über | CMS; reine Inhaltsänderungen gehen nach den Prüfungen automatisch live | Release-PR `dev` → `main` |
+| Werkzeuge | ein KI-Werkzeug ihrer Wahl, das eigene Stilprofil; Sveltia CMS nur auf Seiten mit CMS | Claude Code, GitHub, Cloudflare |
+| Veröffentlicht über | Seiten mit CMS (Julia): CMS, reine Inhaltsänderungen gehen nach den Prüfungen automatisch live. Seiten ohne CMS (Ensemble, Hof): Texte an die Entwicklung, die sie wörtlich per PR einträgt | Release-PR `dev` → `main` |
 
 - **Stilprofil:** Je Seite ein privates Repo `homegrown-web/<seite>-editorial` mit `voice.md` und dem Ordner `examples/`. Schlichtes Markdown, mit jedem KI-Werkzeug nutzbar. Die Vorlage nennt Tonfall, Zielgruppen, Begriffe, feste Fakten, verbotene KI-Floskeln und Formate für Website, Instagram und Mail.
 - Ein Repo je Seite, damit Autor:innen nur ihr eigenes Profil sehen. Private Repos ohne CI kosten nichts.
 - Autor:innen bearbeiten ihr Profil im GitHub-Editor im Browser oder legen es in Claude in ein eigenes Projekt.
 - Keine personenbezogenen Daten in Stilprofilen: keine Empfängerlisten, Kontakte oder Honorare.
-- Automatische Veröffentlichung (`AUTO_PROMOTE_CONTENT=true`) wird je Seite eingeschaltet, sobald die Prüfungen stabil laufen. Schlägt eine Prüfung fehl, geht die Meldung an die Entwicklung, nicht an die Autorin.
+- Ohne CMS (ADR 0008) schicken die Autor:innen ihre Texte; die Entwicklung trägt sie wörtlich per PR ein und ändert nichts daran. Das lohnt sich, wo Texte selten wechseln.
+- Automatische Veröffentlichung (`AUTO_PROMOTE_CONTENT=true`) gibt es nur auf Seiten mit CMS und wird je Seite eingeschaltet, sobald die Prüfungen stabil laufen. Schlägt eine Prüfung fehl, geht die Meldung an die Entwicklung, nicht an die Autorin.
 - Claude Code schreibt keine redaktionellen Texte. Ausnahmen: Texte aus dem verbindlichen Entwurf werden wörtlich übernommen und als Entwurf markiert; Platzhalter tragen `[PLACEHOLDER]` und blockieren den Produktions-Build.
 - Ein Blog ist als optionale Sammlung je Sprache vorgesehen.
 - Zurückgestellt: Prompt- und Skill-Bibliotheken, Newsletter-Dienst, automatisches Posten auf Instagram.
@@ -385,7 +388,7 @@ Das Repo ist die Quelle des Designsystems. Nach jeder Änderung an Tokens oder g
 
 - Kein Ziel für die Gesamtabdeckung. Gemessen wird, was ein PR ändert: mindestens 90 % der geänderten Zeilen im Core, 80 % im Worker.
 - Mutationstests mit StrykerJS nur auf geänderten Core-Dateien; erst als Hinweis, ab Phase 5 blockierend.
-- Property-Tests mit fast-check für Schemas und Kalender, Vertragstests für Worker-Routen in der echten Workers-Laufzeit, Playwright und axe für alle Seiten. Snapshots nur für die erzeugte CMS-Konfiguration.
+- Property-Tests mit fast-check für Schemas und Kalender, Vertragstests für Worker-Routen in der echten Workers-Laufzeit, Playwright und axe für alle Seiten. Snapshots nur für die erzeugte CMS-Konfiguration, wo es eine gibt.
 - Gegen abgeschwächte Tests ([Kent Beck](https://newsletter.kentbeck.com/p/genie-wants-to-leap)) helfen Rollentrennung, Testsperre, Mutationstests und ein Review, das abgeschwächte Assertions blockiert.
 
 **Belege zur Agentenstruktur**
@@ -426,7 +429,7 @@ Die Architektur ist robust: kein Server, keine Datenbank, kein Login für Besuch
 **Warum die Architektur robust ist**
 
 - Kleine Angriffsfläche: statische Dateien plus zwei kurze Worker-Routen.
-- Verfügbarkeit: Cloudflare liefert aus dem eigenen Netz aus und wehrt DDoS ab. Selbst bei erreichtem Worker-Tageslimit bleibt die Seite erreichbar; nur Formular und CMS-Anmeldung fielen aus.
+- Verfügbarkeit: Cloudflare liefert aus dem eigenen Netz aus und wehrt DDoS ab. Selbst bei erreichtem Worker-Tageslimit bleibt die Seite erreichbar; nur Formular und, wo vorhanden, CMS-Anmeldung fielen aus.
 - Wiederherstellung: Jede Version liegt in Git und als Worker-Version; der Rücksprung ist ein Befehl.
 - Datensparsamkeit: Anfragen existieren nur als E-Mail.
 - Anbieterwechsel möglich: Der Build ist ein Ordner statischer Dateien; neu zu bauen wären nur die zwei Worker-Routen.
@@ -525,12 +528,12 @@ Der Core eignet sich für jede kleine, überwiegend statische Seite, etwa einen 
 
 - **Module:** Produkte, Öffnungszeiten und Anfahrt mit `LocalBusiness`- und `Product`-Daten; alles andere wie bei den Künstlerseiten.
 - **Kein Shop im Core:** Verkauft wird über eine Bestellanfrage per Formular oder einen externen Zahlungslink bzw. Shop-Dienst. Pflichten beim Online-Verkauf von Lebensmitteln (Pflichtangaben, Widerruf, Verpackungsregister) bleiben beim Inhaber und dem Shop-Dienst und werden im Einzelfall geprüft.
-- **Redaktion:** Sveltia mit GitHub-Konto oder Pages CMS mit E-Mail-Einladung, je nachdem, was der Inhaber annimmt.
+- **Redaktion:** zunächst statisch ohne CMS (ADR 0008). Erst wenn der Inhaber regelmäßig pflegt: Sveltia mit GitHub-Konto oder Pages CMS mit E-Mail-Einladung, je nachdem, was er annimmt.
 - **Pflege:** Seiten für Dritte gehen nur mit schriftlicher Pflegevereinbarung online: wer aktualisiert, wie schnell, zu welchen Kosten, wie lange.
 - **Ausstiegsweg:** Domain und Cloudflare-Konto laufen auf den Inhaber; ein Übergabedokument und ein Inhaltsexport liegen bereit.
 - Wer online verkaufen will oder die Seite ohne Betreuer weiterführen muss, ist mit einem Baukasten oft besser bedient. Das wird vor dem Start offen besprochen.
 
-Eine neue Seite entsteht aus dem Vorlagen-Repo: `site.config.ts` und Tokens füllen, Cloudflare-Konto und OAuth-App anlegen, Secrets im GitHub-Environment setzen, Domain verbinden. Die Schritte stehen als Checkliste in der Vorlage.
+Eine neue Seite entsteht aus dem Vorlagen-Repo: `site.config.ts` und Tokens füllen, Cloudflare-Konto und, nur mit CMS, die OAuth-App anlegen, Secrets im GitHub-Environment setzen, Domain verbinden. Die Schritte stehen als Checkliste in der Vorlage.
 
 ## Vorgehen in Phasen
 
@@ -552,7 +555,7 @@ flowchart LR
 0. **Klären, sichern, einrichten**
    - Registrar, Inhaber und Ablaufdatum beider Domains feststellen, alle DNS-Einträge sichern.
    - WordPress.com einmalig sichern (Export, Medien inklusive WAV, URL-Liste).
-   - Namen der GitHub-Organisation festlegen, Organisation und Cloudflare-Konto mit Passkeys anlegen, Salonensemble-Repo privat (Stufe A) nach `docs/einrichtung.md`, Redaktions-Repo mit Stilprofil.
+   - Namen der GitHub-Organisation festlegen, Organisation und Cloudflare-Konto mit Passkeys anlegen, Salonensemble-Repo privat (Stufe A) nach `docs/einrichtung.md`, Redaktions-Repo mit Stilprofil, falls die Autor:innen es nutzen.
    - Offene Inhalte an das Ensemble geben.
    - Abnahme: Originaldateien gesichert, Zugänge funktionieren, jeder offene Punkt hat eine verantwortliche Person.
 1. **Fundament** (privat, ohne Deployments)
@@ -561,14 +564,13 @@ flowchart LR
    - Abnahme: Ein Feature-PR durchläuft den vollständigen Ablauf mit Claude Code und besteht `ci-ok`; `pnpm preview` zeigt die leere Seite.
 2. **Salonensemble umsetzen** (privat)
    - Den Entwurf in eigene Astro-Komponenten überführen, alle Inhalte als Content Collections, Texte als Entwurf markiert.
-   - Anfrage-Endpunkt mit Turnstile und Mailversand, Sveltia-Konfiguration, Weiterleitungen.
+   - Anfrage-Endpunkt mit Turnstile und Mailversand, Weiterleitungen.
    - Abnahme: Die Seite entspricht dem Entwurf bei 390 und 1280 px; `test:a11y` und Kontrasttest sind grün.
 3. **Stufe B, Qualität, Sicherheit und Recht**
    - Repo öffentlich nach grünem gitleaks-Lauf; Rulesets, Environments, CodeQL, Secret Scanning; Dev-Site hinter Access, Deployments an.
-   - CMS mit OAuth-Anmeldung; ein Ensemblemitglied ändert einen Text und sieht ihn auf der Dev-Site.
+   - Eine Textänderung aus dem Ensemble kommt als PR und erscheint auf der Dev-Site; kein CMS (ADR 0008).
    - Mobil LCP unter 2,5 s und weniger als 30 KB JavaScript; Durchgänge mit Tastatur und Screenreader.
    - Sicherheits-Header, CSP, TLS-Mindestversion, `security.txt`; Prüfung gegen OWASP ASVS Stufe 1 und BSI-CS 125; Rich-Results-Test; Impressum und Datenschutz final; Texte vom Ensemble bestätigt.
-   - Redaktionshandbuch und 30 Minuten Einweisung.
    - Abnahme: Ein Release-PR nach `main` deployt die Produktion unter workers.dev mit grünem Rauchtest; das Ensemble gibt frei.
 4. **Go-live Salonensemble**
    - DNS-Schritte 1 bis 5, wöchentlicher Live-Check aktiv, Testanfrage.
@@ -581,6 +583,7 @@ flowchart LR
    - Abnahme: Die Salonensemble-Seite baut gegen Core 1.0 ohne sichtbaren Unterschied (Screenshot-Vergleich).
 6. **Julia Werner**
    - Vorgehen wie im Abschnitt Julia Werner: Wix-Seite auslesen, Designsystem in Claude Design, Abnahme durch Julia, Umsetzung, Pressebereich, nächtlicher Neubau, Domain-Umzug nach dem Muster aus Phase 4.
+   - CMS (ADR 0008): Sveltia für Termine, Repertoire, Galerie und Texte, Anmeldung über OAuth, Team `redaktion`, Inhaltswächter und automatische Veröffentlichung; Redaktionshandbuch und 30 Minuten Einweisung.
    - Abnahme: wie Phase 2 bis 4; zusätzlich erscheinen Termine im Rich-Results-Test als `MusicEvent`, und Julia legt einen Termin vom Handy aus an.
 
 ## Betrieb und Wartung
@@ -592,7 +595,7 @@ Der laufende Aufwand besteht aus dem Durchsehen von Update-PRs und einer jährli
 - **Überwachung:** wöchentlicher Live-Check; einmal im Monat eine echte Testanfrage mit „\[Test\]“ im Betreff, die ein Gmail-Filter einsortiert.
 - **Fehler und Zahlen:** Workers Logs für den Formular-Endpunkt, Cloudflare Web Analytics für Besuche.
 - **Sicherung:** Git sichert alle Inhalte; das Repo wird wöchentlich gespiegelt. Originalfotos und Audio-Master liegen zusätzlich bei den Inhabern.
-- **Dokumentation je Repo:** README, `docs/adr/`, `docs/runbook.md` für Domain, DNS, Mail, Rücksprung und eine Liste der Zugänge ohne Passwörter, dazu das Redaktionshandbuch.
+- **Dokumentation je Repo:** README, `docs/adr/`, `docs/runbook.md` für Domain, DNS, Mail, Rücksprung und eine Liste der Zugänge ohne Passwörter, auf Seiten mit CMS dazu das Redaktionshandbuch.
 - **Jährlich:** Admin-Zugänge durchsehen, Domain-Verlängerung und Zahlungsmittel prüfen, Rechtstexte und Preise aktualisieren.
 
 ## Kosten
@@ -620,7 +623,7 @@ Der Name der Organisation muss vor Phase 0 feststehen; die Inhaltsfragen bis Pha
 **Vor dem Start**
 
 - [ ] Englischen Namen der GitHub-Organisation wählen und Verfügbarkeit prüfen; zweite Person als Inhaber benennen.
-- [ ] Wer aus dem Ensemble pflegt Inhalte und bekommt dafür ein GitHub-Konto?
+- [ ] Wer aus dem Ensemble schickt Textänderungen und bestätigt die Entwürfe?
 
 **Inhalte vom Ensemble (im Entwurf mit \* markiert)**
 

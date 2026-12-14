@@ -19,6 +19,9 @@ be public.
    any AI tool. Free on GitHub (no Actions).
 3. Authors publish through the CMS; content-only changes are promoted to
    production automatically once the site's checks are stable.
+   Where a site has a CMS and who gets one is decided in ADR 0008: sites
+   without a CMS (the Ensemble) receive their texts from the authors, and
+   development enters them verbatim through a PR.
 4. Deferred: prompt libraries and skills, plugin marketplace, newsletter
    service, automated social-media posting.
 
