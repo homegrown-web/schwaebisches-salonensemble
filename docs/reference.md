@@ -79,6 +79,10 @@ event list); the reusable CI workflow. Package name `@homegrown-web/core`.
   `site/src/schemas/facts.ts`) for the fact band below the hero (#40). Its
   label shade is 68 % of `--color-text` on surface; the design's 64 % misses
   4.5:1.
+- Collection `occasions` (`site/src/content/occasions/<locale>/occasions.yaml`,
+  schema `site/src/schemas/occasions.ts`) for the occasions & prices section
+  `#anlaesse` (#46). Term and footnote shade is 64 % of `--color-text` on
+  page; the design's 52 % misses 4.5:1.
 - No migration of the WordPress site: structure and texts come from this
   design only. The old site is backed up once (export, media, URL list) and
   is only a source for photos or audio the design refers to.
@@ -238,7 +242,10 @@ Borrow the patterns, not the code or the look:
 ## Content rules
 
 - Form chips are real radio inputs; the form works without JavaScript.
-  "Hochzeit anfragen" etc. preselect the occasion via URL parameter.
+  "Hochzeit anfragen" etc. preselect the occasion via URL parameter: each
+  occasion card links to `/?anlass=<slug>#anfrage`, the slug comes from the
+  `occasions` entry (`[a-z0-9-]`, unique). The parameter name is German
+  because URLs follow the locale; a second locale needs its own name.
 - Both forms post to the same endpoint; a hidden field tells them apart.
 - Person has an optional `website` field (two members link to own sites).
 - Eight members; Achim Blech (drums) and Lena Thanner (violin) are new. The
