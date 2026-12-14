@@ -230,6 +230,11 @@ Only so that old links and search results keep working; no old content moves.
 
 `/impressum/` keeps its path.
 
+The rules live in `site/public/_redirects` (each path with and without the
+trailing slash); Cloudflare Workers Static Assets apply them before assets and
+the Worker, except under `/api/*` and `/oauth/*` (`run_worker_first`), where
+the Worker runs first and no redirect rule applies.
+
 ## Playwright and CI conventions
 
 - Browser jobs run in `mcr.microsoft.com/playwright:v<version>-noble` (user

@@ -1,0 +1,14 @@
+# Permanent redirects for the old WordPress URLs (docs/reference.md, Redirects).
+# Cloudflare Workers Static Assets apply these before assets and the Worker,
+# except under /api/* and /oauth/* (run_worker_first): rules there never apply.
+# Each path is listed with and without the trailing slash.
+/das-ensemble/ /#ensemble 301
+/das-ensemble /#ensemble 301
+/repertoire/ /#hoeren 301
+/repertoire /#hoeren 301
+/galerie/ /#referenzen 301
+/galerie /#referenzen 301
+/kontakt/ /#anfrage 301
+/kontakt /#anfrage 301
+/impressum/datenschutz/ /datenschutz/ 301
+/impressum/datenschutz /datenschutz/ 301
