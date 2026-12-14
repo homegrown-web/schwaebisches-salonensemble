@@ -5,7 +5,7 @@ import { contrastFailures } from "../../tests/contrast";
 const css = readFileSync(new URL("./tokens.css", import.meta.url), "utf8");
 const tokens: Record<string, string> = {};
 for (const m of css.matchAll(/--color-([a-z-]+):\s*(#[0-9a-fA-F]{6})/g)) {
-  tokens[m[1]] = m[2].toLowerCase();
+  tokens[m[1]!] = m[2]!.toLowerCase();
 }
 
 type Kind = "text" | "large" | "ui" | "decorative";

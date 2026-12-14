@@ -12,7 +12,10 @@ describe("contrastRatio", () => {
     expect(contrastRatio("#777777", "#FFFFFF")).toBeCloseTo(4.48, 2);
   });
   it("is symmetric", () => {
-    expect(contrastRatio("#89692e", "#f7f1e8")).toBeCloseTo(contrastRatio("#f7f1e8", "#89692e"), 10);
+    expect(contrastRatio("#89692e", "#f7f1e8")).toBeCloseTo(
+      contrastRatio("#f7f1e8", "#89692e"),
+      10,
+    );
   });
 });
 
