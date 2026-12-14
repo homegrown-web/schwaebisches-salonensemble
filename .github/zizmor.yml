@@ -1,4 +1,4 @@
-# zizmor configuration (used by .github/workflows/workflow-lint.yml).
+# zizmor configuration (used by the workflow-lint job in .github/workflows/ci.yml).
 #
 # self-repository recommends `uses: $/…` instead of `./…` for actions and
 # reusable workflows in this repository. actionlint does not accept `$/` yet

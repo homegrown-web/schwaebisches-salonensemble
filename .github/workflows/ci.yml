@@ -32,6 +32,7 @@ jobs:
       core: ${{ steps.filter.outputs.core }}
       code: ${{ steps.filter.outputs.code }}
       site: ${{ steps.filter.outputs.site }}
+      workflows: ${{ steps.filter.outputs.workflows }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with: { persist-credentials: false }
@@ -44,10 +45,27 @@ jobs:
             site:
               - 'site/**'
               - 'packages/core/**'
+            workflows:
+              - '.github/**'
             code:
               - '**'
               - '!site/src/content/**'
               - '!site/public/uploads/**'
+
+  workflow-lint:
+    # actionlint and zizmor on PRs that touch .github/** (part of ci-ok, #21).
+    needs: changes
+    if: github.event_name == 'pull_request' && needs.changes.outputs.workflows == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with: { persist-credentials: false }
+      - name: actionlint
+        run: pipx run actionlint-py -color
+      - name: zizmor (offline)
+        run: pipx run zizmor --offline --config .github/zizmor.yml .github/workflows
 
   release-source:
     # PRs into main must come from dev.
@@ -223,7 +241,7 @@ jobs:
     # The ONLY required check. Skipped jobs are fine; failures are not.
     if: always()
     # `mutation` joins this list once it is blocking (phase 5).
-    needs: [changes, release-source, content-guard, compliance, static, unit, worker, build, e2e]
+    needs: [changes, workflow-lint, release-source, content-guard, compliance, static, unit, worker, build, e2e]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
