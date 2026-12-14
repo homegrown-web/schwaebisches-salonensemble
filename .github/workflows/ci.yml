@@ -187,6 +187,9 @@ jobs:
 
   e2e:
     needs: [build, changes]
+    # changes only runs on PRs (screenshot condition); e2e must still run on
+    # pushes to dev, so a skipped `changes` must not skip this job.
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions: { contents: read }
