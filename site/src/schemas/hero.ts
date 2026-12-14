@@ -10,8 +10,8 @@ export function createHeroSchema<I extends z.ZodType>(image: () => I) {
     heading: text,
     lead: text,
     actionLabel: text,
-    /** In-page anchor (`#…`) or site path (`/…`). */
-    actionHref: z.string().regex(/^[#/]\S*$/),
+    /** In-page anchor (`#…`) or site path (`/…`); never another origin (`//…`). */
+    actionHref: z.string().regex(/^(#\S*|\/(?!\/)\S*)$/),
     image: image(),
     imageAlt: text,
   });
