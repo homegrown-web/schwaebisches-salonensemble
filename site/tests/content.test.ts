@@ -23,7 +23,7 @@ describe("parseEntry", () => {
     });
   });
 
-  it("reads multi-line values the CMS may write", () => {
+  it("reads multi-line values the authors may write", () => {
     const entry = parseEntry(
       [
         "lead: >-",

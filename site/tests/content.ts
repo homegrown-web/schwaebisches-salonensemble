@@ -2,7 +2,7 @@
  * Reads a content entry (e.g. `src/content/hero/<locale>/hero.yaml`) so tests
  * take expected texts from the entry instead of retyping them
  * (`.claude/rules/testing.md`). Uses a real YAML parser, so any valid entry
- * the CMS writes (block scalars, wrapped strings) reads as the site reads it.
+ * the authors write (block scalars, wrapped strings) reads as the site reads it.
  * Test helper only.
  */
 import { readFileSync } from "node:fs";

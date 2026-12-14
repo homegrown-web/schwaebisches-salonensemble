@@ -16,7 +16,7 @@ page, and fails only when the promised behaviour breaks. Read by the `tester`
 ## Assert behaviour, not today's values
 
 - Editorial content is input, not expectation. Texts and flags in
-  `site/src/content/**` belong to the authors and change through the CMS
+  `site/src/content/**` belong to the authors and change only at their request
   (ADR 0006). Never retype them in a test and never assert their values
   (`draft: true`, a heading). Assert that the page renders what the entry
   holds: read the entry with `readEntry`/`text` from `site/tests/content.ts`
@@ -57,7 +57,8 @@ page, and fails only when the promised behaviour breaks. Read by the `tester`
 - Name tests after the criterion and cite it: `… (AC3)`.
 - Deterministic: `TZ=Europe/Berlin`, injected clock, mail, fetch and R2;
   web-first assertions, never `waitForTimeout`.
-- Snapshots only for the generated Sveltia config.
+- Snapshots only for the generated Sveltia config, where a site has a CMS
+  (ADR 0008).
 - `fast-check` is not installed yet; adding it needs my approval.
 - Format and lint test files before committing:
   `pnpm exec prettier --write <files>` and `pnpm exec eslint <files>`.
