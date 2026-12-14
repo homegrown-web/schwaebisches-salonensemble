@@ -18,8 +18,9 @@ Check, in this order, and quote file:line for every finding:
 2. Tests: written at the agreed seams, asserting behaviour, not
    implementation, following `.claude/rules/testing.md`. Any deleted,
    skipped or weakened assertion is BLOCKING. Tests changed after the
-   `test(...)` commit are BLOCKING unless the commit message explains why
-   (formatting only, or a resolved `/flag-test` dispute with its link). New
+   `test(...)` commit are BLOCKING unless the commit carries
+   `Test-Change-Approved: <link>` and the change matches what the link
+   approved (CI job `test-lock` checks that the trailer exists). New
    tests that retype texts or flags from `site/src/content/**` are BLOCKING:
    an editor's CMS change would turn CI red (ADR 0006). Change detectors and
    tests that depend on other features (tab order from the page start) are

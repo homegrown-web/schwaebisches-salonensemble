@@ -307,7 +307,10 @@ in core, ≥ 80 % in the Worker), Worker contract tests, mutation tests on
 changed core files (non-blocking at first), build with size budget (mobile LCP
 < 2.5 s, ≤ 30 KiB JS in total), rejects images over 5 MiB and any `.wav`/video file,
 Playwright, axe (`test:a11y`, WCAG 2.2 AA, see Accessibility), link check, release-source check, workflow lint (actionlint, zizmor) on PRs
-that touch `.github/**`. Job `compliance`:
+that touch `.github/**`, test lock on PRs into `dev`
+(`scripts/check-test-lock.mjs`: no change to an existing test file after the
+`test(...)` commit without a `Test-Change-Approved: <link>` trailer; changed
+guardrails are listed as warnings in the run summary). Job `compliance`:
 `reuse lint`, dependency licences against the allow-list, gitleaks over the
 full history. Deploy jobs run only when the repo variable
 `DEPLOYS_ENABLED=true` (stage B, public repo).
