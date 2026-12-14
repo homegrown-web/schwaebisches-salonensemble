@@ -14,6 +14,5 @@ allowed-tools: Bash(git fetch *) Bash(git log *) Bash(git diff *) Bash(gh api *)
    open the PR:
    `gh api --method POST repos/{owner}/{repo}/pulls -f base=main -f head=dev -f title='Release YYYY-MM-DD' -F body=@/tmp/release.md --jq .html_url`.
    It must be merged with a merge commit (not squash).
-   GitHub only through `gh api` (REST): `gh issue …` and `gh pr …` use GraphQL, which Claude Code cloud sessions block.
 5. Tell me the PR URL. Required checks: `ci-ok`, `dev-verified`. Production
    deploys automatically after the merge.

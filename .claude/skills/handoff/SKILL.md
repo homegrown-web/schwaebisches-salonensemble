@@ -7,7 +7,7 @@ Input: the issue number and either a handoff bundle (from Claude Design →
 Export → "Hand off to Claude Code") or a downloaded ZIP path.
 
 1. Read the issue (`gh api repos/{owner}/{repo}/issues/<n>`). Determine the site
-   (`salonensemble` or `julia-werner`) and a short slug.
+   (the folder under `design/`, here `salonensemble`) and a short slug.
 2. Store the bundle unchanged in `design/<site>/<n>-<slug>/`. Never edit the
    designer's files. If a folder for this issue exists, add the new version
    as `v2/`, `v3/` … and keep the old ones.
@@ -26,7 +26,6 @@ Export → "Hand off to Claude Code") or a downloaded ZIP path.
    `gh api --method DELETE repos/{owner}/{repo}/issues/<n>/labels/needs-design` and
    `gh api --method POST repos/{owner}/{repo}/issues/<n>/labels -f 'labels[]=ready-for-architect'`.
    Comment with `gh api --method POST repos/{owner}/{repo}/issues/<n>/comments -F body=@/tmp/handoff-comment.md`.
-   GitHub only through `gh api` (REST): `gh issue …` and `gh pr …` use GraphQL, which Claude Code cloud sessions block.
 5. Commit only the design folder: `design(<site>): handoff for #<n>`.
 
 Rules:

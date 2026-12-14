@@ -266,6 +266,12 @@ the Worker runs first and no redirect rule applies.
 - In CI: `forbidOnly`, 1 retry, 2 workers, reporters `github` + `html`
   (report uploaded only on failure, kept 7 days). `trace: 'on-first-retry'`:
   a flaky test leaves a trace in the report, a green run costs nothing.
+- Deployed checks: with `BASE_URL` set, only the projects `deployed` (dev
+  site, Access headers) and `smoke` (production) exist. Both run the
+  read-only specs in `site/e2e/smoke/`; `deployed` also runs
+  `site/e2e/deployed/`. CI calls `pnpm test:deployed` / `pnpm test:smoke`,
+  which fail when no spec matches, so `dev-verified` is never set by an
+  empty run. Redirect and security-header checks join them in phase 3.
 - `serviceWorkers: 'block'` in the Playwright config, so a future service
   worker can never serve tests a cached page.
 - Deploy jobs write URL, commit and Worker version ID to the run page
@@ -288,6 +294,8 @@ the Worker runs first and no redirect rule applies.
 - Cloudflare token and account ID in GitHub Environments `dev` and
   `production`; Access service token in `dev`; OAuth and Turnstile secrets as
   Worker secrets.
+- Python tools in CI pinned as `pipx run --spec <pkg>==<version>`; Renovate
+  updates them through a regex manager (PyPI, same three-day release age).
 - Actions pinned to SHAs; `permissions: {}` at workflow level;
   `persist-credentials: false`; no `pull_request_target`.
 - `_headers`: CSP, HSTS, `X-Content-Type-Options`, `Referrer-Policy`,
@@ -303,7 +311,11 @@ the Worker runs first and no redirect rule applies.
 in core, ≥ 80 % in the Worker), Worker contract tests, mutation tests on
 changed core files (non-blocking at first), build with size budget (mobile LCP
 < 2.5 s, ≤ 30 KiB JS in total), rejects images over 5 MiB and any `.wav`/video file,
-Playwright, axe (`test:a11y`, WCAG 2.2 AA, see Accessibility), link check, release-source check. Job `compliance`:
+Playwright, axe (`test:a11y`, WCAG 2.2 AA, see Accessibility), link check, release-source check, workflow lint (actionlint, zizmor) on PRs
+that touch `.github/**`, test lock on PRs into `dev`
+(`scripts/check-test-lock.mjs`: no change to an existing test file after the
+`test(...)` commit without a `Test-Change-Approved: <link>` trailer; changed
+guardrails are listed as warnings in the run summary). Job `compliance`:
 `reuse lint`, dependency licences against the allow-list, gitleaks over the
 full history. Deploy jobs run only when the repo variable
 `DEPLOYS_ENABLED=true` (stage B, public repo).

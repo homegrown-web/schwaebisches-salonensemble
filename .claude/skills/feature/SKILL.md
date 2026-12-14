@@ -16,7 +16,8 @@ skill file; read it when you reach the step. Stop only at the gates below.
    GATE 3: I approve the plan (exit plan mode only with my approval).
 4. **Tests** — start the `tester` agent with the issue number and the plan's
    "Seams for the tester" list, nothing else. Wait for it.
-5. **Implementation** — on a branch `feat/<issue>-<slug>` (or `fix/…`), in
+5. **Implementation** — on the work branch (CLAUDE.md, Tools;
+   `feat/<issue>-<slug>` or `fix/…` outside cloud sessions), in
    small commits, until `pnpm verify` is green. If a locked test looks
    wrong, follow `.claude/skills/flag-test/SKILL.md` and stop.
 6. **Review** — start the `reviewer` agent with the issue number and the

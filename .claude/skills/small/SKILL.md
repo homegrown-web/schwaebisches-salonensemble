@@ -12,7 +12,9 @@ Use this path only if ALL of these hold; otherwise say why and switch to
 
 1. Look at the code, then show me ONE draft that combines issue and plan:
    - Problem (two sentences)
-   - Acceptance criteria AC1, AC2 … (Given/When/Then)
+   - Acceptance criteria AC1, AC2 … (Given/When/Then), durable as described
+     in `.claude/skills/po/SKILL.md` (no wording, draft flags or exact
+     measurements)
    - Plan: files to change, and "Seams for the tester"
    GATE: I approve this once. Then create the issue with
    `gh api --method POST repos/{owner}/{repo}/issues …` (label `small`),
@@ -20,10 +22,13 @@ Use this path only if ALL of these hold; otherwise say why and switch to
 2. Start the `tester` agent with the issue number and the seams only. A pure
    text or content change that no test can meaningfully cover may skip this
    step; say so in the PR.
-3. Implement on `fix/<issue>-<slug>` until `pnpm verify` is green.
+3. Implement on the work branch (CLAUDE.md, Tools; `fix/<issue>-<slug>`
+   outside cloud sessions) until `pnpm verify` is green.
 4. Start the `reviewer` agent with the issue number and branch name only.
-   Fix BLOCKING findings and re-run it until `BLOCKING: 0`.
-5. Follow `.claude/skills/ship/SKILL.md` (push and PR ask for permission).
+   Fix BLOCKING findings and re-run it until `BLOCKING: 0`. Stop and ask me
+   after three rounds.
+5. Follow `.claude/skills/ship/SKILL.md`. There is no further gate: push and
+   PR run without asking, and the PR is my gate.
 
 End with the PR URL and one line on what changed.
 

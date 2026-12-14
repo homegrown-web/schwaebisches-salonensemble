@@ -1,15 +1,34 @@
+import { statSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { readEntry, text } from "../tests/content";
+import { siteConfig } from "../src/site.config";
+import { tabTo } from "./support/keyboard";
 
-const SITE_NAME = "Schwäbisches Salonensemble";
-const TAGLINE = "Stuttgart · Salonmusik, Tanzmusik, Jazz";
-const HEADING = "Ein Abend, der nachklingt";
-const LEAD = "Zeitlose Klassiker und unvergessliche Melodien — der ganze Abend aus einer Hand.";
-const ACTION = "Anlass & Termin prüfen";
-const ALT = "Das Ensemble in der Klosterbibliothek Roggenburg";
+// Expected texts come from the content entry, which authors change in the CMS
+// (ADR 0006, issue #19); the wordmark is the site name. The entry is read
+// inside each test, so an unreadable entry fails the tests that need it, not
+// the listing of every spec.
+const ENTRY_URL = new URL("../src/content/hero/de/hero.yaml", import.meta.url);
+const SITE_NAME = siteConfig.name;
+
+function hero() {
+  const entry = readEntry(ENTRY_URL);
+  return {
+    tagline: text(entry, "tagline"),
+    heading: text(entry, "heading"),
+    lead: text(entry, "lead"),
+    action: text(entry, "actionLabel"),
+    actionHref: text(entry, "actionHref"),
+    alt: text(entry, "imageAlt"),
+    /** Byte size of the entry's original image. */
+    originalBytes: statSync(new URL(text(entry, "image"), ENTRY_URL)).size,
+  };
+}
 
 test("hero is the first section of main with one h1 and the texts in order (AC1)", async ({
   page,
 }) => {
+  const { tagline: TAGLINE, heading: HEADING, lead: LEAD, action: ACTION } = hero();
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(HEADING);
@@ -29,24 +48,28 @@ test("hero is the first section of main with one h1 and the texts in order (AC1)
   expect([...order].sort((a, b) => a - b)).toEqual(order);
 });
 
-test("action is a link to #anfrage with the arrow hidden from the name (AC2)", async ({ page }) => {
+test("action links to the entry's target with the arrow hidden from the name (AC2)", async ({
+  page,
+}) => {
+  const { action: ACTION, actionHref: ACTION_HREF } = hero();
   await page.goto("/");
   const link = page.locator("#top").getByRole("link", { name: ACTION, exact: true });
   await expect(link).toHaveCount(1);
-  await expect(link).toHaveAttribute("href", "#anfrage");
-  const arrows = await link.evaluate((el) => {
+  await expect(link).toHaveAttribute("href", ACTION_HREF);
+  const arrows = await link.evaluate((el, label) => {
     const visibleText = el.textContent?.trim() ?? "";
     return {
-      hasExtra: visibleText !== "Anlass & Termin prüfen",
+      hasExtra: visibleText !== label,
       hiddenParts: el.querySelectorAll('[aria-hidden="true"]').length,
     };
-  });
+  }, ACTION);
   // An arrow exists, and it is aria-hidden.
   expect(arrows.hasExtra).toBe(true);
   expect(arrows.hiddenParts).toBeGreaterThan(0);
 });
 
 test("hero photo is an eager, high-priority, same-origin modern image (AC3)", async ({ page }) => {
+  const { alt: ALT } = hero();
   const images: string[] = [];
   page.on("request", (r) => {
     if (r.resourceType() === "image") images.push(r.url());
@@ -85,6 +108,7 @@ test("hero photo is an eager, high-priority, same-origin modern image (AC3)", as
 test("built images are smaller than the original and at most 2400 px wide (AC3)", async ({
   page,
 }) => {
+  const { originalBytes: ORIGINAL_BYTES } = hero();
   const dims: { name: string; size: number; width: number }[] = [];
   await page.goto("/", { waitUntil: "networkidle" });
   const html = await page.content();
@@ -96,7 +120,7 @@ test("built images are smaller than the original and at most 2400 px wide (AC3)"
     dims.push(await measure(page, new URL(u, page.url()).href));
   }
   for (const d of dims) {
-    expect(d.size, d.name).toBeLessThan(380547);
+    expect(d.size, d.name).toBeLessThan(ORIGINAL_BYTES);
     expect(d.width, d.name).toBeLessThanOrEqual(2400);
   }
 });
@@ -205,9 +229,10 @@ test("home page loads no script (AC7)", async ({ page }) => {
 test("action is keyboard reachable with visible outline and 44px target (AC8)", async ({
   page,
 }) => {
+  const { action: ACTION } = hero();
   await page.goto("/");
   const link = page.locator("#top").getByRole("link", { name: ACTION, exact: true });
-  await page.keyboard.press("Tab");
+  await tabTo(page, link);
   await expect(link).toBeFocused();
   const r = await link.evaluate((el) => {
     const s = getComputedStyle(el);

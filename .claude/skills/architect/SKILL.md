@@ -20,7 +20,9 @@ Produce:
 1. An implementation plan: ordered steps; for each step the public seam to
    test (exported function, HTTP route, rendered HTML) and the acceptance
    criterion (AC number) it serves. End the plan with a plain list
-   "Seams for the tester" — that list is all the tester receives.
+   "Seams for the tester" — that list is all the tester receives. Seams
+   carry the criteria's behaviour; design notes from the issue go to review
+   (CI screenshots), not to the tester (`.claude/rules/testing.md`).
 2. Only if there is a real trade-off: an ADR in `docs/adr/NNNN-short-title.md`
    (copy `0000-template.md`) after I approve the plan.
 

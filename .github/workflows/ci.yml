@@ -32,6 +32,7 @@ jobs:
       core: ${{ steps.filter.outputs.core }}
       code: ${{ steps.filter.outputs.code }}
       site: ${{ steps.filter.outputs.site }}
+      workflows: ${{ steps.filter.outputs.workflows }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with: { persist-credentials: false }
@@ -44,10 +45,43 @@ jobs:
             site:
               - 'site/**'
               - 'packages/core/**'
+            workflows:
+              - '.github/**'
             code:
               - '**'
               - '!site/src/content/**'
               - '!site/public/uploads/**'
+
+  workflow-lint:
+    # actionlint and zizmor on PRs that touch .github/** (part of ci-ok, #21).
+    needs: changes
+    if: github.event_name == 'pull_request' && needs.changes.outputs.workflows == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with: { persist-credentials: false }
+      - name: actionlint
+        run: pipx run --spec actionlint-py==1.7.12.25 actionlint -color
+      - name: zizmor (offline)
+        run: pipx run --spec zizmor==1.33.1 zizmor --offline --config .github/zizmor.yml .github/workflows
+
+  test-lock:
+    # Locked tests stay locked after the test(...) commit unless the commit
+    # carries "Test-Change-Approved: <link>"; guardrail changes are listed as
+    # warnings in the run summary (#23).
+    if: github.event_name == 'pull_request' && github.base_ref == 'dev'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with: { fetch-depth: 0, persist-credentials: false, ref: "${{ github.event.pull_request.head.sha }}" }
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with: { node-version-file: .nvmrc }
+      - env: { BASE_REF: "${{ github.base_ref }}" }
+        run: node scripts/check-test-lock.mjs "origin/$BASE_REF"
 
   release-source:
     # PRs into main must come from dev.
@@ -98,7 +132,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with: { fetch-depth: 0, persist-credentials: false }
       - name: REUSE lint (every file has licence and copyright)
-        run: pipx run reuse lint # pin the version in phase 1
+        run: pipx run --spec reuse==6.3.0 reuse lint # Renovate updates the pin (customManagers)
       - name: Secret scan (full history)
         run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact # Renovate updates the tag
       - uses: ./.github/actions/setup
@@ -134,10 +168,10 @@ jobs:
         if: github.event_name == 'pull_request'
         env: { BASE_REF: "${{ github.base_ref }}" }
         run: |
-          pipx run diff-cover coverage/cobertura-coverage.xml \
+          pipx run --spec diff-cover==12.0.0 diff-cover coverage/cobertura-coverage.xml \
             --compare-branch="origin/$BASE_REF" --fail-under=90 \
             --include 'packages/core/src/**'
-          pipx run diff-cover coverage/cobertura-coverage.xml \
+          pipx run --spec diff-cover==12.0.0 diff-cover coverage/cobertura-coverage.xml \
             --compare-branch="origin/$BASE_REF" --fail-under=80 \
             --include 'site/worker/**'
 
@@ -223,7 +257,7 @@ jobs:
     # The ONLY required check. Skipped jobs are fine; failures are not.
     if: always()
     # `mutation` joins this list once it is blocking (phase 5).
-    needs: [changes, release-source, content-guard, compliance, static, unit, worker, build, e2e]
+    needs: [changes, workflow-lint, test-lock, release-source, content-guard, compliance, static, unit, worker, build, e2e]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -291,7 +325,7 @@ jobs:
           BASE_URL: ${{ vars.DEV_URL }}
           CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
           CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
-        run: pnpm test:e2e --project=deployed
+        run: pnpm test:deployed # fails when there is no spec (#20)
       - name: Mark commit as dev-verified
         env:
           DEV_URL: ${{ vars.DEV_URL }}

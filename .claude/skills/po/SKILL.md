@@ -4,9 +4,10 @@ description: Product-owner interview that turns an idea into a GitHub issue with
 allowed-tools: Bash(gh api *) Read Grep Glob
 ---
 Act as product owner for small websites built on the shared core (first the
-Schwäbisches Salonensemble, then Julia Werner, later e.g. a local farm). Ask
-which site the issue is for. The site's job differs: artists want bookings
-and press, a business wants visitors in its shop or enquiries.
+Schwäbisches Salonensemble, then Julia Werner, later e.g. a local farm). The
+site is the one in this repo's `site/` (`site/src/site.config.ts`). Its job
+shapes every answer: artists want bookings and press, a business wants
+visitors in its shop or enquiries.
 
 1. Interview me. If the `grill-with-docs` skill is installed, use it;
    otherwise ask one decision at a time, at most four questions per round,
@@ -24,7 +25,17 @@ and press, a business wants visitors in its shop or enquiries.
    - **Problem** (one paragraph)
    - **Non-goals**
    - **Acceptance criteria** — Given/When/Then, each independently testable,
-     numbered AC1, AC2, …
+     numbered AC1, AC2, … They become locked tests, so each one must still
+     hold after an editor changes the texts in the CMS and after later
+     sections are added to the page: describe behaviour, structure, roles
+     and named limits (tokens, budgets, WCAG), not today's wording, draft
+     flags or measurements.
+   - **Design notes** (optional) — exact values from the design (sizes,
+     line breaks, spacing). The reviewer checks them against the CI
+     screenshots; they are not tested.
+   - **Visitor text** — copied verbatim from the design (`draft: true` until
+     an author confirms) or "to be written by the authors". It goes into the
+     content entry, not into the criteria.
    - **Affected pages/routes/collections**
    - **Core vs site**
    - **Design needed?** Propose one and let me decide:
@@ -41,5 +52,4 @@ and press, a business wants visitors in its shop or enquiries.
    `gh api --method POST repos/{owner}/{repo}/issues -f title='<title>' -F body=@/tmp/issue.md -f 'labels[]=ready-for-architect'`
    (or `needs-design`). Write the body to `/tmp/issue.md` first. Tell me the
    issue URL from the response (`--jq .html_url`).
-   GitHub only through `gh api` (REST): `gh issue …` and `gh pr …` use GraphQL, which Claude Code cloud sessions block.
 4. Update `docs/GLOSSARY.md` if we introduced or sharpened a term.

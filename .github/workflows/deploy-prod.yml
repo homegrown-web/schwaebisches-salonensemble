@@ -65,7 +65,7 @@ jobs:
         with: { persist-credentials: false }
       - uses: ./.github/actions/setup
       - env: { BASE_URL: "${{ vars.PROD_URL }}" }
-        run: pnpm test:e2e --project=smoke # read-only checks, never submits the form
+        run: pnpm test:smoke # read-only checks, never submits the form; fails without specs
       - if: failure()
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
         with:
