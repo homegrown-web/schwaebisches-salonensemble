@@ -61,8 +61,8 @@ const sections = [
     justify-content: space-between;
     gap: 16px;
     padding: 12px clamp(18px, 4vw, 56px);
-    background: rgb(255 255 255 / 95%);
-    border-bottom: 1px solid rgb(43 36 31 / 12%);
+    background: color-mix(in srgb, var(--color-page) 95%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
     backdrop-filter: blur(10px);
   }
 
@@ -81,7 +81,7 @@ const sections = [
     transform: none;
   }
 
-  a:not(.skip) {
+  a:not(.skip, .wordmark) {
     display: inline-flex;
     align-items: center;
     min-height: 24px;
@@ -93,6 +93,8 @@ const sections = [
   .wordmark {
     display: inline-block;
     line-height: 1.62;
+    text-decoration: none;
+    white-space: nowrap;
     font-family: var(--font-display);
     font-size: clamp(0.9375rem, 1.4vw, 1.1875rem);
     letter-spacing: 0.03em;
@@ -119,7 +121,7 @@ const sections = [
   }
 
   .section a {
-    color: rgb(43 36 31 / 68%);
+    color: color-mix(in srgb, var(--color-text) 68%, transparent);
   }
 
   .enquiry {
@@ -134,7 +136,7 @@ const sections = [
 
     .enquiry {
       padding: 9px 14px;
-      border: 1px solid rgb(124 22 24 / 50%);
+      border: 1px solid color-mix(in srgb, var(--color-link) 50%, transparent);
       font-weight: 400;
       letter-spacing: 0.08em;
       text-transform: uppercase;
