@@ -10,13 +10,13 @@ CLAUDE.md holds only the rules. This file holds the facts.
 | Styling | Plain CSS with custom properties, component-scoped CSS. **No Tailwind.** |
 | Types | TypeScript `strict` + `noUncheckedIndexedAccess`; pinned to 6.0.x until `@astrojs/check` and `typescript-eslint` support 7 |
 | Hosting | Cloudflare Workers with Static Assets (not Pages); wrangler env `dev` = separate Worker; unknown paths get `404.html` with status 404 (`assets.not_found_handling: "404-page"`) |
-| Worker | Runs only for `/api/*` (contact form) and `/oauth/*` (Sveltia login) via `assets.run_worker_first`. No other server code, no content API. Large downloads (Julia's press originals) come from a public R2 bucket on a subdomain, not through the Worker |
+| Worker | Runs only for `/api/*` (contact form) and, on sites with a CMS, `/oauth/*` (Sveltia login) via `assets.run_worker_first`; a site without a form needs no Worker (ADR 0008). No other server code, no content API. Large downloads (Julia's press originals) come from a public R2 bucket on a subdomain, not through the Worker |
 | Deploy | GitHub Actions + Wrangler only |
-| CMS | Sveltia CMS at `/admin/` on production, GitHub backend, **writes to branch `dev`**; OAuth handled by the site Worker |
+| CMS | Only on sites where editors maintain content regularly (Julia; ADR 0008). The Ensemble has none: authors send texts, development enters them verbatim through a PR. Where a CMS exists: Sveltia CMS at `/admin/` on production, GitHub backend, **writes to branch `dev`**; OAuth handled by the site Worker |
 | Form | `POST /api/enquiry`, `send_email` binding locked to one verified address, `Reply-To` = sender |
 | Spam | Honeypot, minimum fill time, Cloudflare Turnstile |
 | Fonts | Bodoni Moda + Jost from the Fontsource packages (`@fontsource-variable/bodoni-moda`, `@fontsource/jost`, OFL-1.1), loaded with the Astro Fonts API `local` provider and served from our own domain. Nothing is fetched from Google, neither at build time nor at runtime |
-| Images | `astro:assets`, AVIF/WebP. Sveltia converts uploads to WebP, max 2400 px |
+| Images | `astro:assets`, AVIF/WebP. On sites with a CMS, Sveltia converts uploads to WebP, max 2400 px |
 | Video | YouTube via youtube-nocookie.com, two-click consent. Never in git |
 | Analytics | Cloudflare Web Analytics (cookieless). No cookies, no consent banner |
 | Packages | pnpm (version in `packageManager`), Node in `.nvmrc`; `minimumReleaseAge`, `allowBuilds` allow-list |
@@ -30,7 +30,7 @@ CLAUDE.md holds only the rules. This file holds the facts.
 | Branch | Receives | Deploys to | Protection |
 |---|---|---|---|
 | `feature/*`, `fix/*` | your commits | nothing (CI runs on the PR) | — |
-| `dev` (default) | squash-merged PRs, CMS content commits | dev site (Cloudflare Access, `noindex`) | PR + `ci-ok`; CMS team may push content only |
+| `dev` (default) | squash-merged PRs; on sites with a CMS also content commits | dev site (Cloudflare Access, `noindex`) | PR + `ci-ok`; on sites with a CMS the editor team may push content only (ADR 0008) |
 | `main` | merge commits from `dev` only | production | PR from `dev` + `ci-ok` + `dev-verified` |
 
 - `dev` deploys only after `ci-ok`. `dev-verified` is a commit status set after
@@ -60,7 +60,7 @@ commas) so tests can `JSON.parse` it.
 
 Core (`packages/core`) contains: content schemas (Zod) plus the matching
 Sveltia field definitions from one source; calendar module; media module; form
-handler; OAuth routes; SEO (meta, OG, sitemap, JSON-LD, `llms.txt`); unstyled
+handler; OAuth routes (sites with a CMS); SEO (meta, OG, sitemap, JSON-LD, `llms.txt`); unstyled
 building blocks (two-click video, gallery/lightbox, audio player, form fields,
 event list); the reusable CI workflow. Package name `@homegrown-web/core`.
 
@@ -120,7 +120,8 @@ motif. Do not optimise it away.
   (schema.org `LocalBusiness`, `Product`). Each module optional per site.
 - Out of scope: checkout, payment, stock, customer accounts. Sales =
   enquiry form or an external payment link / shop service.
-- Editors: Sveltia (GitHub account) or Pages CMS (email invite), per site.
+- Editors: only where content is maintained regularly (ADR 0008); then Sveltia
+  (GitHub account) or Pages CMS (email invite), per site.
 - Third-party sites need a written maintenance agreement and an exit path
   (export, handover doc) before go-live.
 
@@ -129,7 +130,7 @@ motif. Do not optimise it away.
 - Astro i18n routing: `defaultLocale: "de"`, `prefixDefaultLocale: false`;
   further locales per site under `/<locale>/`. A site may have one locale.
 - Content: one folder per locale per collection
-  (`src/content/<collection>/<locale>/…`); Sveltia `i18n` with
+  (`src/content/<collection>/<locale>/…`); on sites with a CMS, Sveltia `i18n` with
   `structure: multiple_folders`. A missing translation means the page does
   not exist in that locale; no machine fallback text.
 - Slugs are translated (`/ensemble/` ↔ `/en/ensemble/`, `/anfrage/` ↔
@@ -141,7 +142,7 @@ motif. Do not optimise it away.
 - Until that core module exists, a site's UI strings live in
   `site/src/i18n/ui.ts`, typed so every locale has every string. They are
   UI microcopy (ADR 0006): development drafts, the maintainer approves,
-  editors do not change them in the CMS.
+  editors do not change them (on sites with a CMS, not in the CMS either).
 - Form: labels and messages per locale; the mail to the owner states the
   visitor's locale. iCal and JSON outputs carry the language.
 - Not now: right-to-left scripts, per-locale domains, translation tooling.
@@ -203,10 +204,13 @@ Borrow the patterns, not the code or the look:
   Claude they attach it to a project of their own account.
 - No personal data in the editorial repo (no subscriber lists, contacts,
   fees).
-- Publishing: authors enter texts in Sveltia (`/admin/`). Content-only
-  commits pass the content guard and CI (schema, a11y, links) and are
-  promoted to `main` automatically once `AUTO_PROMOTE_CONTENT=true` for the
-  site. A failing check notifies development, not the author.
+- Publishing without a CMS (Ensemble, static sites; ADR 0008): authors send
+  their texts, development enters them verbatim through a PR into `dev`.
+- Publishing with a CMS (Julia): authors enter texts in Sveltia (`/admin/`).
+  Content-only commits pass the content guard and CI (schema, a11y, links)
+  and are promoted to `main` automatically once `AUTO_PROMOTE_CONTENT=true`
+  for the site. Editor team, content guard and content promotion exist only
+  on such sites. A failing check notifies development, not the author.
 - Blog: optional collection `blog` per locale, added per site when needed.
 - Not now: prompt libraries, skill marketplace, newsletter, automatic
   posting to Instagram.
@@ -254,7 +258,8 @@ Only so that old links and search results keep working; no old content moves.
 
 The rules live in `site/public/_redirects` (each path with and without the
 trailing slash); Cloudflare Workers Static Assets apply them before assets and
-the Worker, except under `/api/*` and `/oauth/*` (`run_worker_first`), where
+the Worker, except under `/api/*` (and `/oauth/*` on sites with a CMS;
+`run_worker_first`), where
 the Worker runs first and no redirect rule applies.
 
 ## Playwright and CI conventions
@@ -298,8 +303,8 @@ the Worker runs first and no redirect rule applies.
 ## Security details
 
 - Cloudflare token and account ID in GitHub Environments `dev` and
-  `production`; Access service token in `dev`; OAuth and Turnstile secrets as
-  Worker secrets.
+  `production`; Access service token in `dev`; Turnstile secrets (and, on sites
+  with a CMS, the OAuth secret) as Worker secrets.
 - Python tools in CI pinned as `pipx run --spec <pkg>==<version>`; Renovate
   updates them through a regex manager (PyPI, same three-day release age).
 - Actions pinned to SHAs; `permissions: {}` at workflow level;
@@ -308,7 +313,8 @@ the Worker runs first and no redirect rule applies.
   `Permissions-Policy`, `frame-ancestors 'none'`; `X-Robots-Tag: noindex` for
   the dev host and every `*.workers.dev` host.
 - Form: size limit, rate limit, validated `Reply-To`, input only in the mail
-  body, no logging of form contents. OAuth: `state` check, own-domain callback.
+  body, no logging of form contents. OAuth (sites with a CMS): `state` check, own-domain
+  callback.
 - `/.well-known/security.txt`.
 
 ## Quality gates (CI, required check `ci-ok`)
