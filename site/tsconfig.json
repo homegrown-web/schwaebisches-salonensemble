@@ -12,5 +12,6 @@
     "vitest.worker.config.ts",
     "playwright-report",
     "test-results"
-  ]
+  ],
+  "files": ["worker/enquiry-options.test.ts"]
 }
