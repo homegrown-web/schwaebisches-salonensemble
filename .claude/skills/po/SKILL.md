@@ -52,5 +52,4 @@ visitors in its shop or enquiries.
    `gh api --method POST repos/{owner}/{repo}/issues -f title='<title>' -F body=@/tmp/issue.md -f 'labels[]=ready-for-architect'`
    (or `needs-design`). Write the body to `/tmp/issue.md` first. Tell me the
    issue URL from the response (`--jq .html_url`).
-   GitHub only through `gh api` (REST): `gh issue …` and `gh pr …` use GraphQL, which Claude Code cloud sessions block.
 4. Update `docs/GLOSSARY.md` if we introduced or sharpened a term.

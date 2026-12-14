@@ -3,9 +3,12 @@
 Static Astro 7 site on Cloudflare Workers, replacing WordPress.com. A shared
 core (`packages/core`) will later serve other, visually unrelated small
 sites: artists, local businesses (ADR 0004).
-Plan (German): `docs/plan.md`. Facts (stack, design tokens, redirects,
-branches): `docs/reference.md` — read the relevant section before working on
-that area. Decisions: `docs/adr/`.
+
+Read the relevant part before working on an area:
+- `docs/reference.md` — facts: stack, tokens, i18n, accessibility, redirects,
+  CI conventions, branches
+- `docs/adr/` — decisions and why; `docs/plan.md` — plan and phases (German)
+- `.claude/rules/testing.md` — how tests are written here (loads with test files)
 
 ## Language and naming (ADR 0005)
 
@@ -17,43 +20,26 @@ site's UI strings.
 
 ## Workflow (every change)
 
-Shortcuts: `/feature` runs steps 1–7 in one go and stops only at my
-decisions (issue, design hand-off, plan, push/PR). `/small` is the short
-path for small changes: one combined issue-and-plan, one approval, then
-tests, review and PR. `/feature auto <idea>` is the autopilot: it writes
-issue and plan itself and stops only for decisions that are mine (design,
-dependency, content, disputed test); the PR is my gate. The steps below
-stay the rules for all three.
+Every change starts as a GitHub issue with acceptance criteria; no code
+before they exist. `/feature` runs the whole chain and stops only at my
+decisions; `/feature auto <idea>` is the autopilot, the PR is my gate;
+`/small` is the short path with one combined issue-and-plan. Each skill holds
+its steps. These rules hold for all of them, and when you run a step by hand:
 
-Permissions: routine commands run without asking. `.claude/hooks/guard-bash.sh`
-(logic in `scripts/guard-command.mjs`) refuses pushes to `dev`/`main`, force
-pushes, merges and GitHub writes to repo settings, and asks for anything
-unusual. GitHub rulesets enforce the same on the server.
-
-1. `/po` → GitHub issue with acceptance criteria. No code before they exist.
-   Claude Design is optional: only new pages, new sections, new components
-   or layout changes get the label `needs-design`. Small adjustments (text,
-   images, spacing or colour within existing tokens, a variant of an existing
-   component) skip step 2. I can always override either way.
-2. Design (only `needs-design`): I design in Claude Design, starting from the
-   synced design system, and export "Hand off to Claude Code". `/handoff`
-   files the bundle under `design/<site>/<issue>-<slug>/` and links it.
-   For small adjustments a screenshot or sketch in the issue is enough.
-3. `/architect` → plan with test seams, in plan mode, in this session. ADR
-   only for a real trade-off. I approve the plan.
-4. `tester` agent → failing tests. Brief it with the issue number and the
-   plan's list of seams only. Afterwards test files are locked.
-5. Implement here in small commits until `pnpm verify` is green.
-6. `reviewer` agent → brief it with the issue number and branch name ONLY.
-   Never pass your own summary or reasoning: the review must start fresh.
-   Resolve every BLOCKING finding.
-7. `/ship` → PR into `dev`. After merge the protected dev site deploys.
-8. `/release` → PR `dev` → `main` after I accepted the dev site.
-
-Design system: the repo is the source of truth (tokens + components). After a
-merged change to tokens or shared components, remind me to run `/design-sync`
-so Claude Design starts from the real system. Never copy HTML/CSS from a
-handoff bundle; map it to existing tokens and components.
+- Claude Design only for issues labelled `needs-design` (new page, section,
+  component, layout or token); I can override either way. Map handoff
+  bundles to existing tokens and components; never copy their HTML/CSS.
+- `/architect` plans in plan mode, in this session; ADR only for a real
+  trade-off; I approve the plan.
+- `tester` agent: brief it with the issue number and the plan's "Seams for
+  the tester" only. After its `test(...)` commit, test files are locked.
+- `reviewer` agent: brief it with the issue number and branch name ONLY.
+  Never pass your own summary or reasoning: the review must start fresh.
+  Resolve every BLOCKING finding.
+- `/ship` opens the PR into `dev`; `/release` the PR `dev` → `main` after I
+  accepted the dev site.
+- The repo is the source of the design system. After a merged change to
+  tokens or shared components, remind me to run `/design-sync`.
 
 ## Hard rules
 
@@ -88,12 +74,20 @@ handoff bundle; map it to existing tokens and components.
 
 ## Tools
 
+- GitHub only through `gh api` (REST): `gh issue …` and `gh pr …` use
+  GraphQL, which Claude Code cloud sessions block. Write long bodies to a
+  file and pass `-F body=@<file>`.
 - Work branch: the one the session prescribes (cloud sessions: `claude/…`),
   otherwise `feat/<issue>-<slug>` or `fix/<issue>-<slug>`.
+- Permissions: routine commands run without asking.
+  `.claude/hooks/guard-bash.sh` (logic in `scripts/guard-command.mjs`)
+  refuses pushes to `dev`/`main`, force pushes, merges and GitHub writes to
+  repo settings, and asks for anything unusual.
 
 ## Commands
 
 - `pnpm verify` — lint, typecheck, `astro check`, unit tests (Stop hook runs it)
+- `pnpm test:worker` — Worker contract tests in workerd
 - `pnpm test:e2e` — Playwright against `astro preview`
 - `pnpm test:a11y` — axe (WCAG 2.2 AA rules) on every built page, in every locale
 - `pnpm test:mutation` — Stryker on changed core files

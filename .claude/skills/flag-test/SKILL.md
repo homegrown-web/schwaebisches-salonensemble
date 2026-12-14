@@ -12,5 +12,4 @@ special-case the implementation to satisfy it, and do not keep trying.
    other, or why the test cannot pass with correct behaviour.
 3. Post that as a comment, starting with "Test dispute:":
    `gh api --method POST repos/{owner}/{repo}/issues/<n>/comments -F body=@/tmp/dispute.md`.
-   GitHub only through `gh api` (REST): `gh issue …` and `gh pr …` use GraphQL, which Claude Code cloud sessions block.
 4. Stop and tell me. I decide whether the test or the criterion changes.

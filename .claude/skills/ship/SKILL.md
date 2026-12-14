@@ -17,5 +17,4 @@ allowed-tools: Bash(git *) Bash(gh api *) Bash(pnpm verify) Bash(pnpm test *) Ba
    from `.github/pull_request_template.md`: link the issue (`Closes #n`), tick
    the acceptance criteria covered, list anything not covered. Then open it:
    `gh api --method POST repos/{owner}/{repo}/pulls -f base=dev -f head=<branch> -f title='<conventional title>' -F body=@/tmp/pr.md --jq .html_url`
-   GitHub only through `gh api` (REST): `gh issue …` and `gh pr …` use GraphQL, which Claude Code cloud sessions block.
 7. Tell me the PR URL and what CI will check.
