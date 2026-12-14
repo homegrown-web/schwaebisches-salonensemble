@@ -5,5 +5,5 @@
     "types": ["node"]
   },
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist", "worker", "vitest.worker.config.ts"]
+  "exclude": ["dist", "worker", "vitest.worker.config.ts", "playwright-report", "test-results"]
 }

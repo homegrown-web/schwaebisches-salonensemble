@@ -277,7 +277,7 @@ Only so that old links and search results keep working; no old content moves.
 `astro check`, lint, typecheck, unit tests + diff-cover (≥ 90 % changed lines
 in core, ≥ 80 % in the Worker), Worker contract tests, mutation tests on
 changed core files (non-blocking at first), build with size budget (mobile LCP
-< 2.5 s, < 30 KB JS), rejects images over 5 MB and any `.wav`/video file,
+< 2.5 s, ≤ 30 KiB JS in total), rejects images over 5 MiB and any `.wav`/video file,
 Playwright, axe (`test:a11y`, WCAG 2.2 AA, see Accessibility), link check, release-source check. Job `compliance`:
 `reuse lint`, dependency licences against the allow-list, gitleaks over the
 full history. Deploy jobs run only when the repo variable
