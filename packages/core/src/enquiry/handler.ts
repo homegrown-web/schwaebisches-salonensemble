@@ -84,7 +84,7 @@ export function createEnquiryHandler(
     if (Number.isFinite(declared) && declared > maxBodyBytes) {
       return new Response(null, { status: 413 });
     }
-    let body: Uint8Array;
+    let body: Uint8Array<ArrayBuffer>;
     try {
       body = await readCapped(request, maxBodyBytes);
     } catch (error) {
@@ -141,7 +141,7 @@ class NotConfigured extends Error {
 }
 
 /** Reads the body, but stops and throws `TooLarge` as soon as it passes `max` bytes. */
-async function readCapped(request: Request, max: number): Promise<Uint8Array> {
+async function readCapped(request: Request, max: number): Promise<Uint8Array<ArrayBuffer>> {
   if (request.body === null) return new Uint8Array();
   const reader = request.body.getReader();
   const chunks: Uint8Array[] = [];
@@ -167,7 +167,7 @@ async function readCapped(request: Request, max: number): Promise<Uint8Array> {
 
 /** Text fields of a form body, first value per name; files and unreadable bodies are ignored. */
 async function parseFields(
-  body: Uint8Array,
+  body: Uint8Array<ArrayBuffer>,
   contentType: string | null,
 ): Promise<Record<string, string>> {
   const fields: Record<string, string> = {};
