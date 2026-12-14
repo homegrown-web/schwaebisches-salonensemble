@@ -91,6 +91,11 @@ event list); the reusable CI workflow. Package name `@homegrown-web/core`.
 | link | `#7C1618` | links |
 | gold-on-photo | `#E8B84B` | hero wordmark over the image |
 | ivory | `#F0E7DA` | text on dark/photo areas |
+| border | `#918A84` | component borders (chips, fields); text at 50 % on surface, ≥ 3:1 on page and surface (#17) |
+
+Font sizes are set in rem, converted from the design's px at 16px = 1rem
+(17px → `1.0625rem`), so text follows the visitor's browser font size.
+Spacing, borders and outlines stay in px.
 
 Page order: header → hero → fact band → occasions & prices (5 cards) →
 quotes → short enquiry (4 fields) → listen (video + 3 tracks + 3 programs) →
