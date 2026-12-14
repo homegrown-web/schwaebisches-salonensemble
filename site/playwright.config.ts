@@ -1,4 +1,4 @@
-import { defineConfig, devices } from "@playwright/test";
+import { defineConfig, devices, type Project } from "@playwright/test";
 
 // Conventions: docs/reference.md, "Playwright and CI conventions".
 const CI = Boolean(process.env["CI"]);
@@ -28,7 +28,24 @@ export default defineConfig({
     trace: "on-first-retry",
     serviceWorkers: "block",
   },
-  projects: [
+  // With BASE_URL the run targets a deployed site and only the remote
+  // projects exist; without it only the local ones (issue #20).
+  projects: BASE_URL ? remoteProjects() : localProjects(),
+  // Local projects need the built site. In CI `dist` comes from the build job.
+  webServer: BASE_URL
+    ? undefined
+    : {
+        command: CI
+          ? "pnpm preview --port 4321 --ignore-lock"
+          : "pnpm build && pnpm preview --port 4321 --ignore-lock",
+        url: LOCAL_URL,
+        reuseExistingServer: !CI,
+        timeout: 120_000,
+      },
+});
+
+function localProjects(): Project[] {
+  return [
     {
       name: "mobile",
       testIgnore: remoteSpecs,
@@ -53,10 +70,16 @@ export default defineConfig({
           },
         ]
       : []),
+  ];
+}
+
+function remoteProjects(): Project[] {
+  return [
     {
       // Protected dev site behind Cloudflare Access (service token).
       name: "deployed",
-      testMatch: /\/deployed\/.*\.spec\.ts$/,
+      // The dev site must also pass the read-only production smoke checks.
+      testMatch: /\/(deployed|smoke)\/.*\.spec\.ts$/,
       use: {
         ...devices["Desktop Chrome"],
         ...chromium,
@@ -75,16 +98,5 @@ export default defineConfig({
       testMatch: /\/smoke\/.*\.spec\.ts$/,
       use: { ...devices["Desktop Chrome"], ...chromium, baseURL: BASE_URL },
     },
-  ],
-  // Local projects need the built site. In CI `dist` comes from the build job.
-  webServer: BASE_URL
-    ? undefined
-    : {
-        command: CI
-          ? "pnpm preview --port 4321 --ignore-lock"
-          : "pnpm build && pnpm preview --port 4321 --ignore-lock",
-        url: LOCAL_URL,
-        reuseExistingServer: !CI,
-        timeout: 120_000,
-      },
-});
+  ];
+}

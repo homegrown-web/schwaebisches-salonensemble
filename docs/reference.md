@@ -261,6 +261,12 @@ the Worker runs first and no redirect rule applies.
 - In CI: `forbidOnly`, 1 retry, 2 workers, reporters `github` + `html`
   (report uploaded only on failure, kept 7 days). `trace: 'on-first-retry'`:
   a flaky test leaves a trace in the report, a green run costs nothing.
+- Deployed checks: with `BASE_URL` set, only the projects `deployed` (dev
+  site, Access headers) and `smoke` (production) exist. Both run the
+  read-only specs in `site/e2e/smoke/`; `deployed` also runs
+  `site/e2e/deployed/`. CI calls `pnpm test:deployed` / `pnpm test:smoke`,
+  which fail when no spec matches, so `dev-verified` is never set by an
+  empty run. Redirect and security-header checks join them in phase 3.
 - `serviceWorkers: 'block'` in the Playwright config, so a future service
   worker can never serve tests a cached page.
 - Deploy jobs write URL, commit and Worker version ID to the run page

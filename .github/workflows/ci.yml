@@ -291,7 +291,7 @@ jobs:
           BASE_URL: ${{ vars.DEV_URL }}
           CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
           CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
-        run: pnpm test:e2e --project=deployed
+        run: pnpm test:deployed # fails when there is no spec (#20)
       - name: Mark commit as dev-verified
         env:
           DEV_URL: ${{ vars.DEV_URL }}
