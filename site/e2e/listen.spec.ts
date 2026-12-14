@@ -1,0 +1,265 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import { ui } from "../src/i18n/ui";
+import { readEntry } from "../tests/content";
+import { expectNoScriptIn } from "./support/no-script";
+
+// Texts and ids come from the content entry; none is retyped here
+// (.claude/rules/testing.md).
+const ENTRY_URL = new URL("../src/content/listen/de/listen.yaml", import.meta.url);
+const s = (v: unknown) => String(v).trim();
+const norm = (v: string) => v.replace(/\s+/g, " ").trim();
+
+function entry() {
+  const e = readEntry(ENTRY_URL);
+  const recordings = (e["recordings"] as Record<string, unknown>[]).map((r) => ({
+    title: s(r["title"]),
+    composer: s(r["composer"]),
+  }));
+  return { videoId: s(e["videoId"]), recordings };
+}
+
+const section = (page: Page): Locator => page.locator("main section#hoeren");
+const GOOGLE_HOST =
+  /(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be|ytimg\.com|ggpht\.com|googlevideo\.com|google\.[a-z.]+|googleapis\.com|gstatic\.com|googleusercontent\.com|doubleclick\.net)$/i;
+const isGoogle = (url: string) => {
+  try {
+    return GOOGLE_HOST.test(new URL(url).hostname);
+  } catch {
+    return false;
+  }
+};
+
+test("section is in main, named by its h2, after the enquiry and before the references (AC1)", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const el = section(page);
+  await expect(el).toHaveCount(1);
+  expect(await el.evaluate((e) => e.tagName.toLowerCase())).toBe("section");
+  const h2 = el.getByRole("heading", { level: 2 });
+  await expect(h2).toHaveCount(1);
+  const name = (await h2.innerText()).trim();
+  expect(name.length).toBeGreaterThan(0);
+  await expect(el).toHaveAccessibleName(name);
+
+  const order = await page.evaluate(() => {
+    const kids = [...document.querySelectorAll("main > *")];
+    const idx = (sel: string) => kids.findIndex((k) => k.matches(sel));
+    return { enquiry: idx("#kurzanfrage"), listen: idx("#hoeren"), references: idx("#stimmen") };
+  });
+  expect(order.listen).toBeGreaterThanOrEqual(0);
+  if (order.enquiry >= 0) expect(order.listen).toBeGreaterThan(order.enquiry);
+  if (order.references >= 0) expect(order.listen).toBeLessThan(order.references);
+});
+
+test("before any interaction nothing is requested from YouTube or Google (AC2)", async ({
+  page,
+}) => {
+  const requested: string[] = [];
+  page.on("request", (r) => {
+    if (isGoogle(r.url())) requested.push(r.url());
+  });
+  await page.goto("/", { waitUntil: "load" });
+  await expect(section(page)).toHaveCount(1);
+  expect(requested).toEqual([]);
+
+  const dom = await page.evaluate(() =>
+    [...document.querySelectorAll("iframe, script[src], img[src], link[href], source[src]")].map(
+      (e) => ({
+        tag: e.tagName.toLowerCase(),
+        url: e.getAttribute("src") ?? e.getAttribute("href") ?? "",
+      }),
+    ),
+  );
+  expect(dom.filter((d) => d.tag === "iframe")).toEqual([]);
+  expect(dom.filter((d) => d.url.startsWith("http") && isGoogleHost(d.url))).toEqual([]);
+
+  function isGoogleHost(u: string) {
+    return /youtube|youtu\.be|ytimg|ggpht|google|gstatic/i.test(new URL(u).hostname);
+  }
+});
+
+test("a button offers to load the video and connect to YouTube (AC2)", async ({ page }) => {
+  await page.goto("/");
+  const button = section(page).getByRole("button", { name: ui.de.listen.loadVideo, exact: true });
+  await expect(button).toHaveCount(1);
+  await expect(button).toBeVisible();
+});
+
+test("activating the button replaces it with a youtube-nocookie iframe that is titled and focused (AC3)", async ({
+  page,
+}) => {
+  await page.route(/youtube-nocookie\.com|youtube\.com|google|ytimg/, (route) => route.abort());
+  const { videoId } = entry();
+  await page.goto("/");
+  const button = section(page).getByRole("button", { name: ui.de.listen.loadVideo, exact: true });
+  await button.click();
+
+  const frame = section(page).locator("iframe");
+  await expect(frame).toHaveCount(1);
+  const src = (await frame.getAttribute("src")) ?? "";
+  const url = new URL(src);
+  expect(url.protocol).toBe("https:");
+  expect(url.hostname).toBe("www.youtube-nocookie.com");
+  expect(url.pathname).toBe(`/embed/${videoId}`);
+  const title = (await frame.getAttribute("title")) ?? "";
+  expect(title.trim().length).toBeGreaterThan(0);
+  await expect(frame).toBeFocused();
+  await expect(
+    section(page).getByRole("button", { name: ui.de.listen.loadVideo, exact: true }),
+  ).toHaveCount(0);
+});
+
+test("the button works from the keyboard (AC3)", async ({ page }) => {
+  await page.route(/youtube-nocookie\.com|youtube\.com|google|ytimg/, (route) => route.abort());
+  await page.goto("/");
+  const button = section(page).getByRole("button", { name: ui.de.listen.loadVideo, exact: true });
+  await button.focus();
+  await page.keyboard.press("Enter");
+  await expect(section(page).locator("iframe")).toBeFocused();
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("the section links to the video on YouTube (AC4)", async ({ page }) => {
+    const { videoId } = entry();
+    await page.goto("/");
+    const link = section(page).getByRole("link", {
+      name: ui.de.listen.watchOnYouTube,
+      exact: true,
+    });
+    await expect(link).toHaveCount(1);
+    const href = (await link.getAttribute("href")) ?? "";
+    const url = new URL(href);
+    const ok =
+      (/(^|\.)youtube\.com$/.test(url.hostname) &&
+        url.pathname === "/watch" &&
+        url.searchParams.get("v") === videoId) ||
+      (url.hostname === "youtu.be" && url.pathname === `/${videoId}`);
+    expect(ok, href).toBe(true);
+  });
+});
+
+test("one item per recording in entry order, with title, composer and a lazy audio player (AC5)", async ({
+  page,
+}) => {
+  const { recordings } = entry();
+  await page.goto("/");
+  const audios = section(page).locator("audio");
+  await expect(audios).toHaveCount(recordings.length);
+  const items = await audios.evaluateAll((nodes) =>
+    nodes.map((a) => {
+      const item = a.closest("li, article") as HTMLElement | null;
+      return {
+        controls: a.hasAttribute("controls"),
+        preload: a.getAttribute("preload"),
+        itemText: item?.textContent ?? null,
+      };
+    }),
+  );
+  items.forEach((item, i) => {
+    expect(item.controls).toBe(true);
+    expect(item.preload).toBe("none");
+    expect(item.itemText, `item ${i}`).not.toBeNull();
+    expect(norm(item.itemText!)).toContain(norm(recordings[i]!.title));
+    expect(norm(item.itemText!)).toContain(norm(recordings[i]!.composer));
+    // The item belongs to this recording only.
+    recordings.forEach((other, j) => {
+      if (j !== i && other.title !== recordings[i]!.title)
+        expect(norm(item.itemText!)).not.toContain(norm(other.title));
+    });
+  });
+});
+
+for (const width of [390, 1280]) {
+  test(`no horizontal overflow at ${width} px (AC6)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const el = section(page);
+    await expect(el).toHaveCount(1);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+    expect(await el.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+  });
+
+  test(`no critical or serious axe findings in the section at ${width} px (AC6)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    await expect(section(page)).toHaveCount(1);
+    const { violations } = await new AxeBuilder({ page })
+      .include("main section#hoeren")
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .analyze();
+    expect(violations.filter((v) => v.impact === "critical" || v.impact === "serious")).toEqual([]);
+  });
+
+  test(`all text in the section meets 4.5:1 at ${width} px (AC6)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const el = section(page);
+    await expect(el).toHaveCount(1);
+    const results = await el.evaluate((root) => {
+      type C = { r: number; g: number; b: number; a: number };
+      const parse = (c: string): C => {
+        const m = c.match(/[\d.]+/g)!.map(Number);
+        return { r: m[0]!, g: m[1]!, b: m[2]!, a: m[3] ?? 1 };
+      };
+      const over = (f: C, b: C): C => {
+        const a = f.a + b.a * (1 - f.a);
+        const mix = (x: number, y: number) => (a === 0 ? 0 : (x * f.a + y * b.a * (1 - f.a)) / a);
+        return { r: mix(f.r, b.r), g: mix(f.g, b.g), b: mix(f.b, b.b), a };
+      };
+      const lum = (c: C) => {
+        const f = (v: number) => {
+          const x = v / 255;
+          return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+        };
+        return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
+      };
+      const background = (e: Element): C => {
+        const chain: Element[] = [];
+        for (let n: Element | null = e; n; n = n.parentElement) chain.push(n);
+        let acc: C = { r: 255, g: 255, b: 255, a: 1 };
+        for (const n of chain.reverse())
+          acc = over(parse(getComputedStyle(n).backgroundColor), acc);
+        return acc;
+      };
+      const out: { text: string; ratio: number }[] = [];
+      for (const e of root.querySelectorAll("*")) {
+        const own = [...e.childNodes]
+          .filter((n) => n.nodeType === Node.TEXT_NODE)
+          .map((n) => n.textContent ?? "")
+          .join("")
+          .trim();
+        if (!own) continue;
+        const bg = background(e);
+        const fg = over(parse(getComputedStyle(e).color), bg);
+        const [hi, lo] = [lum(fg), lum(bg)].sort((x, y) => y - x) as [number, number];
+        out.push({ text: own.slice(0, 30), ratio: (hi + 0.05) / (lo + 0.05) });
+      }
+      return out;
+    });
+    expect(results.length).toBeGreaterThan(0);
+    for (const r of results) expect(r.ratio, r.text).toBeGreaterThanOrEqual(4.5);
+  });
+}
+
+test("the only client JavaScript on the home page belongs to the click-to-load video (AC6)", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(section(page)).toHaveCount(1);
+  // Every other section of main is free of client JavaScript.
+  const others = page.locator("main > *:not(#hoeren)");
+  const count = await others.count();
+  expect(count).toBeGreaterThan(0);
+  for (let i = 0; i < count; i++) await expectNoScriptIn(others.nth(i));
+  // The audio list is plain HTML: no script of its own besides the video's.
+  await expect(section(page).locator("audio script")).toHaveCount(0);
+});
