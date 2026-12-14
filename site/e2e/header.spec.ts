@@ -28,30 +28,26 @@ for (const path of PAGES) {
       await expect(mark).toHaveAttribute("href", "/#top");
     });
 
-    test("wordmark: last word accent, rest text, display font (AC3)", async ({ page }) => {
+    test("wordmark: every text part in text colour and display font (AC3)", async ({ page }) => {
       await page.goto(path);
-      const accent = await colorToken(page, "--color-accent");
       const text = await colorToken(page, "--color-text");
       const display = await fontToken(page, "--font-display");
       const mark = header(page).getByRole("link", { name: siteConfig.name, exact: true });
-      const words = siteConfig.name.split(" ");
-      const last = words[words.length - 1]!;
-      const r = await mark.evaluate((el, lastWord) => {
+      const parts = await mark.evaluate((el) => {
         const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
         const out: { text: string; color: string; font: string }[] = [];
         for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-          const parent = n.parentElement!;
-          const s = getComputedStyle(parent);
+          const s = getComputedStyle(n.parentElement!);
           out.push({ text: n.textContent ?? "", color: s.color, font: s.fontFamily });
         }
-        return { parts: out, lastWord };
-      }, last);
-      const lastPart = r.parts.find((p) => p.text.includes(last));
-      expect(lastPart?.color).toBe(accent);
-      const rest = r.parts.filter((p) => p.text.trim() !== "" && !p.text.includes(last));
-      expect(rest.length).toBeGreaterThan(0);
-      for (const p of rest) expect(p.color).toBe(text);
-      for (const p of r.parts) expect(p.font).toBe(display);
+        return out;
+      });
+      const nonEmpty = parts.filter((p) => p.text.trim() !== "");
+      expect(nonEmpty.length).toBeGreaterThan(0);
+      for (const p of nonEmpty) {
+        expect(p.color).toBe(text);
+        expect(p.font).toBe(display);
+      }
     });
 
     test("1280 px: five links visible in one row, enquiry styled apart (AC2, AC4)", async ({
