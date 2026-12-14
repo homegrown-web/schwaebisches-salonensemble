@@ -12,7 +12,9 @@ Use this path only if ALL of these hold; otherwise say why and switch to
 
 1. Look at the code, then show me ONE draft that combines issue and plan:
    - Problem (two sentences)
-   - Acceptance criteria AC1, AC2 … (Given/When/Then)
+   - Acceptance criteria AC1, AC2 … (Given/When/Then), durable as described
+     in `.claude/skills/po/SKILL.md` (no wording, draft flags or exact
+     measurements)
    - Plan: files to change, and "Seams for the tester"
    GATE: I approve this once. Then create the issue with
    `gh api --method POST repos/{owner}/{repo}/issues …` (label `small`),
