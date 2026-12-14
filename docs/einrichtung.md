@@ -23,6 +23,8 @@ begrenzt (grob 50 volle CI-Läufe). Deshalb:
 1. Repo `schwaebisches-salonensemble` **privat** anlegen.
 2. Branch `dev` anlegen und als **Standard-Branch** setzen.
 3. Repo-Einstellungen → Pull Requests wie in Stufe B, Punkt 3.
+   „Automatically delete head branches“ schon jetzt an: `dev` ist als
+   Standard-Branch geschützt, auch ohne Ruleset.
 4. Repo-Variable `DEPLOYS_ENABLED=false`. Damit laufen nur die Prüfjobs; kein
    Workflow braucht Cloudflare-Secrets. **Keine Secrets anlegen.**
 5. Billing → Spending limit für Actions auf **0 $** lassen. Ist das Budget
