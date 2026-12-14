@@ -87,7 +87,12 @@ sonst schützt das Ruleset nicht gegen Pushes aus einer Claude-Session.
 6. Repo-Variablen: `DEPLOYS_ENABLED=true`, `NIGHTLY_REBUILD=false`
    (Julia: `true`), `AUTO_PROMOTE_CONTENT=false` (nach Bedarf `true`).
 7. Security: Secret Scanning mit Push Protection, Private Vulnerability
-   Reporting, Dependabot-Alerts an. CodeQL Default Setup.
+   Reporting, Dependabot-Alerts an. CodeQL Default Setup. Renovate öffnet
+   Sicherheits-PRs mit dem Label `security` (ADR 0007); Dependabot selbst
+   öffnet keine Update-PRs (Dependabot security updates aus lassen).
+   Danach ein Issue für `actions/dependency-review-action` auf PRs nach `dev`
+   anlegen: `allow-licenses` aus `scripts/allowed-licenses.json`,
+   `fail-on-severity: high`.
 8. Renovate-App für die Organisation installieren (geht auch schon in Stufe A).
 9. Team `redaktion` anlegen; Ensemble-Mitglieder mit Schreibrecht nur auf dieses Repo.
 
