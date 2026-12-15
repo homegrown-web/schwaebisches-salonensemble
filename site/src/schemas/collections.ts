@@ -2,7 +2,9 @@ import type { z } from "astro/zod";
 import { guardPlaceholders, type BuildEnv } from "../build/placeholders";
 import { createEnsembleSchema } from "./ensemble";
 import { createFactsSchema } from "./facts";
+import { createFooterSchema } from "./footer";
 import { createHeroSchema } from "./hero";
+import { createLegalSchema } from "./legal";
 import { createListenSchema } from "./listen";
 import { createOccasionsSchema } from "./occasions";
 import { createQuotesSchema } from "./quotes";
@@ -23,5 +25,8 @@ export function collectionSchemas(buildEnv: BuildEnv) {
     // Guards itself: it also allows the placeholder where a file is still missing.
     listen: <I extends z.ZodType>(image: () => I) => createListenSchema(image, buildEnv),
     ensemble: <I extends z.ZodType>(image: () => I) => guard(createEnsembleSchema(image)),
+    footer: () => guard(createFooterSchema()),
+    // Guards itself (#57).
+    legal: () => createLegalSchema(buildEnv),
   };
 }

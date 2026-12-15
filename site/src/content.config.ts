@@ -6,7 +6,10 @@ import { collectionSchemas } from "./schemas/collections";
 /** Production builds (`SITE_ENV=production`) reject `[PLACEHOLDER]` values in every collection. */
 const schemas = collectionSchemas(buildEnvFrom(process.env));
 
-/** One entry per locale: `src/content/<collection>/<locale>/<collection>.yaml`. */
+/**
+ * Entries per locale: `src/content/<collection>/<locale>/*.yaml`, one per
+ * locale (`hero/de/hero.yaml`) or, for `legal`, one per page.
+ */
 const perLocale = (collection: keyof typeof schemas) =>
   glob({ pattern: "*/*.yaml", base: `./src/content/${collection}` });
 
@@ -32,4 +35,8 @@ export const collections = {
     loader: perLocale("ensemble"),
     schema: ({ image }) => schemas.ensemble(image),
   }),
+  /** Site footer: claim and photo credits. */
+  footer: defineCollection({ loader: perLocale("footer"), schema: schemas.footer() }),
+  /** Legal pages (`legal/<locale>/impressum.yaml`, …). */
+  legal: defineCollection({ loader: perLocale("legal"), schema: schemas.legal() }),
 };

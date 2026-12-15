@@ -4,6 +4,7 @@ import Base from "../layouts/Base.astro";
 import Ensemble from "../components/Ensemble.astro";
 import FactBand from "../components/FactBand.astro";
 import Hero from "../components/Hero.astro";
+import MobileEnquiryBar from "../components/MobileEnquiryBar.astro";
 import Listen from "../components/Listen.astro";
 import Occasions from "../components/Occasions.astro";
 import Quotes from "../components/Quotes.astro";
@@ -36,4 +37,5 @@ const [hero, facts, occasions, quotes, listen, ensemble] = await Promise.all([
   <Quotes content={quotes} />
   <Listen content={listen} strings={ui[locale].listen} />
   <Ensemble content={ensemble} strings={ui[locale].ensemble} />
+  <MobileEnquiryBar slot="before-main" href="/#anfrage" label={ui[locale].enquiryBar.label} />
 </Base>

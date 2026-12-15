@@ -1,0 +1,7 @@
+# The legal text comes from the owner (generator for German law or a lawyer).
+# Until then the placeholder fails the production build (issue #57).
+draft: true
+title: "Impressum"
+sections:
+  - paragraphs:
+      - "[PLACEHOLDER]"
