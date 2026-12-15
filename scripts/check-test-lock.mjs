@@ -16,7 +16,7 @@
 import { execFileSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
 import { argv, env, exit, stdout } from "node:process";
-import { fileURLToPath } from "node:url";
+import { isMain } from "./is-main.mjs";
 
 /** Same patterns as .claude/hooks/tests-lock.sh. */
 const TEST_FILE = /\.(test|spec)\.ts$|(^|\/)e2e\/|(^|\/)fixtures\//;
@@ -99,7 +99,7 @@ export function parseGitLog(text) {
     });
 }
 
-if (argv[1] && fileURLToPath(import.meta.url) === argv[1]) {
+if (isMain(import.meta.url, argv[1])) {
   const base = argv[2] ?? "origin/dev";
   const log = execFileSync(
     "git",
