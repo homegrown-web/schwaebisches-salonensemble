@@ -13,8 +13,8 @@ CLAUDE.md holds only the rules. This file holds the facts.
 | Worker | Runs only for `/api/*` (contact form) and, on sites with a CMS, `/oauth/*` (Sveltia login) via `assets.run_worker_first`; a site without a form needs no Worker (ADR 0008). This site: `/api/*` only. No other server code, no content API. Large downloads (Julia's press originals) come from a public R2 bucket on a subdomain, not through the Worker |
 | Deploy | GitHub Actions + Wrangler only |
 | CMS | Only on sites where editors maintain content regularly (Julia; ADR 0008). The Ensemble has none: authors send texts, development enters them verbatim through a PR. Where a CMS exists: Sveltia CMS at `/admin/` on production, GitHub backend, **writes to branch `dev`**; OAuth handled by the site Worker |
-| Form | `POST /api/enquiry`, `send_email` binding locked to one verified address, `Reply-To` = sender |
-| Spam | Honeypot, minimum fill time, Cloudflare Turnstile |
+| Form | `POST /api/enquiry`, `send_email` binding that reaches only addresses verified in the account (recipient as Worker secret), `Reply-To` = sender |
+| Spam | Honeypot, minimum fill time (where the form sent a time stamp), size limit, rate limit. No Turnstile for now (owner, 14 Dec 2026); it follows as its own issue if spam arrives |
 | Fonts | Bodoni Moda + Jost from the Fontsource packages (`@fontsource-variable/bodoni-moda`, `@fontsource/jost`, OFL-1.1), loaded with the Astro Fonts API `local` provider and served from our own domain. Nothing is fetched from Google, neither at build time nor at runtime |
 | Images | `astro:assets`, AVIF/WebP. On sites with a CMS, Sveltia converts uploads to WebP, max 2400 px |
 | Video | YouTube via youtube-nocookie.com, two-click consent. Never in git |
@@ -37,7 +37,8 @@ CLAUDE.md holds only the rules. This file holds the facts.
   Playwright + axe + header checks pass against the deployed dev site.
 - `dev` → `main` always as a merge commit. Hotfixes also go through `dev`.
 - The dev Worker sends form mails only to the maintainer with a `[DEV]`
-  subject prefix and uses separate Turnstile keys.
+  subject prefix (`SUBJECT_PREFIX` in `env.dev`, recipient in its own
+  `ENQUIRY_TO` secret).
 
 ## Repository layout (phase 1)
 
@@ -323,8 +324,11 @@ the Worker runs first and no redirect rule applies.
 ## Security details
 
 - Cloudflare token and account ID in GitHub Environments `dev` and
-  `production`; Access service token in `dev`; Turnstile secrets (and, on sites
-  with a CMS, the OAuth secret) as Worker secrets.
+  `production`; Access service token in `dev`; on sites with a
+  CMS, the OAuth secret as a Worker secret. The enquiry recipient and
+  sender (`ENQUIRY_TO`, `ENQUIRY_FROM`) are Worker secrets per environment, so
+  no address is in git; the `send_email` binding has no fixed destination and
+  can only reach addresses verified in the account's Email Routing.
 - Python tools in CI pinned as `pipx run --spec <pkg>==<version>`; Renovate
   updates them through a regex manager (PyPI, same three-day release age).
 - Actions pinned to SHAs; `permissions: {}` at workflow level;
@@ -332,8 +336,13 @@ the Worker runs first and no redirect rule applies.
 - `_headers`: CSP, HSTS, `X-Content-Type-Options`, `Referrer-Policy`,
   `Permissions-Policy`, `frame-ancestors 'none'`; `X-Robots-Tag: noindex` for
   the dev host and every `*.workers.dev` host.
-- Form: size limit, rate limit, validated `Reply-To`, input only in the mail
-  body, no logging of form contents. OAuth (sites with a CMS): `state` check, own-domain
+- Form (`/api/enquiry`, schema and handler in `site/src/enquiry/` until the phase-5 move to the core): body at
+  most 16 KiB (413, checked before parsing); 5 requests per 60 s per client IP
+  (`ratelimits` binding, 429); honeypot field `homepage` and a minimum fill
+  time of 3 s when the form sent the `started` stamp (both answer like a
+  success and send nothing); field limits in `ENQUIRY_LIMITS`; one send
+  attempt, never retried; validated `Reply-To`, input only in the mail body,
+  no logging of form contents. OAuth (sites with a CMS): `state` check, own-domain
   callback.
 - `/.well-known/security.txt`.
 
