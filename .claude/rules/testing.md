@@ -52,7 +52,7 @@ page, and fails only when the promised behaviour breaks. Read by the `tester`
 - E2E levels (ADR 0009): **files** (`*-dist`, `*-source`: once, no page),
   **structure** (DOM structure and content that cannot depend on engine or
   width: tag `@structure`, runs once in Chromium at `mobile`, or at the
-  one width where the structure exists, e.g. the header's five links at
+  one other width the test checks today, e.g. the header's five links at
   `desktop`), **rendering**
   (everything else: both engines). Unsure → rendering.
 - Viewport (ADR 0009): import `test` from `site/e2e/support/test.ts` and

@@ -12,8 +12,8 @@ job that every PR and every push to `dev` waits for (issue #82).
 
 Much of it is duplicate work:
 
-- 12 section specs set 390 and 1280 px themselves (11 with
-  `setViewportSize`, `enquiry-bar` with `test.use({ viewport })`).
+- 13 specs set their widths themselves: 11 with `setViewportSize`,
+  `enquiry-bar` and `enquiry-bar-states` with `test.use({ viewport })`.
   Each width-specific test then runs in both width projects of an engine;
   the "390 px" test in a `desktop` project runs without touch or mobile
   emulation.
@@ -40,7 +40,7 @@ viewport through a shared preset. Playwright projects name the engine only.
 | Level         | What belongs here                                                                                                                                                                          | Where it runs                                                                                                                                |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Files**     | Checks of files in the build or the source: `*-dist.spec.ts`, `*-source.spec.ts`, and specs that read no page (`axe-source.spec.ts`)                                                       | Once, in the `chromium` project, without a page. The `webkit` project ignores these files through `testIgnore`.                              |
-| **Structure** | DOM structure and content whose result cannot depend on the engine and is checked at one width: landmarks, order, headings, lists, attributes, labels, `noopener`, no `script` in an element, entry text rendered | Once, in Chromium. Tests carry the tag `@structure`; the `webkit` project skips them with `grepInvert: /@structure/`. They declare the `mobile` preset, unless the structure exists only at another width (then that preset, e.g. the header's five links at `desktop`). |
+| **Structure** | DOM structure and content whose result cannot depend on the engine and is checked at one width: landmarks, order, headings, lists, attributes, labels, `noopener`, no `script` in an element, entry text rendered | Once, in Chromium. Tests carry the tag `@structure`; the `webkit` project skips them with `grepInvert: /@structure/`. They declare the `mobile` preset, unless the test checks one other width today (then it keeps that preset, e.g. the header's five links and the `listen-programmes` items at `desktop`). |
 | **Rendering** | Everything that can differ by engine or width: layout, overflow, visibility, computed style and tokens, sizes of targets, focus and keyboard, network requests, scrolling, contrast, axe   | In both engines, at each preset the test declares.                                                                                           |
 
 When a test is unsure between structure and rendering, it is rendering.
