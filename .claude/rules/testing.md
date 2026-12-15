@@ -52,6 +52,16 @@ page, and fails only when the promised behaviour breaks. Read by the `tester`
   `site/e2e/support/` and `site/tests/`; put new shared Playwright helpers in
   `site/e2e/support/`.
 
+## Accessibility scans (axe)
+
+- The page gate `site/e2e/a11y.spec.ts` scans every built page in its
+  initial state. Do not add an axe test for a new section or page.
+- A state after an interaction that shows new markup (error summary,
+  confirmation, loaded embed, a bar once shown) is scanned in its section's
+  spec with `expectNoAxeViolations(page)` from `site/e2e/support/axe.ts`,
+  in a test tagged `@a11y`. Never build an axe scan in a spec
+  (docs/reference.md, Accessibility).
+
 ## Hygiene
 
 - Name tests after the criterion and cite it: `… (AC3)`.

@@ -261,7 +261,20 @@ Gate in CI (`pnpm test:a11y`, part of `ci-ok`): axe with the tags `wcag2a`,
 `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa` on every built page in every
 locale. `critical` and `serious` findings fail; `moderate` and `minor` are
 reported. Exceptions only in `site/tests/a11y-exceptions.ts`, each with rule,
-page, reason and issue link — that is the "not mandatory" escape hatch.
+page, reason and issue link — that is the "not mandatory" escape hatch. An
+exception for a page applies to every scan of that page, in any state.
+
+One rule for axe in the e2e specs (issue #83):
+- Initial state: `site/e2e/a11y.spec.ts` is the only scan, one test per
+  built page, so a failing page names itself and hides no other. A new
+  section or page needs no axe test of its own.
+- A state reached by an interaction that shows new markup (error summary,
+  confirmation, loaded embed, a bar once shown): its section's spec scans it.
+- Every scan goes through `expectNoAxeViolations(page)` in
+  `site/e2e/support/axe.ts`; tags, threshold and exception filter live in
+  `site/tests/a11y.ts`. No spec builds an axe scan itself. A test that scans
+  carries the tag `@a11y`, so `pnpm test:a11y` runs every scan and
+  `pnpm test:e2e` none; the helper refuses to run without it.
 
 Token contrast: each site has a unit test listing its text/background token
 pairs; ≥ 4.5:1 for body text, ≥ 3:1 for large text and UI borders.

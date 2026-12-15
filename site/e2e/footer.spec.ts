@@ -1,6 +1,4 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { a11yExceptions } from "../tests/a11y-exceptions";
 import { readEntry, text, type ContentEntry } from "../tests/content";
 import { ui } from "../src/i18n/ui";
 import { lowContrastText } from "./support/contrast";
@@ -100,7 +98,7 @@ test.describe("legal pages (AC2)", () => {
 for (const width of [390, 1280]) {
   test.describe(`${width} px layout (AC5)`, () => {
     for (const path of ["/", "/impressum/", "/datenschutz/"]) {
-      test(`${path}: no horizontal scrolling, 44 px links, axe, contrast`, async ({ page }) => {
+      test(`${path}: no horizontal scrolling, 44 px links, contrast`, async ({ page }) => {
         await page.setViewportSize({ width, height: 844 });
         await page.goto(path);
 
@@ -124,16 +122,6 @@ for (const width of [390, 1280]) {
             expect(b.h, `height of ${b.href}`).toBeGreaterThanOrEqual(44);
           }
         }
-
-        const { violations } = await new AxeBuilder({ page })
-          .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-          .analyze();
-        const blocking = violations.filter(
-          (v) =>
-            (v.impact === "critical" || v.impact === "serious") &&
-            !a11yExceptions.some((e) => e.rule === v.id && e.page === path),
-        );
-        expect(blocking, `axe violations on ${path}`).toEqual([]);
 
         const contrastScopes = [footer(page), ...(bar ? [bar.bar] : [])];
         if (path !== "/") contrastScopes.push(page.locator("main"));

@@ -1,4 +1,3 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { readEntry } from "../tests/content";
 import { expectNoScriptIn } from "./support/no-script";
@@ -150,16 +149,6 @@ for (const width of [390, 1280]) {
     expect(overflow).toBeLessThanOrEqual(0);
     const inner = await section(page).evaluate((e) => e.scrollWidth - e.clientWidth);
     expect(inner).toBeLessThanOrEqual(0);
-  });
-
-  test(`no critical or serious axe findings at ${width} px (AC4)`, async ({ page }) => {
-    await goto(page, width);
-    await expect(groupHeading(page)).toHaveCount(1);
-    const { violations } = await new AxeBuilder({ page })
-      .include("main section#hoeren")
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-      .analyze();
-    expect(violations.filter((v) => v.impact === "critical" || v.impact === "serious")).toEqual([]);
   });
 
   test(`programme text has contrast of 4.5:1 or more at ${width} px (AC4)`, async ({ page }) => {
