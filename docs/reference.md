@@ -104,6 +104,25 @@ event list); the reusable CI workflow. Package name `@homegrown-web/core`.
   swaps it for the load button and the button for a youtube-nocookie iframe.
   Lead and composer shade is 68 % of `--color-text` on surface; the design's
   64 % and 52 % miss 4.5:1. The button label is full ivory, not 82 %.
+- Collection `footer` (`site/src/content/footer/<locale>/footer.yaml`, schema
+  `site/src/schemas/footer.ts`): claim lines and photo credits of the site
+  footer (`SiteFooter.astro`, in the layout, on every page; #57). One `nav`
+  landmark „Auf dieser Seite“ with the jump links; the legal links are a
+  labelled list, not a second `nav` (owner, #57). Claim, link and credit
+  shade is 68 % of `--color-text` on surface; the design's 60 %, 66 % and
+  40 % miss 4.5:1.
+- Collection `legal` (`site/src/content/legal/<locale>/<page>.yaml`, schema
+  `site/src/schemas/legal.ts`, guarded against `[PLACEHOLDER]`): title and
+  sections of paragraphs for `/impressum/` and `/datenschutz/`
+  (`LegalPage.astro`). YAML, not Markdown, so the guard sees the whole text.
+  Both entries are `[PLACEHOLDER]` until the owner delivers the legal texts.
+- `MobileEnquiryBar.astro` (home page only, #57): fixed bar with a link to
+  `/#anfrage` up to 700 px. It ships `hidden` and only its script shows it,
+  so without JavaScript there is none. It hides while `#anfrage` or the page
+  footer is in view. While it is shown, `html.has-enquiry-bar` reserves room
+  at the bottom (`scroll-padding-bottom`, `body` padding). It sits in the
+  layout's `before-main` slot, early in the focus order, so keyboard focus
+  never lands on it while it hides at the page end.
 - No migration of the WordPress site: structure and texts come from this
   design only. The old site is backed up once (export, media, URL list) and
   is only a source for photos or audio the design refers to.
