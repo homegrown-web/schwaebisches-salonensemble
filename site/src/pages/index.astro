@@ -4,6 +4,7 @@ import Base from "../layouts/Base.astro";
 import Ensemble from "../components/Ensemble.astro";
 import FactBand from "../components/FactBand.astro";
 import Hero from "../components/Hero.astro";
+import MobileEnquiryBar from "../components/MobileEnquiryBar.astro";
 import Listen from "../components/Listen.astro";
 import Occasions from "../components/Occasions.astro";
 import Quotes from "../components/Quotes.astro";
@@ -32,4 +33,5 @@ if (!ensemble) throw new Error(`Missing ensemble entry for locale "${locale}"`);
   <Quotes content={quotes.data} />
   <Listen content={listen.data} strings={ui[locale].listen} />
   <Ensemble content={ensemble.data} strings={ui[locale].ensemble} />
+  <MobileEnquiryBar slot="before-main" href="/#anfrage" label={ui[locale].enquiryBar.label} />
 </Base>

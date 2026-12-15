@@ -1,0 +1,100 @@
+---
+/**
+ * Bar fixed at the bottom of narrow screens with a link to the enquiry form
+ * (issue #57). It ships `hidden`: only the script shows it, so without
+ * JavaScript there is no bar that could cover content. While the enquiry
+ * section or the page footer is in view it hides again (and takes no focus).
+ * Behaviour only lives in the script; the caller passes the text.
+ */
+interface Props {
+  /** Link text. */
+  label: string;
+  /** Link target, the enquiry form. */
+  href: string;
+}
+
+const { label, href } = Astro.props;
+---
+
+<div class="enquiry-bar" data-enquiry-bar hidden>
+  <a href={href}>{label}</a>
+</div>
+
+<script>
+  const bar = document.querySelector<HTMLElement>("[data-enquiry-bar]");
+  if (bar) {
+    // The enquiry section (#55) may not exist yet; the page footer always does.
+    const targets = [document.getElementById("anfrage"), document.querySelector("body > footer")];
+    const inView = new Set<Element>();
+    const update = () => {
+      bar.hidden = inView.size > 0;
+    };
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) inView.add(entry.target);
+        else inView.delete(entry.target);
+      }
+      update();
+    });
+    for (const target of targets) if (target) observer.observe(target);
+    // Reserve room at the bottom so the bar never covers focused elements.
+    document.documentElement.classList.add("has-enquiry-bar");
+    update();
+  }
+</script>
+
+<style>
+  /* Values from the binding design (design/salonensemble, bottom bar). */
+  .enquiry-bar {
+    --bar-height: 79px; /* 12 px + 54 px + 12 px padding/link + 1 px border */
+
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 50;
+    display: flex;
+    padding: 12px clamp(14px, 3vw, 24px);
+    background: rgb(255 255 255 / 96%);
+    border-top: 1px solid rgb(43 36 31 / 16%);
+    backdrop-filter: blur(8px);
+  }
+
+  .enquiry-bar[hidden] {
+    display: none;
+  }
+
+  a {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-height: 54px;
+    background: var(--color-action);
+    color: var(--color-ivory);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-align: center;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  /* Wide screens have the header's enquiry link; the header's breakpoint. */
+  @media (min-width: 701px) {
+    .enquiry-bar {
+      display: none;
+    }
+  }
+
+  /* Room for the bar: focused elements and the page end stay clear (WCAG 2.4.11). */
+  @media (max-width: 700px) {
+    :global(html.has-enquiry-bar) {
+      scroll-padding-bottom: calc(79px + 12px);
+    }
+
+    :global(html.has-enquiry-bar body) {
+      padding-bottom: 79px;
+    }
+  }
+</style>
