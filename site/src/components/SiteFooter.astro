@@ -1,0 +1,146 @@
+---
+import { ui, type Locale } from "../i18n/ui";
+
+interface Props {
+  /** Locale of the page; selects the UI strings. */
+  lang: Locale;
+  /** Site name, shown above the claim. */
+  name: string;
+  /** The locale's footer entry. */
+  content: { claim: readonly string[]; credits: string };
+}
+
+const { lang, name, content } = Astro.props;
+const header = ui[lang].header;
+const t = ui[lang].footer;
+
+// Home page sections in page order (design #footer). Absolute, so the links
+// also work from other pages. Locale prefixes come with a second locale.
+const sections = [
+  { href: "/#anlaesse", label: header.occasions },
+  { href: "/#hoeren", label: header.listen },
+  { href: "/#referenzen", label: header.references },
+  { href: "/#rahmen", label: t.frame },
+  { href: "/#ensemble", label: header.ensemble },
+  { href: "/#anfrage", label: t.enquiry },
+];
+const legal = [
+  { href: "/impressum/", label: t.imprint },
+  { href: "/datenschutz/", label: t.privacy },
+];
+---
+
+<footer class="site-footer">
+  <div class="columns">
+    <div>
+      <p class="name">{name}</p>
+      <p class="claim">
+        {content.claim.map((line, i) => (
+          <>
+            {i > 0 && <br />}
+            {line}
+          </>
+        ))}
+      </p>
+    </div>
+    <nav aria-labelledby="footer-sections">
+      <p class="label" id="footer-sections">
+        {t.sectionsLabel}
+      </p>
+      <ul>
+        {sections.map(({ href, label }) => (
+          <li>
+            <a href={href}>{label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <nav aria-labelledby="footer-legal">
+      <p class="label" id="footer-legal">
+        {t.legalLabel}
+      </p>
+      <ul>
+        {legal.map(({ href, label }) => (
+          <li>
+            <a href={href}>{label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+  <p class="credits">{content.credits}</p>
+</footer>
+
+<style>
+  /* Values from the binding design (design/salonensemble, footer). */
+  .site-footer {
+    padding: clamp(36px, 5vw, 64px) clamp(20px, 4vw, 56px) 40px;
+    background: var(--color-surface);
+    border-top: 1px solid rgb(43 36 31 / 12%);
+  }
+
+  .columns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px 56px;
+    justify-content: space-between;
+    max-width: 1180px;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .name {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+  }
+
+  /* The design's shades (claim 60 %, links 66 %, credits 40 %) miss 4.5:1 on
+     surface; 68 % reaches it, as for the fact band's labels (issue #57, AC5). */
+  .claim,
+  a,
+  .credits {
+    color: color-mix(in srgb, var(--color-text) 68%, var(--color-surface));
+  }
+
+  .claim {
+    margin-top: 8px;
+    font-size: 1rem;
+  }
+
+  .label {
+    margin-bottom: 2px;
+    font-size: 0.8125rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* The design's 10 px gap is kept between 44 px targets (WCAG 2.5.8 with margin). */
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 0.9375rem;
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  .credits {
+    margin-top: 36px;
+    padding-top: 18px;
+    border-top: 1px solid rgb(43 36 31 / 12%);
+    font-size: 0.875rem;
+  }
+</style>

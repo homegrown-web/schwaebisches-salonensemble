@@ -43,6 +43,23 @@ export interface UiStrings {
     /** Fallback link to the video on YouTube when JavaScript is off. */
     readonly watchOnYouTube: string;
   };
+  /** Site footer of every page (issue #57). */
+  readonly footer: {
+    /** Visible label and accessible name of the jump links. */
+    readonly sectionsLabel: string;
+    /** Jump link labels the header does not have; the others come from `header`. */
+    readonly frame: string;
+    readonly enquiry: string;
+    /** Visible label and accessible name of the legal links. */
+    readonly legalLabel: string;
+    readonly imprint: string;
+    readonly privacy: string;
+  };
+  /** Bar fixed at the bottom of the home page on narrow screens (issue #57). */
+  readonly enquiryBar: {
+    /** Link to the enquiry form. */
+    readonly label: string;
+  };
   readonly notFound: {
     /** Full document title. */
     readonly title: string;
@@ -80,6 +97,15 @@ export const ui = {
       loadVideo: "Video laden — dabei wird eine Verbindung zu YouTube hergestellt",
       watchOnYouTube: "Video auf YouTube ansehen",
     },
+    footer: {
+      sectionsLabel: "Auf dieser Seite",
+      frame: "Rahmen & Ablauf",
+      enquiry: "Anfrage",
+      legalLabel: "Rechtliches",
+      imprint: "Impressum",
+      privacy: "Datenschutz",
+    },
+    enquiryBar: { label: "Verfügbarkeit anfragen" },
     notFound: {
       title: `Seite nicht gefunden – ${siteConfig.name}`,
       heading: "Seite nicht gefunden",
