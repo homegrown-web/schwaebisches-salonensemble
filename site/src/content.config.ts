@@ -41,6 +41,8 @@ export const collections = {
     loader: perLocale("references"),
     schema: ({ image }) => schemas.references(image),
   }),
+  /** Frame & procedure section „Rahmen & Ablauf“: practical facts and the steps to a booking. */
+  frame: defineCollection({ loader: perLocale("frame"), schema: schemas.frame() }),
   /** Ensemble section with members. */
   ensemble: defineCollection({
     loader: perLocale("ensemble"),

@@ -4,6 +4,7 @@ import { createEnquiryContentSchema } from "./enquiry";
 import { createEnsembleSchema } from "./ensemble";
 import { createFactsSchema } from "./facts";
 import { createFooterSchema } from "./footer";
+import { createFrameSchema } from "./frame";
 import { createHeroSchema } from "./hero";
 import { createLegalSchema } from "./legal";
 import { createListenSchema } from "./listen";
@@ -28,6 +29,7 @@ export function collectionSchemas(buildEnv: BuildEnv) {
     // Guards itself: it also allows the placeholder where a file is still missing.
     listen: <I extends z.ZodType>(image: () => I) => createListenSchema(image, buildEnv),
     references: <I extends z.ZodType>(image: () => I) => guard(createReferencesSchema(image)),
+    frame: () => guard(createFrameSchema()),
     ensemble: <I extends z.ZodType>(image: () => I) => guard(createEnsembleSchema(image)),
     footer: () => guard(createFooterSchema()),
     // Guards itself (#57).
