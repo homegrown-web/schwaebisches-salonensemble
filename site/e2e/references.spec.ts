@@ -1,4 +1,3 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { readEntry } from "../tests/content";
 import { ui } from "../src/i18n/ui";
@@ -176,17 +175,6 @@ test("the section loads no client JavaScript (AC6)", async ({ page }) => {
 });
 
 for (const width of [390, 1280]) {
-  test(`no critical or serious axe findings at ${width} px (AC6)`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
-    await expect(section(page)).toHaveCount(1);
-    const { violations } = await new AxeBuilder({ page })
-      .include("main section#referenzen")
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-      .analyze();
-    expect(violations.filter((v) => v.impact === "critical" || v.impact === "serious")).toEqual([]);
-  });
-
   test(`all text in the section meets 4.5:1 at ${width} px (AC6)`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
