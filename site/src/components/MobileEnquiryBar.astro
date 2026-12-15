@@ -42,7 +42,8 @@ const { label, href } = Astro.props;
       }
       update();
     });
-    for (const target of targets) if (target) observer.observe(target);
+    const observed = targets.filter((target): target is Element => target !== null);
+    for (const target of observed) observer.observe(target);
     // Reserve room at the bottom so the bar never covers focused elements. The
     // bar's height is measured, because its label wraps at large font sizes; a
     // hidden bar (height 0) keeps the last height, so the page does not jump.
@@ -52,7 +53,10 @@ const { label, href } = Astro.props;
       if (height > 0) root.style.setProperty("--enquiry-bar-height", `${Math.ceil(height)}px`);
     }).observe(bar);
     root.classList.add("has-enquiry-bar");
-    update();
+    // The observer reports every target once before the bar may show, so the
+    // bar does not flash over the hero's action on load (#84). With nothing
+    // to observe, show it now.
+    if (observed.length === 0) update();
   }
 </script>
 
