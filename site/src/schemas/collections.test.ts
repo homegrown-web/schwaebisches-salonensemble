@@ -98,6 +98,10 @@ describe.each(names)("collection %s", (name) => {
         withValue(data, path, `${String(valueAt(data, path))} ${PLACEHOLDER}`),
       );
       expect(result.success, file).toBe(false);
+      if (!result.success) {
+        const at = result.error.issues.map((i) => i.path.join("."));
+        expect(at, `${file} ${path.join(".")}`).toContain(path.join("."));
+      }
     }
   });
 
