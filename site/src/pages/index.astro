@@ -1,6 +1,7 @@
 ---
 import { getEntry } from "astro:content";
 import Base from "../layouts/Base.astro";
+import EnquiryForm from "../components/EnquiryForm.astro";
 import Ensemble from "../components/Ensemble.astro";
 import FactBand from "../components/FactBand.astro";
 import Hero from "../components/Hero.astro";
@@ -24,6 +25,8 @@ const listen = await getEntry("listen", `${locale}/listen`);
 if (!listen) throw new Error(`Missing listen entry for locale "${locale}"`);
 const ensemble = await getEntry("ensemble", `${locale}/ensemble`);
 if (!ensemble) throw new Error(`Missing ensemble entry for locale "${locale}"`);
+const enquiry = await getEntry("enquiry", `${locale}/enquiry`);
+if (!enquiry) throw new Error(`Missing enquiry entry for locale "${locale}"`);
 ---
 
 <Base lang={locale}>
@@ -33,5 +36,12 @@ if (!ensemble) throw new Error(`Missing ensemble entry for locale "${locale}"`);
   <Quotes content={quotes.data} />
   <Listen content={listen.data} strings={ui[locale].listen} />
   <Ensemble content={ensemble.data} strings={ui[locale].ensemble} />
+  <EnquiryForm
+    content={enquiry.data}
+    occasions={occasions.data.occasions.map((o) => ({ value: o.slug, label: o.kind }))}
+    strings={ui[locale].enquiry}
+    privacyLink={ui[locale].footer.privacy}
+    locale={locale}
+  />
   <MobileEnquiryBar slot="before-main" href="/#anfrage" label={ui[locale].enquiryBar.label} />
 </Base>
