@@ -3,7 +3,8 @@
  * One labelled text field of the enquiry form (#55): label with the required
  * marker, optional hint tied by `aria-describedby`, the control and its error
  * message, hidden until the enhancement script shows it. Texts come from the
- * caller; ids follow `enquiry-<name>`, which the script and the summary use.
+ * caller; ids follow `<idPrefix>-<name>`, which the script and the summary
+ * use. Each form on a page takes its own prefix, so ids never collide.
  */
 interface Props {
   /** Field name posted to the endpoint. */
@@ -21,6 +22,8 @@ interface Props {
   autocomplete?: string | undefined;
   /** A textarea instead of a single-line input. */
   multiline?: boolean;
+  /** Start of the control's id; unique per form on the page. Default `enquiry`. */
+  idPrefix?: string;
 }
 
 const {
@@ -35,8 +38,9 @@ const {
   type = "text",
   autocomplete,
   multiline = false,
+  idPrefix = "enquiry",
 } = Astro.props;
-const id = `enquiry-${name}`;
+const id = `${idPrefix}-${name}`;
 const hintId = hint ? `${id}-hint` : undefined;
 const control = {
   id,
