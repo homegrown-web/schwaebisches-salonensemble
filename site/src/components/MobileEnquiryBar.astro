@@ -37,8 +37,15 @@ const { label, href } = Astro.props;
       update();
     });
     for (const target of targets) if (target) observer.observe(target);
-    // Reserve room at the bottom so the bar never covers focused elements.
-    document.documentElement.classList.add("has-enquiry-bar");
+    // Reserve room at the bottom so the bar never covers focused elements. The
+    // bar's height is measured, because its label wraps at large font sizes; a
+    // hidden bar (height 0) keeps the last height, so the page does not jump.
+    const root = document.documentElement;
+    new ResizeObserver(() => {
+      const height = bar.getBoundingClientRect().height;
+      if (height > 0) root.style.setProperty("--enquiry-bar-height", `${Math.ceil(height)}px`);
+    }).observe(bar);
+    root.classList.add("has-enquiry-bar");
     update();
   }
 </script>
@@ -46,8 +53,6 @@ const { label, href } = Astro.props;
 <style>
   /* Values from the binding design (design/salonensemble, bottom bar). */
   .enquiry-bar {
-    --bar-height: 79px; /* 12 px + 54 px + 12 px padding/link + 1 px border */
-
     position: fixed;
     right: 0;
     bottom: 0;
@@ -87,14 +92,15 @@ const { label, href } = Astro.props;
     }
   }
 
-  /* Room for the bar: focused elements and the page end stay clear (WCAG 2.4.11). */
+  /* Room for the bar: focused elements and the page end stay clear (WCAG 2.4.11).
+     The script measures the bar; 79 px (12 + 54 + 12 px and the border) until
+     then. The room is padding on html, in the footer's surface colour, so no
+     white strip shows under the footer while the bar is hidden there. */
   @media (max-width: 700px) {
     :global(html.has-enquiry-bar) {
-      scroll-padding-bottom: calc(79px + 12px);
-    }
-
-    :global(html.has-enquiry-bar body) {
-      padding-bottom: 79px;
+      padding-bottom: var(--enquiry-bar-height, 79px);
+      background: var(--color-surface);
+      scroll-padding-bottom: calc(var(--enquiry-bar-height, 79px) + 12px);
     }
   }
 </style>
