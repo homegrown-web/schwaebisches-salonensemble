@@ -95,8 +95,9 @@ event list); the reusable CI workflow. Package name `@homegrown-web/core`.
   `auto-fit` columns, one on phones.
 - Collection `listen` (`site/src/content/listen/<locale>/listen.yaml`, schema
   `site/src/schemas/listen.ts`) for the section `#hoeren` after the quotes
-  (#49): intro texts, YouTube video id and title, poster in
-  `site/src/assets/listen/`, recordings with title, composer and a compressed
+  (#49): intro texts, YouTube video id and title, poster (the
+  design's `probe-selfie.jpeg`, identical to `site/src/assets/hero/hero-3.jpeg`,
+  so the entry points there), recordings with title, composer and a compressed
   file under `site/public/audio/`. The video is `ClickToLoadVideo.astro`: the
   HTML holds a link to YouTube, its script (the site's first client JS)
   swaps it for the load button and the button for a youtube-nocookie iframe.
