@@ -136,15 +136,20 @@ jobs:
       - name: Changed-lines coverage (only new code is gated)
         if: github.event_name == 'pull_request'
         env: { BASE_REF: "${{ github.base_ref }}" }
-        # Worker: its routes plus the enquiry handler and schema it runs, which
-        # live in site/src/enquiry until the move to the core (#62, #71).
+        # Second call gates the Worker's code: its routes plus the enquiry
+        # handler and schema it runs, named file by file (#71, #75). Not the
+        # form's browser code (site/src/enquiry/enhance.ts): Vitest runs
+        # without a DOM, so its DOM part is gated by the e2e tests instead.
+        # #62 moves handler and schema into the core, whose 90 % gate takes
+        # them over; then the two site/src/enquiry paths go.
         run: |
           pipx run --spec diff-cover==12.0.0 diff-cover coverage/cobertura-coverage.xml \
             --compare-branch="origin/$BASE_REF" --fail-under=90 \
             --include 'packages/core/src/**'
           pipx run --spec diff-cover==12.0.0 diff-cover coverage/cobertura-coverage.xml \
             --compare-branch="origin/$BASE_REF" --fail-under=80 \
-            --include 'site/worker/**' 'site/src/enquiry/**'
+            --include 'site/worker/**' \
+              'site/src/enquiry/handler.ts' 'site/src/enquiry/schema.ts'
 
   worker:
     runs-on: ubuntu-latest
