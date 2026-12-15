@@ -3,6 +3,7 @@ import type { CollectionEntry } from "astro:content";
 import { PLACEHOLDER } from "../build/placeholders";
 import type { UiStrings } from "../i18n/ui";
 import ClickToLoadVideo from "./ClickToLoadVideo.astro";
+import Programmes from "./Programmes.astro";
 
 interface Props {
   /** The locale's listen entry: intro texts, video and recordings in display order. */
@@ -50,6 +51,8 @@ const { content, strings } = Astro.props;
       ))}
     </ul>
   </div>
+
+  <Programmes programmes={content.programmes} />
 </section>
 
 <style>

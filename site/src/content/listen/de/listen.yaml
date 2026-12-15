@@ -1,4 +1,5 @@
-# Copied verbatim from the binding design (lines 127–153, `tracks` at 474–478);
+# Copied verbatim from the binding design (lines 127–178, `tracks` at 474–478,
+# `programs` at 480–490);
 # draft until an ensemble author confirms. The video is not confirmed yet.
 # Audio files are placeholders until the owner provides the recordings; they
 # fail the production build (issue #49).
@@ -19,3 +20,33 @@ recordings:
   - title: "Ungarischer Tanz Nr. 5"
     composer: "Johannes Brahms"
     audio: "[PLACEHOLDER]"
+programmes:
+  heading: "Drei Programme, nach Ihrem Ablauf gemischt"
+  items:
+    - title: "Salonmusik"
+      description: "Zum Empfang und zum Dinner — virtuos, aber laut genug zum Gespräch."
+      works:
+        - { title: "Czárdás", composer: "Monti" }
+        - { title: "Ungarischer Tanz Nr. 5", composer: "Brahms" }
+        - { title: "Humoresque", composer: "Dvořák" }
+        - { title: "Pizzicato-Polka", composer: "Strauss" }
+        - { title: "Jalousie", composer: "Gade" }
+      closing: "und weitere Titel — vollständige Liste auf Anfrage"
+    - title: "Tanzmusik"
+      description: "Walzer, Tango, Charleston und Swing — auch ohne Anlage spielbar."
+      works:
+        - { title: "Bésame mucho", composer: "Velázquez" }
+        - { title: "El choclo", composer: "Villoldo" }
+        - { title: "Tea for two", composer: "Youmans" }
+        - { title: "Gold und Silber", composer: "Lehár" }
+        - { title: "I got rhythm", composer: "Gershwin" }
+      closing: "und weitere Titel"
+    - title: "Jazz & Latin"
+      description: "Standards mit Gesang und improvisierten Soli, dazu Bossa Nova und Latin."
+      works:
+        - { title: "Girl from Ipanema", composer: "Jobim" }
+        - { title: "Summertime", composer: "Gershwin" }
+        - { title: "Moon River", composer: "Mancini" }
+        - { title: "Mack the Knife", composer: "Weill" }
+        - { title: "What a wonderful world", composer: "Armstrong" }
+      closing: "und weitere Titel"
