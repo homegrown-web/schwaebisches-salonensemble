@@ -398,7 +398,8 @@ the Worker runs first and no redirect rule applies.
   (`mobile` 390×844 with touch, `desktop` 1280×800), and the fixture in
   `site/e2e/support/test.ts` fails a test without one. Files checks
   (`*-dist`, `*-source`) run once in `chromium`; structure checks carry
-  `@structure` and run once, in Chromium at `mobile`; rendering checks run in
+  `@structure` and run once, in Chromium at `mobile` (or at the one width
+  where the structure exists); rendering checks run in
   both engines.
 - In CI: `forbidOnly`, 1 retry, 2 workers, reporters `github` + `html`
   (report uploaded only on failure, kept 7 days). `trace: 'on-first-retry'`:

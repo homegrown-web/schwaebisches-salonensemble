@@ -51,7 +51,9 @@ page, and fails only when the promised behaviour breaks. Read by the `tester`
   rendering checks (levels below); files are read without a page.
 - E2E levels (ADR 0009): **files** (`*-dist`, `*-source`: once, no page),
   **structure** (DOM structure and content that cannot depend on engine or
-  width: tag `@structure`, runs once in Chromium at `mobile`), **rendering**
+  width: tag `@structure`, runs once in Chromium at `mobile`, or at the
+  one width where the structure exists, e.g. the header's five links at
+  `desktop`), **rendering**
   (everything else: both engines). Unsure → rendering.
 - Viewport (ADR 0009): import `test` from `site/e2e/support/test.ts` and
   declare a preset from `site/e2e/support/viewport.ts`

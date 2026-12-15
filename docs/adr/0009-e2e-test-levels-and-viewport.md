@@ -48,18 +48,21 @@ When a test is unsure between structure and rendering, it is rendering. A test t
 
 - The Playwright projects are `chromium` and `webkit`. They set no
   viewport; their names never contain a width.
-- `site/e2e/support/viewport.ts` exports the presets:
+- `site/e2e/support/viewport.ts` exports the presets. Each preset also sets
+  a custom fixture option `viewportPreset` (`"mobile"` or `"desktop"`), so
+  the guard reads the declared preset instead of comparing viewport values
+  with Playwright's default:
   - `mobile`: 390 × 844, `hasTouch`, `isMobile`;
   - `desktop`: 1280 × 800.
 - A spec declares its width with `test.use(mobile)` or `test.use(desktop)`,
   at file or `describe` level. A test about both widths sits in one
   `describe` per preset, and the preset's name is part of the title.
 - Specs import `test` and `expect` from `site/e2e/support/test.ts`. Its
-  automatic fixture fails any test that uses `page` while no preset is
-  declared, with a message naming the presets. Files-level specs, which use
+  automatic fixture fails any test that uses `page` while
+  `viewportPreset` is unset (no preset declared), with a message naming the presets. Files-level specs, which use
   no `page`, may keep importing from `@playwright/test`.
 - `setViewportSize` is no longer used for 390 or 1280 px. It stays allowed
-  for a width the presets do not cover, with a comment why.
+  for a width or a height the presets do not cover, with a comment why.
 - WebKit at the `mobile` preset runs WebKit's touch and mobile emulation at
   390 px. Whether it also keeps the iPhone 15 user agent of today's
   `mobile-webkit` project is settled in the config follow-up (a), by
@@ -68,7 +71,7 @@ When a test is unsure between structure and rendering, it is rendering. A test t
 ### Coverage
 
 No coverage is lost. Every engine × width combination that a test checks
-today is still checked, with the one exception named below:
+today is still checked:
 
 - Rendering tests that cover both widths today, through the two width
   projects or through their own `setViewportSize`, declare both presets
@@ -79,9 +82,6 @@ today is still checked, with the one exception named below:
 - Rendering tests that set no width today and whose result depends on it
   (`hero`, `home`, `not-found`) declare both presets.
 - `a11y.spec` scans every page at both presets in both engines.
-- One deliberate exception: the self-tests of the axe helper
-  (`axe-helper.spec`) run at `mobile` only, in both engines. They test the
-  helper, not a page, so the width adds nothing.
 - The axe scans of states after an interaction (`enquiry-form-states`,
   `enquiry-bar-states` and #91–#93) run in both engines, at every preset
   where the state exists. The enquiry bar exists at `mobile` only.
@@ -100,7 +100,10 @@ follows these rules:
 - Every assertion stays verbatim. A test only moves: it gets the
   `@structure` tag, a preset instead of `setViewportSize`, a `describe` per
   preset, a new import of `test`, or a new file. Titles may gain the
-  preset's name.
+  preset's name. Unrolling a loop over widths into one `describe` per
+  preset, with the loop body verbatim, counts as a move. The preset's
+  height replaces the loop's height; where an assertion depends on the
+  height, the test keeps that height with `setViewportSize` and a comment.
 - Each refactor PR lists every old test with where it runs now (level,
   presets, engines). The reviewer checks that list against the diff and
   treats a missing or changed assertion as BLOCKING.
@@ -115,8 +118,8 @@ R = rendering, F = files.
 
 | Spec                             | Today     | Level of its tests                                                                                                                                                                                                                                 | Presets after                                     | Group |
 | -------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ----- |
-| `a11y.spec`                      | none      | R: every page scan; S: "includes the start page" (reads `dist`, could be F)                                                                                                                                                                        | both                                              | e     |
-| `axe-helper.spec`                | none      | R: both self-tests of the helper (`mobile` is enough, they test the helper, not the page)                                                                                                                                                          | mobile                                            | e     |
+| `a11y.spec`                      | none      | R: every page scan; F: "includes the start page" and "built site exists for the a11y gate" (they read `dist`, no page)                                                                                                                                                                        | both                                              | e     |
+| `axe-helper.spec`                | none      | R: both self-tests of the helper                                                                                                                                                          | both                                            | e     |
 | `axe-source.spec`                | none      | F                                                                                                                                                                                                                                                  | —                                                 | a     |
 | `enquiry-bar.spec`               | 390, 1280 | R: all (visibility while scrolling, focus, overflow; "no bar" at 1280 px and without JavaScript)                                                                                                                                                   | mobile; desktop for the "no bar at 1280 px" group | d     |
 | `enquiry-bar-states.spec` (#90, PR #94, not on `dev` yet) | 390 | R: the scan of the shown bar                                                                                                                                                                                                                       | mobile                                            | d     |
