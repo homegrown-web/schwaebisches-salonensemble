@@ -48,6 +48,15 @@ page, and fails only when the promised behaviour breaks. Read by the `tester`
   not at module top level (a missing `dist` must fail that spec only, not the
   listing of every spec).
 - Browser (Playwright) only for rendering, layout, focus and network.
+- E2E levels (ADR 0009): **files** (`*-dist`, `*-source`: once, no page),
+  **structure** (DOM structure and content that cannot depend on engine or
+  width: tag `@structure`, runs once in Chromium at `mobile`), **rendering**
+  (everything else: both engines). Unsure → rendering.
+- Viewport (ADR 0009): import `test` from `site/e2e/support/test.ts` and
+  declare a preset from `site/e2e/support/viewport.ts`
+  (`test.use(mobile)` / `test.use(desktop)`, one `describe` per preset for a
+  test about both widths). Never `setViewportSize` for 390 or 1280 px.
+  Being rolled out (follow-ups of #82); until a spec is moved, keep its style.
 - Before writing a helper (token probe, font probe, tab-to), look in
   `site/e2e/support/` and `site/tests/`; put new shared Playwright helpers in
   `site/e2e/support/`.
