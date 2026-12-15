@@ -21,12 +21,13 @@ interface Props {
   occasions: readonly { value: string; label: string }[];
   /** Enquiry UI strings. */
   strings: UiStrings["enquiry"];
-  /** Label of the link to the privacy page. */
+  /** Label and target of the link to the privacy page. */
   privacyLink: string;
+  privacyHref: string;
   locale: string;
 }
 
-const { content, occasions, strings, privacyLink, locale } = Astro.props;
+const { content, occasions, strings, privacyLink, privacyHref, locale } = Astro.props;
 const fields = content.fields;
 
 /** Props of a text field; texts come from the entry and the UI strings. */
@@ -96,7 +97,7 @@ const labelled = (values: readonly string[], labels: Record<string, string>) =>
       <form method="post" action="/api/enquiry">
         <input type="hidden" name="kind" value="full" />
         <input type="hidden" name="locale" value={locale} />
-        <input type="hidden" name={STARTED_FIELD} value="" />
+        <input type="hidden" name={STARTED_FIELD} value="" data-enquiry-started />
         <div class="trap" aria-hidden="true">
           <label for={`enquiry-${HONEYPOT_FIELD}`}>{strings.honeypot}</label>
           <input
@@ -129,7 +130,7 @@ const labelled = (values: readonly string[], labels: Record<string, string>) =>
 
         <button type="submit">{content.submit}</button>
         <p class="privacy">
-          {content.privacy} <a href="/datenschutz/">{privacyLink}</a>
+          {content.privacy} <a href={privacyHref}>{privacyLink}</a>
         </p>
       </form>
 

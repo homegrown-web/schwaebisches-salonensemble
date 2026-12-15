@@ -14,13 +14,14 @@ interface Props {
   title: string;
   heading: string;
   text: string;
-  /** Label of the link back to the form. */
+  /** Label and target of the link back to the form. */
   backLink: string;
+  backHref: string;
   /** Contact address with its lead-in; the error page offers it. */
   mail?: { lead: string; address: string } | undefined;
 }
 
-const { lang, title, heading, text, backLink, mail } = Astro.props;
+const { lang, title, heading, text, backLink, backHref, mail } = Astro.props;
 ---
 
 <Base lang={lang} title={title}>
@@ -33,7 +34,7 @@ const { lang, title, heading, text, backLink, mail } = Astro.props;
       </p>
     )}
     <p>
-      <a href="/#anfrage">{backLink}</a>
+      <a href={backHref}>{backLink}</a>
     </p>
   </div>
 </Base>

@@ -41,6 +41,7 @@ if (!enquiry) throw new Error(`Missing enquiry entry for locale "${locale}"`);
     occasions={occasions.data.occasions.map((o) => ({ value: o.slug, label: o.kind }))}
     strings={ui[locale].enquiry}
     privacyLink={ui[locale].footer.privacy}
+    privacyHref="/datenschutz/"
     locale={locale}
   />
   <MobileEnquiryBar slot="before-main" href="/#anfrage" label={ui[locale].enquiryBar.label} />

@@ -17,5 +17,6 @@ if (!enquiry) throw new Error(`Missing enquiry entry for locale "${locale}"`);
   heading={t.errorPage.heading}
   text={t.errorPage.text}
   backLink={t.backLink}
+  backHref="/#anfrage"
   mail={{ lead: t.errorPage.mailLead, address: enquiry.data.contactEmail }}
 />

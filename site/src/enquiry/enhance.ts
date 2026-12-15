@@ -9,7 +9,8 @@
  * only shows, hides and links it. It moves to the core with the schema (#62).
  *
  * Markup it expects inside `root`:
- * - `form` with the fields; `input[name="started"]` gets the time it was shown;
+ * - `form` with the fields; `input[data-enquiry-started]` (the endpoint's
+ *   `STARTED_FIELD`) gets the time it was shown;
  * - `[data-enquiry-summary]` before the form, focusable, with a `ul`;
  * - per field name, `[data-error-for="<name>"]` with the message and an `id`;
  * - per field name, `[data-field="<name>"]` with an `id`: the summary links
@@ -75,7 +76,7 @@ export function enhanceEnquiryForm(root: HTMLElement, deps: EnquiryEnhanceDeps):
   const preselected = occasions.find((r) => r.value === slug);
   if (preselected) preselected.checked = true;
 
-  const started = form.querySelector<HTMLInputElement>('input[name="started"]');
+  const started = form.querySelector<HTMLInputElement>("input[data-enquiry-started]");
   if (started) started.value = String(deps.now());
 
   // The summary replaces the browser's own bubbles; the same constraints apply.
