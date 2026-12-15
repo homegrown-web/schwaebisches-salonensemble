@@ -1,40 +1,35 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { buildEnvFrom } from "./build/placeholders";
-import { createEnsembleSchema } from "./schemas/ensemble";
-import { createFactsSchema } from "./schemas/facts";
-import { createHeroSchema } from "./schemas/hero";
-import { createListenSchema } from "./schemas/listen";
-import { createOccasionsSchema } from "./schemas/occasions";
-import { createQuotesSchema } from "./schemas/quotes";
+import { collectionSchemas } from "./schemas/collections";
 
-/** Production builds (`SITE_ENV=production`) reject `[PLACEHOLDER]` values. */
-const buildEnv = buildEnvFrom(process.env);
+/** Production builds (`SITE_ENV=production`) reject `[PLACEHOLDER]` values in every collection. */
+const schemas = collectionSchemas(buildEnvFrom(process.env));
 
 /** One entry per locale: `src/content/<collection>/<locale>/<collection>.yaml`. */
-const perLocale = (collection: string) =>
+const perLocale = (collection: keyof typeof schemas) =>
   glob({ pattern: "*/*.yaml", base: `./src/content/${collection}` });
 
 export const collections = {
   /** Hero of the home page. */
   hero: defineCollection({
     loader: perLocale("hero"),
-    schema: ({ image }) => createHeroSchema(image),
+    schema: ({ image }) => schemas.hero(image),
   }),
   /** Fact band below the hero. */
-  facts: defineCollection({ loader: perLocale("facts"), schema: createFactsSchema() }),
+  facts: defineCollection({ loader: perLocale("facts"), schema: schemas.facts() }),
   /** Occasions & prices section. */
-  occasions: defineCollection({ loader: perLocale("occasions"), schema: createOccasionsSchema() }),
+  occasions: defineCollection({ loader: perLocale("occasions"), schema: schemas.occasions() }),
   /** Quotes section „Stimmen“. */
-  quotes: defineCollection({ loader: perLocale("quotes"), schema: createQuotesSchema() }),
+  quotes: defineCollection({ loader: perLocale("quotes"), schema: schemas.quotes() }),
   /** Listening section: video, recordings and programmes. */
   listen: defineCollection({
     loader: perLocale("listen"),
-    schema: ({ image }) => createListenSchema(image, buildEnv),
+    schema: ({ image }) => schemas.listen(image),
   }),
   /** Ensemble section with members. */
   ensemble: defineCollection({
     loader: perLocale("ensemble"),
-    schema: ({ image }) => createEnsembleSchema(image),
+    schema: ({ image }) => schemas.ensemble(image),
   }),
 };

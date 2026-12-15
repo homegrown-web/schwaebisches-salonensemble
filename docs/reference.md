@@ -147,11 +147,15 @@ motif. Do not optimise it away.
 
 ## Placeholders
 
-`[PLACEHOLDER]` marks content that is still missing (CLAUDE.md). A schema
-wrapped in `guardPlaceholders(schema, buildEnv)` (`site/src/build/placeholders.ts`)
-rejects every string containing it, with its path, when `buildEnv` is
-`production`. The production deploy builds with `SITE_ENV=production`
-(`deploy-prod.yml`); every other build is `development` and allows it.
+`[PLACEHOLDER]` marks content that is still missing (CLAUDE.md). Every
+collection's schema comes from `collectionSchemas(buildEnv)`
+(`site/src/schemas/collections.ts`), which wraps it in
+`guardPlaceholders(schema, buildEnv)` (`site/src/build/placeholders.ts`):
+in `production` it rejects every string containing the marker, with its
+path. A new collection is added there; a unit test fails when a folder under
+`site/src/content/` has no guarded schema (#70). The production deploy
+builds with `SITE_ENV=production` (`deploy-prod.yml`); every other build is
+`development` and allows it.
 Astro caches validated entries in `site/node_modules/.astro/`: to check a
 production build locally, delete that folder first. CI starts without it.
 
