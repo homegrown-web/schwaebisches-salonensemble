@@ -18,7 +18,7 @@ const SIZES = [
   { name: "desktop", width: 1280, height: 800 },
 ];
 
-/** Every built page as a URL path, e.g. "/" or "/impressum/". */
+/** Every built page as a URL path, e.g. "/", "/impressum/" or "/404.html". */
 async function pages(dir, prefix = "/") {
   const found = [];
   for (const entry of await readdir(dir, { withFileTypes: true })) {
@@ -26,6 +26,8 @@ async function pages(dir, prefix = "/") {
       found.push(...(await pages(path.join(dir, entry.name), `${prefix}${entry.name}/`)));
     } else if (entry.name === "index.html") {
       found.push(prefix);
+    } else if (entry.name.endsWith(".html")) {
+      found.push(`${prefix}${entry.name}`);
     }
   }
   return found;
@@ -58,7 +60,13 @@ try {
     const page = await browser.newPage({ viewport: { width: size.width, height: size.height } });
     for (const url of await pages(DIST)) {
       await page.goto(BASE + url, { waitUntil: "networkidle" });
-      const slug = url === "/" ? "home" : url.replaceAll("/", "-").replace(/^-|-$/g, "");
+      const slug =
+        url === "/"
+          ? "home"
+          : url
+              .replace(/\.html$/, "")
+              .replaceAll("/", "-")
+              .replace(/^-|-$/g, "");
       await page.screenshot({
         path: path.join(OUT, `${slug}-${size.name}.jpg`),
         fullPage: true,
