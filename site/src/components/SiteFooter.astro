@@ -55,18 +55,20 @@ const legal = [
         ))}
       </ul>
     </nav>
-    <nav aria-labelledby="footer-legal">
+    {/* A labelled list, not a second nav landmark: the footer itself is the
+        landmark that leads to these links (owner, #57). */}
+    <div>
       <p class="label" id="footer-legal">
         {t.legalLabel}
       </p>
-      <ul>
+      <ul aria-labelledby="footer-legal">
         {legal.map(({ href, label }) => (
           <li>
             <a href={href}>{label}</a>
           </li>
         ))}
       </ul>
-    </nav>
+    </div>
   </div>
   <p class="credits">{content.credits}</p>
 </footer>

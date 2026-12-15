@@ -50,7 +50,7 @@ export interface UiStrings {
     /** Jump link labels the header does not have; the others come from `header`. */
     readonly frame: string;
     readonly enquiry: string;
-    /** Visible label and accessible name of the legal links. */
+    /** Visible label of the legal links' list. */
     readonly legalLabel: string;
     readonly imprint: string;
     readonly privacy: string;
