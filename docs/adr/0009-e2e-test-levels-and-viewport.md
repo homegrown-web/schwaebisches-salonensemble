@@ -115,8 +115,7 @@ follows these rules:
 ## Inventory
 
 Every spec in `site/e2e` except `deployed/` and `smoke/`, as on `dev` on
-15 Dec 2026 (27 files), plus `enquiry-bar-states` from #90 (PR #94), which
-is not on `dev` yet; group (d) includes it only if it has been merged by then. "Today" names the widths the
+15 Dec 2026: 28 files, including `enquiry-bar-states` from #90. "Today" names the widths the
 spec sets itself; all specs also run in all four projects. S = structure,
 R = rendering, F = files.
 
@@ -126,7 +125,7 @@ R = rendering, F = files.
 | `axe-helper.spec`                | none      | R: both self-tests of the helper                                                                                                                                                          | both                                            | e     |
 | `axe-source.spec`                | none      | F                                                                                                                                                                                                                                                  | —                                                 | a     |
 | `enquiry-bar.spec`               | 390, 1280 | R: all (visibility while scrolling, focus, overflow; "no bar" at 1280 px and without JavaScript)                                                                                                                                                   | mobile; desktop for the "no bar at 1280 px" group | d     |
-| `enquiry-bar-states.spec` (#90, PR #94, not on `dev` yet) | 390 | R: the scan of the shown bar                                                                                                                                                                                                                       | mobile                                            | d     |
+| `enquiry-bar-states.spec` (#90) | 390 | R: the scan of the shown bar                                                                                                                                                                                                                       | mobile                                            | d     |
 | `enquiry-form-dist.spec`         | none      | F                                                                                                                                                                                                                                                  | —                                                 | a     |
 | `enquiry-form-states.spec` (#87) | none      | R: both scans                                                                                                                                                                                                                                      | both                                              | e     |
 | `enquiry-form.spec`              | 390, 1280 | S: section position and form target, reassurances, three of the field tests (AC2: radio fieldsets, required marker, input types), plain POST form (AC3 first test), both preselection tests (AC5); R: "every other visible control has a visible label" and the honeypot test (AC2, they check visibility and focus), the POST as navigation, the four validation tests and the confirmation (AC4), and AC6 per width | S at mobile; R both                               | e     |
@@ -181,7 +180,7 @@ its specs and carries the rules above.
 - Projects no longer double as widths, so a test title says which width
   it checks.
 - `site/scripts/screenshots.mjs` sets its own widths and is not affected.
-- Refactoring 18 locked browser specs (19 with `enquiry-bar-states`) takes
+- Refactoring 19 locked browser specs takes
   four PRs with test-change approval; the 9 Files specs need no change.
   The rules above keep them reviewable.
 
