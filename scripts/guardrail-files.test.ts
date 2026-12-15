@@ -3,7 +3,6 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
-// @ts-expect-error plain .mjs module without types
 import { checkCommits, guardrailFiles } from "./check-test-lock.mjs";
 
 const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
