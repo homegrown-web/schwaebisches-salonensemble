@@ -108,7 +108,7 @@ const labelled = (values: readonly string[], labels: Record<string, string>) =>
           />
         </div>
 
-        <EnquiryChoice {...choice("occasion", true, occasions)} wide />
+        <EnquiryChoice {...choice("occasion", true, occasions)} wide minChipWidth={140} />
         <EnquiryField {...textField("date", { required: true })} />
         <div class="pair">
           <EnquiryField {...textField("place", { required: true })} />
@@ -116,6 +116,7 @@ const labelled = (values: readonly string[], labels: Record<string, string>) =>
         </div>
         <EnquiryChoice
           {...choice("budget", false, labelled(enquiryOptions.budgets, content.budgetLabels))}
+          minChipWidth={130}
         />
         <EnquiryChoice
           {...choice("lineUp", false, labelled(enquiryOptions.lineUps, content.lineUpLabels))}

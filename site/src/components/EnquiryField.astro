@@ -71,7 +71,8 @@ const control = {
 
 <style>
   /* Values from the binding design (design/salonensemble, section #anfrage).
-     Label and hint at 68 % on surface: the design's 64 % and 44 % miss 4.5:1. */
+     Label and hint at 68 % on surface: the design's 64 % and 44 % miss 4.5:1.
+     Placeholders at 68 % on page reach 4.5:1 (#55, AC6). */
   .field {
     display: flex;
     flex-wrap: wrap;
@@ -113,7 +114,7 @@ const control = {
   }
 
   ::placeholder {
-    color: color-mix(in srgb, var(--color-text) 60%, var(--color-page));
+    color: color-mix(in srgb, var(--color-text) 68%, var(--color-page));
     opacity: 1;
   }
 

@@ -17,11 +17,23 @@ interface Props {
   required: boolean;
   /** Posted value and visible label per option, in display order. */
   options: readonly { value: string; label: string }[];
-  /** Wider chips with left-aligned text (the occasions). */
+  /** Left-aligned, larger text (the occasions). */
   wide?: boolean;
+  /** Smallest chip width in px before the row wraps (design: 120–140 px). */
+  minChipWidth?: number;
 }
 
-const { name, label, hint, marker, error, required, options, wide = false } = Astro.props;
+const {
+  name,
+  label,
+  hint,
+  marker,
+  error,
+  required,
+  options,
+  wide = false,
+  minChipWidth = 120,
+} = Astro.props;
 const id = `enquiry-${name}`;
 ---
 
@@ -31,7 +43,7 @@ const id = `enquiry-${name}`;
     {required && <span class="marker">{marker}</span>}
     {hint && <span class="hint">{hint}</span>}
   </legend>
-  <div class:list={["chips", { wide }]}>
+  <div class:list={["chips", { wide }]} style={`--chip-min: ${minChipWidth}px`}>
     {options.map((option) => (
       <label class="chip">
         <input type="radio" name={name} value={option.value} required={required} />
@@ -69,12 +81,8 @@ const id = `enquiry-${name}`;
 
   .chips {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(var(--chip-min), 1fr));
     gap: 10px;
-  }
-
-  .chips.wide {
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   }
 
   .chip {
