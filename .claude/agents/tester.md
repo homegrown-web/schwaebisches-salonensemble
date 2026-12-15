@@ -2,7 +2,7 @@
 name: tester
 description: Writes failing tests from acceptance criteria and the planned test seams, before implementation. Use after the issue and the architect's plan are approved.
 tools: Read, Grep, Glob, Edit, Write, Bash
-model: sonnet
+model: opus
 hooks:
   PreToolUse:
     - matcher: "Edit|Write"
