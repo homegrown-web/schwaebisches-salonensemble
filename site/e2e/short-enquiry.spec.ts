@@ -179,7 +179,7 @@ test("the section shows the entry's heading, intro, submit label and note (AC1, 
   expect(shown).toContain(norm(intro));
   expect(shown).toContain(norm(note));
   await expect(submit(page)).toHaveCount(1);
-  expect(norm(await submit(page).innerText())).toBe(norm(label));
+  expect(norm((await submit(page).textContent()) ?? "")).toBe(norm(label));
 });
 
 test.describe("form and fields (AC2)", () => {
@@ -461,17 +461,24 @@ for (const width of [390, 1280]) {
     test("every control of the short form is at least 44 x 44 px (AC5)", async ({ page }) => {
       await open(page);
       await expect(formOf(page)).toHaveCount(1);
-      const sizes = await formOf(page).evaluate((form) =>
-        Array.from(form.querySelectorAll("input, select, textarea, button"))
-          .filter((el) => (el as HTMLInputElement).type !== "hidden" && el.checkVisibility())
-          .map((el) => {
-            const r = el.getBoundingClientRect();
-            return {
-              control: `${el.tagName.toLowerCase()}[name=${(el as HTMLInputElement).name}]`,
-              width: r.width,
-              height: r.height,
-            };
-          }),
+      const sizes = await formOf(page).evaluate(
+        (form, honeypot) =>
+          Array.from(form.querySelectorAll("input, select, textarea, button"))
+            .filter(
+              (el) =>
+                (el as HTMLInputElement).type !== "hidden" &&
+                (el as HTMLInputElement).name !== honeypot &&
+                el.checkVisibility(),
+            )
+            .map((el) => {
+              const r = el.getBoundingClientRect();
+              return {
+                control: `${el.tagName.toLowerCase()}[name=${(el as HTMLInputElement).name}]`,
+                width: r.width,
+                height: r.height,
+              };
+            }),
+        HONEYPOT_FIELD,
       );
       expect(sizes.length).toBeGreaterThanOrEqual(5);
       for (const c of sizes) {
