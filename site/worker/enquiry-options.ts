@@ -1,0 +1,18 @@
+/**
+ * Values the enquiry endpoint accepts for the choice fields (#54). The Worker
+ * cannot read content collections at runtime, so the occasion slugs are
+ * listed here; a unit test fails when they drift from the occasions entry.
+ * The forms (#55, #56) post these values and show labels from their content.
+ */
+import type { EnquiryOptions } from "../src/enquiry/schema";
+import { siteConfig } from "../src/site.config";
+
+export const enquiryOptions = {
+  /** Slugs of `src/content/occasions/<locale>/occasions.yaml`, in card order. */
+  occasions: ["firmenfeier", "hochzeit", "konzert", "privatfeier", "gala-dinner"],
+  /** Budget ranges of the design (`budgetLabels`). */
+  budgets: ["bis-1400", "1400-2200", "2200-3600", "offen"],
+  /** Line-ups of the design (`sizeLabels`). */
+  lineUps: ["duo", "trio-quartett", "quintett", "sextett"],
+  locales: siteConfig.locales,
+} as const satisfies EnquiryOptions;

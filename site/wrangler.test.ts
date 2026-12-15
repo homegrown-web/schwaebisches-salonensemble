@@ -5,7 +5,17 @@ const raw = readFileSync(new URL("./wrangler.jsonc", import.meta.url), "utf8");
 const config = JSON.parse(raw) as {
   name: string;
   assets?: { run_worker_first?: unknown; not_found_handling?: unknown };
-  env?: Record<string, { name?: string }>;
+  send_email?: Record<string, unknown>[];
+  ratelimits?: unknown[];
+  env?: Record<
+    string,
+    {
+      name?: string;
+      send_email?: Record<string, unknown>[];
+      ratelimits?: unknown[];
+      vars?: Record<string, string>;
+    }
+  >;
 };
 
 describe("wrangler.jsonc", () => {
@@ -26,5 +36,31 @@ describe("wrangler.jsonc", () => {
 
   it("contains no account id", () => {
     expect(raw).not.toMatch(/account_id/i);
+  });
+
+  describe.each([
+    ["top level", () => config],
+    ["env.dev", () => config.env?.["dev"]],
+  ])("%s", (_label, scope) => {
+    it("has a send_email binding without a destination address (AC1)", () => {
+      const bindings = scope()?.send_email;
+      expect(bindings?.length).toBeGreaterThan(0);
+      for (const binding of bindings ?? []) {
+        expect(binding).not.toHaveProperty("destination_address");
+        expect(binding).not.toHaveProperty("allowed_destination_addresses");
+      }
+    });
+
+    it("has a ratelimits binding (AC4)", () => {
+      expect(scope()?.ratelimits?.length).toBeGreaterThan(0);
+    });
+  });
+
+  it("prefixes dev subjects with [DEV] (AC6)", () => {
+    expect(config.env?.["dev"]?.vars?.["SUBJECT_PREFIX"]?.startsWith("[DEV]")).toBe(true);
+  });
+
+  it("contains no email address (AC6)", () => {
+    expect(raw).not.toMatch(/[\w.+-]+@[\w-]+\.[\w.-]+/);
   });
 });
