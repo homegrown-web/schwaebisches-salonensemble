@@ -69,7 +69,12 @@ const labelled = (values: readonly string[], labels: Record<string, string>) =>
       <p class="eyebrow">{content.eyebrow}</p>
       <h2 id="enquiry-heading">
         {content.heading}
-        {content.headingEmphasis && <em>{content.headingEmphasis}</em>}
+        {content.headingEmphasis && (
+          <>
+            {" "}
+            <em>{content.headingEmphasis}</em>
+          </>
+        )}
       </h2>
       <p class="intro">{content.intro}</p>
       <ul class="reassurances">
