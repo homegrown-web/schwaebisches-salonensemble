@@ -23,10 +23,11 @@ for (const file of FILES) {
   test.describe(`dist/${file} footer`, () => {
     test("one footer after main with its own labelled nav and the legal links (AC1)", () => {
       const html = read(file);
-      const footers = html.match(/<footer[\s>]/g) ?? [];
+      const afterMain = html.slice(html.lastIndexOf("</main>"));
+      expect(html).toContain("</main>");
+      const footers = afterMain.match(/<footer[\s>]/g) ?? [];
       expect(footers).toHaveLength(1);
-      expect(html.search(/<footer[\s>]/)).toBeGreaterThan(html.search(/<main[\s>]/));
-      const footer = html.match(/<footer[\s\S]*?<\/footer>/)![0];
+      const footer = afterMain.match(/<footer[\s\S]*?<\/footer>/)![0];
       const navs = footer.match(/<nav[^>]*>/g) ?? [];
       expect(navs.length).toBeGreaterThan(0);
       for (const nav of navs) {

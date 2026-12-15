@@ -29,7 +29,7 @@ test.describe("enquiry bar at 390 px with JavaScript (AC3)", () => {
   }) => {
     await page.goto("/");
     const { link } = await barOf(page);
-    await page.locator("footer").evaluate((el) => el.scrollIntoView({ block: "start" }));
+    await page.getByRole("contentinfo").evaluate((el) => el.scrollIntoView({ block: "start" }));
     await expect(link).toBeHidden();
     const focused = await link.evaluate((el) => {
       (el as HTMLElement).focus();

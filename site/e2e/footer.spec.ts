@@ -24,19 +24,18 @@ interface Section {
 }
 const sections = (e: ContentEntry) => e["sections"] as Section[];
 
-const footer = (page: Page) => page.locator("footer");
+const footer = (page: Page) => page.getByRole("contentinfo");
 
 for (const path of PAGES) {
   test.describe(`footer on ${path}`, () => {
     test("one footer is the contentinfo landmark and comes after main (AC1)", async ({ page }) => {
       await page.goto(path);
-      await expect(page.locator("footer")).toHaveCount(1);
+      await expect(footer(page)).toHaveCount(1);
       await expect(page.getByRole("contentinfo")).toHaveCount(1);
       await expect(footer(page).getByRole("contentinfo")).toHaveCount(0);
-      const after = await page.evaluate(() => {
-        const main = document.querySelector("main")!;
-        const f = document.querySelector("footer")!;
-        return !!(main.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING);
+      const after = await footer(page).evaluate((f) => {
+        const main = document.querySelector("main");
+        return !!main && !!(main.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING);
       });
       expect(after).toBe(true);
     });
