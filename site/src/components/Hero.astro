@@ -29,7 +29,7 @@ const { hero, wordmark } = Astro.props;
   <p class="tagline">{hero.tagline}</p>
   <h1>{hero.heading}</h1>
   <p class="lead">{hero.lead}</p>
-  <a class="action" href={hero.actionHref}>
+  <a class="action" href={hero.actionHref} data-hero-action>
     {hero.actionLabel}
     <span class="arrow" aria-hidden="true">
       &rarr;
