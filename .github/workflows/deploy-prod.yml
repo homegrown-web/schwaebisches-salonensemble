@@ -26,7 +26,9 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with: { persist-credentials: false }
       - uses: ./.github/actions/setup
+      # Production build: content with [PLACEHOLDER] fails it (site/src/build/placeholders.ts).
       - run: pnpm build
+        env: { SITE_ENV: production }
       - run: pnpm check:budgets
       - id: wrangler
         uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
