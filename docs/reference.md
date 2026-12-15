@@ -97,6 +97,13 @@ event list); the reusable CI workflow. Package name `@homegrown-web/core`.
   field labels are visually hidden per reference, the wide column heads are
   `aria-hidden`. Caption, line-up and column-head shade is 66 % of
   `--color-text` on page; the design's 50–64 % miss 4.5:1.
+- Collection `frame` (`site/src/content/frame/<locale>/frame.yaml`, schema
+  `site/src/schemas/frame.ts`) for the section `#rahmen` after the references
+  (#52): practical facts (term, value) as one `dl`, and the steps from enquiry
+  to contract (title, text) as an `ol`. Step numbers come from the order
+  (`01`, `02`, …) and are `aria-hidden`, so the list numbers them once. Fact
+  values are 74 % of `--color-text` on page (as designed), step texts 68 % on
+  surface (the design's 66 %, raised to the surface shade used elsewhere).
 - Collection `ensemble` (`site/src/content/ensemble/<locale>/ensemble.yaml`,
   schema `site/src/schemas/ensemble.ts`) for the section `#ensemble` (#53):
   members with name, role and an optional `https` website; group photo in
