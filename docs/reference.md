@@ -383,7 +383,11 @@ the Worker runs first and no redirect rule applies.
 - `/.well-known/security.txt`.
 - There is no `_headers` file yet. The CSP added in phase 3 must allow
   `frame-src https://www.youtube-nocookie.com` for the video in `#hoeren`
-  (#49) and `media-src 'self'` for the recordings.
+  (#49) and `media-src 'self'` for the recordings. Its `Referrer-Policy`
+  must still send the origin cross-origin (`strict-origin-when-cross-origin`,
+  YouTube's recommendation; not `no-referrer` or `same-origin`): YouTube's
+  embedded player requires the `Referer` header and refuses to play without
+  it (#71).
 
 ## Quality gates (CI, required check `ci-ok`)
 
