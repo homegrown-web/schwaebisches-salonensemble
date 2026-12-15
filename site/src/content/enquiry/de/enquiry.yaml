@@ -1,0 +1,56 @@
+# Copied verbatim from the binding design; draft until an ensemble author confirms.
+# Changes against the design (issue #55): the heading is „Angebot“ without
+# „in drei Werktagen“ (owner, 15 Dec 2026); the single label „Kontakt“ became two
+# labels from the fields' placeholders („Name“, „E-Mail“), and the privacy note
+# lost „Die Datenschutzseite wird noch entworfen.“; the page shows a link
+# to the privacy page after it.
+# contactEmail stays [PLACEHOLDER] until the owner names the address; the
+# production build fails until then (decision on #55, 1B).
+draft: true
+eyebrow: "Anfrage"
+heading: "Angebot"
+intro: "Sie bekommen einen konkreten Vorschlag für Besetzung, Programm und Honorar als Festpreis."
+reassurances:
+  - "Unverbindlich — Sie bekommen ein Angebot, keine Rechnung."
+  - "Wir antworten persönlich, auch wenn der Termin schon belegt ist."
+  - "Sie müssen nicht wissen, welche Besetzung passt — das schlagen wir vor."
+fields:
+  occasion:
+    label: "Anlass"
+  date:
+    label: "Datum"
+    hint: "— auch „noch offen“ ist ok"
+    placeholder: "z. B. 14.09.2026 oder Herbst 2026"
+  place:
+    label: "Ort"
+    placeholder: "Stadt oder Location"
+  guests:
+    label: "Gäste"
+    placeholder: "ca. 80"
+  budget:
+    label: "Budgetrahmen"
+    hint: "— hilft uns, gleich passend zu planen"
+  lineUp:
+    label: "Besetzung"
+    hint: "— wir beraten gern"
+  name:
+    label: "Name"
+  email:
+    label: "E-Mail"
+  message:
+    label: "Was noch wichtig ist"
+    hint: "— optional"
+    placeholder: "Ablauf, Wünsche, Besonderheiten der Location …"
+budgetLabels:
+  bis-1400: "bis 1.400 €"
+  1400-2200: "1.400–2.200 €"
+  2200-3600: "2.200–3.600 €"
+  offen: "noch offen"
+lineUpLabels:
+  duo: "Duo"
+  trio-quartett: "Trio / Quartett"
+  quintett: "Quintett"
+  sextett: "Sextett"
+submit: "Anfrage senden"
+privacy: "Ihre Angaben nutzen wir nur zur Beantwortung dieser Anfrage."
+contactEmail: "[PLACEHOLDER]"

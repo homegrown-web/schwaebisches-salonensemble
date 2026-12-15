@@ -1,0 +1,329 @@
+---
+/**
+ * Enquiry section „Anfrage“ with the full enquiry form (issue #55). It posts
+ * to `/api/enquiry` and works without JavaScript; `enhanceEnquiryForm` adds
+ * the error summary, the inline confirmation and the occasion preselection.
+ * Texts come from the `enquiry` entry and the UI strings, the occasion labels
+ * from the occasions entry, option values and limits from the endpoint.
+ */
+import type { CollectionEntry } from "astro:content";
+import { HONEYPOT_FIELD, STARTED_FIELD } from "../enquiry/handler";
+import { ENQUIRY_LIMITS } from "../enquiry/schema";
+import type { UiStrings } from "../i18n/ui";
+import { enquiryOptions } from "../../worker/enquiry-options";
+import EnquiryChoice from "./EnquiryChoice.astro";
+import EnquiryField from "./EnquiryField.astro";
+
+interface Props {
+  /** The locale's enquiry entry. */
+  content: CollectionEntry<"enquiry">["data"];
+  /** Occasions in card order: value (slug) and visible label. */
+  occasions: readonly { value: string; label: string }[];
+  /** Enquiry UI strings. */
+  strings: UiStrings["enquiry"];
+  /** Label and target of the link to the privacy page. */
+  privacyLink: string;
+  privacyHref: string;
+  locale: string;
+}
+
+const { content, occasions, strings, privacyLink, privacyHref, locale } = Astro.props;
+const fields = content.fields;
+
+/** Props of a text field; texts come from the entry and the UI strings. */
+const textField = (
+  name: "date" | "place" | "guests" | "name" | "email" | "message",
+  extra: { required: boolean; type?: "email"; autocomplete?: string; multiline?: boolean },
+) => ({
+  name,
+  label: fields[name].label,
+  hint: fields[name].hint,
+  placeholder: fields[name].placeholder,
+  marker: strings.requiredMarker,
+  error: strings.errors[name],
+  maxlength: ENQUIRY_LIMITS[name],
+  ...extra,
+});
+
+/** Props of a radio group. */
+const choice = (
+  name: "occasion" | "budget" | "lineUp",
+  required: boolean,
+  options: readonly { value: string; label: string }[],
+) => ({
+  name,
+  label: fields[name].label,
+  hint: fields[name].hint,
+  marker: strings.requiredMarker,
+  error: strings.errors[name],
+  required,
+  options,
+});
+const labelled = (values: readonly string[], labels: Record<string, string>) =>
+  values.map((value) => ({ value, label: labels[value] ?? value }));
+---
+
+<section id="anfrage" class="enquiry" aria-labelledby="enquiry-heading">
+  <div class="layout">
+    <div class="lead">
+      <p class="eyebrow">{content.eyebrow}</p>
+      <h2 id="enquiry-heading">
+        {content.heading}
+        {content.headingEmphasis && (
+          <>
+            {" "}
+            <em>{content.headingEmphasis}</em>
+          </>
+        )}
+      </h2>
+      <p class="intro">{content.intro}</p>
+      <ul class="reassurances">
+        {content.reassurances.map((item) => (
+          <li>
+            <span aria-hidden="true">—</span>
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="form-column">
+      <div class="summary" data-enquiry-summary tabindex="-1" hidden>
+        <h3>{strings.summaryHeading}</h3>
+        <ul></ul>
+      </div>
+      <div class="failure" data-enquiry-failure tabindex="-1" hidden>
+        <p>
+          {strings.sendFailed}
+          <a href={`mailto:${content.contactEmail}`}>{content.contactEmail}</a>
+        </p>
+      </div>
+
+      <form method="post" action="/api/enquiry">
+        <input type="hidden" name="kind" value="full" />
+        <input type="hidden" name="locale" value={locale} />
+        <input type="hidden" name={STARTED_FIELD} value="" data-enquiry-started />
+        <div class="trap" aria-hidden="true">
+          <label for={`enquiry-${HONEYPOT_FIELD}`}>{strings.honeypot}</label>
+          <input
+            id={`enquiry-${HONEYPOT_FIELD}`}
+            type="text"
+            name={HONEYPOT_FIELD}
+            tabindex="-1"
+            autocomplete="off"
+          />
+        </div>
+
+        <EnquiryChoice {...choice("occasion", true, occasions)} wide minChipWidth={140} />
+        <EnquiryField {...textField("date", { required: true })} />
+        <div class="pair">
+          <EnquiryField {...textField("place", { required: true })} />
+          <EnquiryField {...textField("guests", { required: false })} />
+        </div>
+        <EnquiryChoice
+          {...choice("budget", false, labelled(enquiryOptions.budgets, content.budgetLabels))}
+          minChipWidth={130}
+        />
+        <EnquiryChoice
+          {...choice("lineUp", false, labelled(enquiryOptions.lineUps, content.lineUpLabels))}
+        />
+        <EnquiryField {...textField("name", { required: true, autocomplete: "name" })} />
+        <EnquiryField
+          {...textField("email", { required: true, type: "email", autocomplete: "email" })}
+        />
+        <EnquiryField {...textField("message", { required: false, multiline: true })} />
+
+        <button type="submit">{content.submit}</button>
+        <p class="privacy">
+          {content.privacy} <a href={privacyHref}>{privacyLink}</a>
+        </p>
+      </form>
+
+      <template data-enquiry-sent>
+        <div class="sent" tabindex="-1">
+          <h3>{strings.sentHeading}</h3>
+          <p>{strings.sentText}</p>
+        </div>
+      </template>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { enhanceEnquiryForm } from "../enquiry/enhance";
+
+  const root = document.getElementById("anfrage");
+  if (root) {
+    enhanceEnquiryForm(root, {
+      fetch: (input, init) => fetch(input, init),
+      now: Date.now,
+      search: location.search,
+    });
+  }
+</script>
+
+<style>
+  /* Values from the binding design (design/salonensemble, section #anfrage).
+     Text shades of 68 % on surface: the design's 64 %, 52 % and 44 % miss 4.5:1. */
+  .enquiry {
+    padding: clamp(44px, 6vw, 96px) clamp(20px, 4vw, 56px) clamp(56px, 7vw, 104px);
+    background: var(--color-surface);
+    border-top: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: clamp(28px, 5vw, 72px);
+    align-items: start;
+    max-width: 1180px;
+  }
+
+  .eyebrow {
+    margin: 0 0 12px;
+    font-size: 0.8125rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.875rem, 4.4vw, 3.125rem);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+  }
+
+  h2 em {
+    color: var(--color-accent);
+  }
+
+  .intro {
+    max-width: 44ch;
+    margin: 18px 0 0;
+    color: color-mix(in srgb, var(--color-text) 74%, var(--color-surface));
+  }
+
+  .reassurances {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 26px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 1rem;
+    color: color-mix(in srgb, var(--color-text) 72%, var(--color-surface));
+  }
+
+  .reassurances li {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+  }
+
+  .reassurances li > span:first-child {
+    color: var(--color-accent);
+  }
+
+  .form-column {
+    min-width: 0;
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .pair {
+    display: grid;
+    align-items: start;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 18px;
+  }
+
+  button[type="submit"] {
+    min-height: 60px;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-ivory);
+    background: var(--color-action);
+    border: 0;
+    cursor: pointer;
+  }
+
+  button[type="submit"]:disabled {
+    cursor: progress;
+  }
+
+  .privacy {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: color-mix(in srgb, var(--color-text) 68%, var(--color-surface));
+  }
+
+  .summary,
+  .failure,
+  .sent {
+    margin-bottom: 18px;
+    padding: 16px 18px;
+    background: var(--color-page);
+    border: 2px solid var(--color-action);
+  }
+
+  .sent {
+    border: 1px solid var(--color-accent);
+  }
+
+  .summary h3,
+  .sent h3 {
+    margin: 0 0 8px;
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-weight: 400;
+    line-height: 1.25;
+  }
+
+  .summary ul {
+    margin: 0;
+    padding-left: 1.2em;
+  }
+
+  .summary li + li {
+    margin-top: 4px;
+  }
+
+  .summary a {
+    display: inline-block;
+    min-height: 44px;
+    padding: 10px 0;
+    box-sizing: border-box;
+  }
+
+  .failure p,
+  .sent p {
+    margin: 0;
+  }
+
+  .failure a {
+    overflow-wrap: anywhere;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  /* Off-screen trap for bots; people and assistive technology never reach it. */
+  .trap {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+</style>

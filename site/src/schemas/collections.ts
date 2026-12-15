@@ -1,5 +1,6 @@
 import type { z } from "astro/zod";
 import { guardPlaceholders, type BuildEnv } from "../build/placeholders";
+import { createEnquiryContentSchema } from "./enquiry";
 import { createEnsembleSchema } from "./ensemble";
 import { createFactsSchema } from "./facts";
 import { createFooterSchema } from "./footer";
@@ -28,5 +29,7 @@ export function collectionSchemas(buildEnv: BuildEnv) {
     footer: () => guard(createFooterSchema()),
     // Guards itself (#57).
     legal: () => createLegalSchema(buildEnv),
+    // Guards itself: it also allows the placeholder for the contact address (#55).
+    enquiry: () => createEnquiryContentSchema(buildEnv),
   };
 }

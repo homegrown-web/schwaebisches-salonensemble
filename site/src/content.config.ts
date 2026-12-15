@@ -39,4 +39,6 @@ export const collections = {
   footer: defineCollection({ loader: perLocale("footer"), schema: schemas.footer() }),
   /** Legal pages (`legal/<locale>/impressum.yaml`, …). */
   legal: defineCollection({ loader: perLocale("legal"), schema: schemas.legal() }),
+  /** Enquiry section „Anfrage“ with the form's texts. */
+  enquiry: defineCollection({ loader: perLocale("enquiry"), schema: schemas.enquiry() }),
 };

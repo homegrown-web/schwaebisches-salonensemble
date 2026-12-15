@@ -1,6 +1,7 @@
 ---
 import { getEntry, type CollectionEntry, type CollectionKey } from "astro:content";
 import Base from "../layouts/Base.astro";
+import EnquiryForm from "../components/EnquiryForm.astro";
 import Ensemble from "../components/Ensemble.astro";
 import FactBand from "../components/FactBand.astro";
 import Hero from "../components/Hero.astro";
@@ -20,13 +21,14 @@ async function load<C extends CollectionKey>(collection: C): Promise<CollectionE
   return entry.data;
 }
 
-const [hero, facts, occasions, quotes, listen, ensemble] = await Promise.all([
+const [hero, facts, occasions, quotes, listen, ensemble, enquiry] = await Promise.all([
   load("hero"),
   load("facts"),
   load("occasions"),
   load("quotes"),
   load("listen"),
   load("ensemble"),
+  load("enquiry"),
 ]);
 ---
 
@@ -37,5 +39,13 @@ const [hero, facts, occasions, quotes, listen, ensemble] = await Promise.all([
   <Quotes content={quotes} />
   <Listen content={listen} strings={ui[locale].listen} />
   <Ensemble content={ensemble} strings={ui[locale].ensemble} />
+  <EnquiryForm
+    content={enquiry}
+    occasions={occasions.occasions.map((o) => ({ value: o.slug, label: o.kind }))}
+    strings={ui[locale].enquiry}
+    privacyLink={ui[locale].footer.privacy}
+    privacyHref="/datenschutz/"
+    locale={locale}
+  />
   <MobileEnquiryBar slot="before-main" href="/#anfrage" label={ui[locale].enquiryBar.label} />
 </Base>
