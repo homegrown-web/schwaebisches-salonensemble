@@ -9,21 +9,56 @@
 //   unless its message carries `Test-Change-Approved: <link>` (the approved
 //   /flag-test dispute). New test files are allowed.
 // - Changes to guardrails (agent settings, workflows, the command guard,
-//   this check, a11y exceptions) are listed as warnings for the human merge.
+//   this check and the modules both import, a11y exceptions) are listed as
+//   warnings for the human merge.
 //
 // CLI: node scripts/check-test-lock.mjs <base-ref>   (e.g. origin/dev)
 
 import { execFileSync } from "node:child_process";
-import { appendFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import { join, posix } from "node:path";
 import { argv, env, exit, stdout } from "node:process";
+import { fileURLToPath } from "node:url";
 import { isMain } from "./is-main.mjs";
 
 /** Same patterns as .claude/hooks/tests-lock.sh. */
 const TEST_FILE = /\.(test|spec)\.ts$|(^|\/)e2e\/|(^|\/)fixtures\//;
 
 /** Paths a change must not loosen without the owner noticing. */
-const GUARDRAIL =
-  /^(\.claude\/|\.github\/|scripts\/guard-command\.mjs$|scripts\/check-test-lock\.mjs$|site\/tests\/a11y-exceptions\.ts$)/;
+const GUARDRAIL = /^(\.claude\/|\.github\/|site\/tests\/a11y-exceptions\.ts$)/;
+
+/** The guardrail scripts; the local modules they import are guardrails too (#74). */
+const GUARDRAIL_SCRIPTS = ["scripts/guard-command.mjs", "scripts/check-test-lock.mjs"];
+
+/** Relative specifiers in static imports, re-exports and side-effect imports. */
+const LOCAL_IMPORT = /\b(?:import|export)\b[^"';]*?["'](\.{1,2}\/[^"']+)["']/g;
+
+const REPO_ROOT = fileURLToPath(new URL("..", import.meta.url));
+
+/**
+ * The guardrail scripts plus every local module they import, transitively:
+ * repo-relative paths, sorted. A module that cannot be read is skipped.
+ * @param {string} [root] repository root
+ * @returns {string[]}
+ */
+export function guardrailFiles(root = REPO_ROOT) {
+  /** @type {Set<string>} */
+  const found = new Set();
+  const queue = [...GUARDRAIL_SCRIPTS];
+  while (queue.length > 0) {
+    const path = /** @type {string} */ (queue.shift());
+    if (found.has(path)) continue;
+    found.add(path);
+    const file = join(root, path);
+    if (!existsSync(file)) continue;
+    for (const match of readFileSync(file, "utf8").matchAll(LOCAL_IMPORT)) {
+      const specifier = /** @type {string} */ (match[1]);
+      const target = posix.normalize(posix.join(posix.dirname(path), specifier));
+      if (!target.startsWith("../")) queue.push(target);
+    }
+  }
+  return [...found].sort();
+}
 
 /** `test:`, `test(scope):`, optionally with `!` before the colon. */
 const TEST_SUBJECT = /^test(\([^)]*\))?!?:/;
@@ -39,9 +74,13 @@ const APPROVED = /^Test-Change-Approved:[ \t]*\S/m;
 
 /**
  * @param {Commit[]} commits oldest first
+ * @param {string[]} [guardrailPaths] files that count as guardrails besides
+ *   the prefix rules; default: {@link guardrailFiles} of this repository
  * @returns {{ violations: Violation[], guardrails: string[] }}
  */
-export function checkCommits(commits) {
+export function checkCommits(commits, guardrailPaths = guardrailFiles()) {
+  const isGuardrail = (/** @type {string} */ path) =>
+    GUARDRAIL.test(path) || guardrailPaths.includes(path);
   /** @type {Violation[]} */
   const violations = [];
   /** @type {Set<string>} */
@@ -51,7 +90,7 @@ export function checkCommits(commits) {
   commits.forEach((commit, index) => {
     for (const file of commit.files) {
       for (const path of [file.oldPath, file.path]) {
-        if (path !== undefined && GUARDRAIL.test(path)) guardrails.add(path);
+        if (path !== undefined && isGuardrail(path)) guardrails.add(path);
       }
     }
     if (lockIndex === -1 || index <= lockIndex || APPROVED.test(commit.body)) return;
