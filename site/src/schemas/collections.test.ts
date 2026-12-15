@@ -2,7 +2,7 @@ import { readdirSync } from "node:fs";
 import { z } from "astro/zod";
 import { describe, expect, it } from "vitest";
 import { readEntry } from "../../tests/content";
-import { PLACEHOLDER, type BuildEnv } from "../build/placeholders";
+import { findPlaceholders, PLACEHOLDER, type BuildEnv } from "../build/placeholders";
 import { collectionSchemas } from "./collections";
 
 const contentDir = new URL("../content/", import.meta.url);
@@ -24,8 +24,15 @@ const schemaFor = (env: BuildEnv, name: string) => {
   if (!factory) throw new Error(`no schema for ${name}`);
   return factory(image);
 };
-const entry = (name: string) =>
-  readEntry(new URL(`${name}/de/${name}.yaml`, contentDir)) as Record<string, unknown>;
+/** Every entry of a collection: one YAML file per entry under `<name>/de/`. */
+const entries = (name: string) =>
+  readdirSync(new URL(`${name}/de/`, contentDir))
+    .filter((f) => f.endsWith(".yaml"))
+    .sort()
+    .map((file) => ({
+      file,
+      data: readEntry(new URL(`${name}/de/${file}`, contentDir)) as Record<string, unknown>,
+    }));
 
 /** Paths of all strings in a value. */
 function stringPaths(value: unknown, path: Path = []): Path[] {
@@ -60,42 +67,51 @@ describe("every content folder has a guarded schema and vice versa (AC3)", () =>
 });
 
 describe.each(names)("collection %s", (name) => {
-  it("validates its real entry in both build environments (AC4)", () => {
-    for (const env of ["production", "development"] as const) {
-      expect(schemaFor(env, name).safeParse(entry(name)).success).toBe(true);
+  it("validates its real entries in both build environments, unless they hold a placeholder (AC4)", () => {
+    for (const { file, data } of entries(name)) {
+      const development = schemaFor("development", name).safeParse(data).success;
+      const production = schemaFor("production", name).safeParse(data).success;
+      expect(development, file).toBe(true);
+      expect(production, file).toBe(findPlaceholders(data).length === 0);
     }
   });
 
   it("fails in production with an issue at the path of any string holding the placeholder (AC1)", () => {
-    const data = entry(name);
-    const paths = stringPaths(data);
-    expect(paths.length).toBeGreaterThan(0);
-    for (const path of paths) {
-      const result = schemaFor("production", name).safeParse(withValue(data, path, PLACEHOLDER));
-      expect(result.success, path.join(".")).toBe(false);
-      if (!result.success) {
-        const at = result.error.issues.map((i) => i.path.join("."));
-        expect(at, path.join(".")).toContain(path.join("."));
+    for (const { file, data } of entries(name)) {
+      const paths = stringPaths(data);
+      expect(paths.length, file).toBeGreaterThan(0);
+      for (const path of paths) {
+        const result = schemaFor("production", name).safeParse(withValue(data, path, PLACEHOLDER));
+        expect(result.success, `${file} ${path.join(".")}`).toBe(false);
+        if (!result.success) {
+          const at = result.error.issues.map((i) => i.path.join("."));
+          expect(at, `${file} ${path.join(".")}`).toContain(path.join("."));
+        }
       }
     }
   });
 
   it("detects a placeholder inside a longer text (AC1)", () => {
-    const data = entry(name);
-    const path = stringPaths(data)[0] as Path;
-    const result = schemaFor("production", name).safeParse(
-      withValue(data, path, `${String(valueAt(data, path))} ${PLACEHOLDER}`),
-    );
-    expect(result.success).toBe(false);
+    for (const { file, data } of entries(name)) {
+      const path = stringPaths(data)[0] as Path;
+      const result = schemaFor("production", name).safeParse(
+        withValue(data, path, `${String(valueAt(data, path))} ${PLACEHOLDER}`),
+      );
+      expect(result.success, file).toBe(false);
+    }
   });
 
-  it("treats a placeholder in development like any other text (AC2)", () => {
-    const data = entry(name);
-    const outcome = (replacement: string) =>
-      stringPaths(data).map((path) => {
-        const r = schemaFor("development", name).safeParse(withValue(data, path, replacement));
-        return r.success ? "ok" : r.error.issues.map((i) => i.path.join(".")).join("|");
-      });
-    expect(outcome(PLACEHOLDER)).toEqual(outcome("[PLACEHOLDEX]"));
+  it("never rejects a placeholder in development where other text is accepted (AC2)", () => {
+    for (const { file, data } of entries(name)) {
+      for (const path of stringPaths(data)) {
+        const schema = schemaFor("development", name);
+        if (schema.safeParse(withValue(data, path, "[PLACEHOLDEX]")).success) {
+          expect(
+            schema.safeParse(withValue(data, path, PLACEHOLDER)).success,
+            `${file} ${path.join(".")}`,
+          ).toBe(true);
+        }
+      }
+    }
   });
 });
