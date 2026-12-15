@@ -93,6 +93,15 @@ event list); the reusable CI workflow. Package name `@homegrown-web/core`.
   `site/src/assets/ensemble/`. Website links open in a new tab and say so in
   a visually hidden UI string. The design's fixed two member columns become
   `auto-fit` columns, one on phones.
+- Collection `listen` (`site/src/content/listen/<locale>/listen.yaml`, schema
+  `site/src/schemas/listen.ts`) for the section `#hoeren` after the quotes
+  (#49): intro texts, YouTube video id and title, poster in
+  `site/src/assets/listen/`, recordings with title, composer and a compressed
+  file under `site/public/audio/`. The video is `ClickToLoadVideo.astro`: the
+  HTML holds a link to YouTube, its script (the site's first client JS)
+  swaps it for the load button and the button for a youtube-nocookie iframe.
+  Lead and composer shade is 68 % of `--color-text` on surface; the design's
+  64 % and 52 % miss 4.5:1. The button label is full ivory, not 82 %.
 - No migration of the WordPress site: structure and texts come from this
   design only. The old site is backed up once (export, media, URL list) and
   is only a source for photos or audio the design refers to.
@@ -128,6 +137,23 @@ Anchors stay clear of the sticky header through one root
 
 The ensemble's signature — players swap parts mid-programme — is a deliberate
 motif. Do not optimise it away.
+
+## Placeholders
+
+`[PLACEHOLDER]` marks content that is still missing (CLAUDE.md). A schema
+wrapped in `guardPlaceholders(schema, buildEnv)` (`site/src/build/placeholders.ts`)
+rejects every string containing it, with its path, when `buildEnv` is
+`production`. The production deploy builds with `SITE_ENV=production`
+(`deploy-prod.yml`); every other build is `development` and allows it.
+Astro caches validated entries in `site/node_modules/.astro/`: to check a
+production build locally, delete that folder first. CI starts without it.
+
+## Phase 2: building blocks stay in the site
+
+Reusable blocks built in phase 2 (click-to-load video, audio list, form
+fields, …) live in `site/` and move to `packages/core` together in phase 5,
+when a second site uses them (owner, #49). Keep their behaviour separate from
+the site's styles so the move is mechanical.
 
 ## Scope of the core (ADR 0004)
 
@@ -336,6 +362,9 @@ the Worker runs first and no redirect rule applies.
   body, no logging of form contents. OAuth (sites with a CMS): `state` check, own-domain
   callback.
 - `/.well-known/security.txt`.
+- There is no `_headers` file yet. The CSP added in phase 3 must allow
+  `frame-src https://www.youtube-nocookie.com` for the video in `#hoeren`
+  (#49) and `media-src 'self'` for the recordings.
 
 ## Quality gates (CI, required check `ci-ok`)
 

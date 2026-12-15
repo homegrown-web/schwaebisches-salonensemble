@@ -1,0 +1,21 @@
+# Copied verbatim from the binding design (lines 127–153, `tracks` at 474–478);
+# draft until an ensemble author confirms. The video is not confirmed yet.
+# Audio files are placeholders until the owner provides the recordings; they
+# fail the production build (issue #49).
+draft: true
+eyebrow: "Hören"
+heading: "So klingt es im Raum"
+lead: "Live-Mitschnitt aus dem Bibliothekssaal des Klosters Roggenburg — akustisch, unbearbeitet."
+videoId: "QCPkivhIM8o"
+videoTitle: "Live-Mitschnitt Schwäbisches Salonensemble"
+poster: "../../../assets/listen/probe-selfie.jpeg"
+recordings:
+  - title: "Grastuno Bal"
+    composer: "traditionell"
+    audio: "[PLACEHOLDER]"
+  - title: "Puszta Fox"
+    composer: "Barnabás von Géczy"
+    audio: "[PLACEHOLDER]"
+  - title: "Ungarischer Tanz Nr. 5"
+    composer: "Johannes Brahms"
+    audio: "[PLACEHOLDER]"
