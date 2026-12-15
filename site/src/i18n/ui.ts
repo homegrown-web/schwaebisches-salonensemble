@@ -31,6 +31,13 @@ export interface UiStrings {
     readonly duration: string;
     readonly fee: string;
   };
+  /** References section „Referenzen“ on the home page (issue #51). */
+  readonly references: {
+    /** Label of each reference's fields: visually hidden per reference, visible as column heads on wide screens. */
+    readonly occasion: string;
+    readonly place: string;
+    readonly lineUp: string;
+  };
   /** Ensemble section on the home page (issue #53). */
   readonly ensemble: {
     /** Visually hidden suffix of a member's website link, which opens in a new tab. */
@@ -136,6 +143,7 @@ export const ui = {
     header: deHeader,
     factBand: { heading: "Auf einen Blick" },
     occasions: { lineUp: "Besetzung", duration: "Spieldauer", fee: "Honorar" },
+    references: { occasion: "Anlass", place: "Auftraggeber / Ort", lineUp: "Besetzung" },
     ensemble: { newTab: "(öffnet in neuem Tab)" },
     listen: {
       loadVideo: "Video laden — dabei wird eine Verbindung zu YouTube hergestellt",

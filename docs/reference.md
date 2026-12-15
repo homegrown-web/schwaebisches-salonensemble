@@ -88,6 +88,15 @@ event list); the reusable CI workflow. Package name `@homegrown-web/core`.
   `site/src/schemas/quotes.ts`) for the quotes section `#stimmen` after the
   occasions (#48). Source shade is 72 %, detail shade 64 % of `--color-text`
   on page; the design's 58 % and 42 % miss 4.5:1.
+- Collection `references` (`site/src/content/references/<locale>/references.yaml`,
+  schema `site/src/schemas/references.ts`) for the section `#referenzen` after
+  the listening section (#51): photos in `site/src/assets/references/` with
+  alt, caption and an optional focal point (`focus`, CSS `object-position`),
+  and the references (occasion, client or place, line-up). One `ul` of `dl`s
+  for all widths: a three-column grid from a 720 px container, stacked below;
+  field labels are visually hidden per reference, the wide column heads are
+  `aria-hidden`. Caption, line-up and column-head shade is 66 % of
+  `--color-text` on page; the design's 50–64 % miss 4.5:1.
 - Collection `ensemble` (`site/src/content/ensemble/<locale>/ensemble.yaml`,
   schema `site/src/schemas/ensemble.ts`) for the section `#ensemble` (#53):
   members with name, role and an optional `https` website; group photo in
@@ -419,7 +428,10 @@ the Worker runs first and no redirect rule applies.
   must still send the origin cross-origin (`strict-origin-when-cross-origin`,
   YouTube's recommendation; not `no-referrer` or `same-origin`): YouTube's
   embedded player requires the `Referer` header and refuses to play without
-  it (#71).
+  it (#71). It must also allow inline style attributes (`style-src` with
+  `'unsafe-inline'`, or `style-src-attr`): the references photos set their
+  focal point with `style="object-position: …"` (#51) and fall back to the
+  centre without it.
 
 ## Quality gates (CI, required check `ci-ok`)
 
