@@ -52,31 +52,40 @@ test.describe("enquiry bar at 390 px with JavaScript (AC3)", () => {
   test("never covers an element focused by keyboard (AC3)", async ({ page }) => {
     await page.goto("/");
     await barOf(page);
-    const overlaps: string[] = [];
-    for (let i = 0; i < 150; i++) {
-      await page.keyboard.press("Tab");
-      const r = await page.evaluate(() => {
-        const active = document.activeElement;
-        if (!active || active === document.body) return { done: true as const };
-        const bars = Array.from(document.querySelectorAll("[data-e2e-enquiry-bar]"));
-        const bar = bars[0];
-        if (!bar || bar.contains(active) || !bar.checkVisibility({ visibilityProperty: true })) {
-          return { done: false as const, covered: false, name: "" };
+    // Focus every focusable element directly: the result does not depend on
+    // how many Tab presses the page needs.
+    const overlaps = await page.evaluate(async () => {
+      const frame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
+      const bars = Array.from(document.querySelectorAll("[data-e2e-enquiry-bar]"));
+      const bar = bars[0];
+      if (!bar) return ["no bar"];
+      const selector =
+        'a[href], button, input, select, textarea, summary, audio[controls], [tabindex]:not([tabindex="-1"])';
+      const found: string[] = [];
+      for (const el of Array.from(document.querySelectorAll<HTMLElement>(selector))) {
+        if (bar.contains(el) || el.matches(":disabled")) continue;
+        el.focus({ preventScroll: true });
+        if (document.activeElement !== el) continue;
+        el.scrollIntoView({ block: "nearest" });
+        // The bar reacts to scrolling through an observer: give it up to
+        // 60 frames to hide before judging.
+        let covered = true;
+        for (let i = 0; i < 60 && covered; i++) {
+          await frame();
+          if (!bar.checkVisibility({ visibilityProperty: true })) {
+            covered = false;
+            break;
+          }
+          const a = el.getBoundingClientRect();
+          const b = bar.getBoundingClientRect();
+          covered =
+            Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1 &&
+            Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1;
         }
-        const a = active.getBoundingClientRect();
-        const b = bar.getBoundingClientRect();
-        const covered =
-          Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1 &&
-          Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1;
-        return {
-          done: false as const,
-          covered,
-          name: `${active.tagName} ${active.getAttribute("href") ?? active.id}`,
-        };
-      });
-      if (r.done) break;
-      if (r.covered) overlaps.push(r.name);
-    }
+        if (covered) found.push(`${el.tagName} ${el.getAttribute("href") ?? el.id}`);
+      }
+      return found;
+    });
     expect(overlaps).toEqual([]);
   });
 });

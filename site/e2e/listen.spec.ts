@@ -250,16 +250,19 @@ for (const width of [390, 1280]) {
   });
 }
 
-test("the only client JavaScript on the home page belongs to the click-to-load video (AC6)", async ({
+test("the listening section adds no client JavaScript beyond the click-to-load video (AC6)", async ({
   page,
 }) => {
   await page.goto("/");
   await expect(section(page)).toHaveCount(1);
-  // Every other section of main is free of client JavaScript.
-  const others = page.locator("main > *:not(#hoeren)");
-  const count = await others.count();
+  // Scoped to this section (other sections and the enquiry form check their own).
+  // Everything in it except the video component is free of client JavaScript.
+  const own = section(page).locator(
+    ":scope > :not(:has(.click-to-load)), :scope .media > :not(.click-to-load):not(script)",
+  );
+  const count = await own.count();
   expect(count).toBeGreaterThan(0);
-  for (let i = 0; i < count; i++) await expectNoScriptIn(others.nth(i));
+  for (let i = 0; i < count; i++) await expectNoScriptIn(own.nth(i));
   // The audio list is plain HTML: no script of its own besides the video's.
   await expect(section(page).locator("audio script")).toHaveCount(0);
 });

@@ -60,6 +60,50 @@ export interface UiStrings {
     /** Link to the enquiry form. */
     readonly label: string;
   };
+  /** Enquiry form „Anfrage“ and its result pages (issue #55). */
+  readonly enquiry: {
+    /** Added to the label of every required field. */
+    readonly requiredMarker: string;
+    /** Label of the hidden spam trap that people never see. */
+    readonly honeypot: string;
+    /** Heading of the error summary above the form. */
+    readonly summaryHeading: string;
+    /** Message per form field, shown at the field and in the summary. */
+    readonly errors: {
+      readonly occasion: string;
+      readonly date: string;
+      readonly place: string;
+      readonly guests: string;
+      readonly budget: string;
+      readonly lineUp: string;
+      readonly name: string;
+      readonly email: string;
+      readonly message: string;
+    };
+    /** Shown when sending fails; the contact address follows. */
+    readonly sendFailed: string;
+    /** Confirmation that replaces the form after sending. */
+    readonly sentHeading: string;
+    readonly sentText: string;
+    /** Static page after sending without JavaScript. */
+    readonly successPage: {
+      /** Full document title. */
+      readonly title: string;
+      readonly heading: string;
+      readonly text: string;
+    };
+    /** Static page after a failed send or invalid input without JavaScript. */
+    readonly errorPage: {
+      /** Full document title. */
+      readonly title: string;
+      readonly heading: string;
+      readonly text: string;
+      /** Lead-in of the contact address. */
+      readonly mailLead: string;
+    };
+    /** Link from the result pages back to the form. */
+    readonly backLink: string;
+  };
   readonly notFound: {
     /** Full document title. */
     readonly title: string;
@@ -106,6 +150,38 @@ export const ui = {
       privacy: "Datenschutz",
     },
     enquiryBar: { label: "Verfügbarkeit anfragen" },
+    enquiry: {
+      requiredMarker: "(Pflichtangabe)",
+      honeypot: "Bitte dieses Feld leer lassen",
+      summaryHeading: "Bitte prüfen Sie diese Angaben",
+      errors: {
+        occasion: "Bitte wählen Sie einen Anlass.",
+        date: "Bitte nennen Sie ein Datum – auch „noch offen“ ist ok.",
+        place: "Bitte nennen Sie den Ort.",
+        guests: "Bitte kürzen Sie die Angabe zu den Gästen.",
+        budget: "Bitte wählen Sie einen der Budgetrahmen.",
+        lineUp: "Bitte wählen Sie eine der Besetzungen.",
+        name: "Bitte nennen Sie Ihren Namen.",
+        email: "Bitte geben Sie eine E-Mail-Adresse an, z. B. name@beispiel.de.",
+        message: "Bitte kürzen Sie Ihre Nachricht.",
+      },
+      sendFailed:
+        "Ihre Anfrage konnte gerade nicht gesendet werden. Bitte versuchen Sie es später noch einmal oder schreiben Sie uns eine E-Mail:",
+      sentHeading: "Vielen Dank für Ihre Anfrage",
+      sentText: "Wir haben sie erhalten und melden uns persönlich bei Ihnen.",
+      successPage: {
+        title: `Anfrage gesendet – ${siteConfig.name}`,
+        heading: "Vielen Dank für Ihre Anfrage",
+        text: "Wir haben sie erhalten und melden uns persönlich bei Ihnen.",
+      },
+      errorPage: {
+        title: `Anfrage nicht gesendet – ${siteConfig.name}`,
+        heading: "Ihre Anfrage wurde nicht gesendet",
+        text: "Vielleicht fehlte eine Pflichtangabe, oder beim Senden ist ein Fehler aufgetreten. Bitte versuchen Sie es noch einmal.",
+        mailLead: "Sie können uns auch eine E-Mail schreiben:",
+      },
+      backLink: "Zurück zum Anfrageformular",
+    },
     notFound: {
       title: `Seite nicht gefunden – ${siteConfig.name}`,
       heading: "Seite nicht gefunden",

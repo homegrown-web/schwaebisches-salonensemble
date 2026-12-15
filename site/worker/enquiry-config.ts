@@ -1,7 +1,7 @@
 /**
  * Site settings of the enquiry endpoint (#54): labels of the mail to the
  * ensemble and the static result pages for requests without JavaScript.
- * The pages themselves are built with the form (#55).
+ * The pages are `src/pages/anfrage/danke.astro` and `fehler.astro` (#55).
  */
 import type { EnquiryMailText } from "../src/enquiry/handler";
 
