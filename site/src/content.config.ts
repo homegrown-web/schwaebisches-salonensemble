@@ -1,6 +1,7 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { buildEnvFrom } from "./build/placeholders";
+import { createEnquiryContentSchema } from "./schemas/enquiry";
 import { createEnsembleSchema } from "./schemas/ensemble";
 import { createFactsSchema } from "./schemas/facts";
 import { createFooterSchema } from "./schemas/footer";
@@ -60,4 +61,20 @@ const legal = defineCollection({
   schema: createLegalSchema(buildEnv),
 });
 
-export const collections = { hero, facts, occasions, quotes, listen, ensemble, footer, legal };
+/** Enquiry section „Anfrage“ with the form's texts, one entry per locale (`enquiry/<locale>/enquiry.yaml`). */
+const enquiry = defineCollection({
+  loader: glob({ pattern: "*/*.yaml", base: "./src/content/enquiry" }),
+  schema: createEnquiryContentSchema(buildEnv),
+});
+
+export const collections = {
+  hero,
+  facts,
+  occasions,
+  quotes,
+  listen,
+  ensemble,
+  footer,
+  legal,
+  enquiry,
+};
