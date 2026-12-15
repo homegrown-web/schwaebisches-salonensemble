@@ -31,7 +31,8 @@ Check, in this order, and quote file:line for every finding:
    public API changes are described in the PR (a changeset once Changesets
    is set up in phase 5); no non-permissive licences.
    Guardrails: changes to `.claude/**`, `.github/**`,
-   `scripts/guard-command.mjs`, `scripts/check-test-lock.mjs`,
+   `scripts/guard-command.mjs`, `scripts/check-test-lock.mjs`, the
+   modules they import (today `scripts/is-main.mjs`),
    `site/tests/a11y-exceptions.ts` or the
    coverage and budget thresholds are BLOCKING unless the issue asks for
    them.
