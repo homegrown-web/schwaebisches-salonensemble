@@ -36,6 +36,13 @@ export interface UiStrings {
     /** Visually hidden suffix of a member's website link, which opens in a new tab. */
     readonly newTab: string;
   };
+  /** Listening section on the home page (issue #49). */
+  readonly listen: {
+    /** Label of the button that loads the video and says it connects to YouTube. */
+    readonly loadVideo: string;
+    /** Fallback link to the video on YouTube when JavaScript is off. */
+    readonly watchOnYouTube: string;
+  };
   readonly notFound: {
     /** Full document title. */
     readonly title: string;
@@ -69,6 +76,10 @@ export const ui = {
     factBand: { heading: "Auf einen Blick" },
     occasions: { lineUp: "Besetzung", duration: "Spieldauer", fee: "Honorar" },
     ensemble: { newTab: "(öffnet in neuem Tab)" },
+    listen: {
+      loadVideo: "Video laden — dabei wird eine Verbindung zu YouTube hergestellt",
+      watchOnYouTube: "Video auf YouTube ansehen",
+    },
     notFound: {
       title: `Seite nicht gefunden – ${siteConfig.name}`,
       heading: "Seite nicht gefunden",

@@ -1,8 +1,10 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
+import { buildEnvFrom } from "./build/placeholders";
 import { createEnsembleSchema } from "./schemas/ensemble";
 import { createFactsSchema } from "./schemas/facts";
 import { createHeroSchema } from "./schemas/hero";
+import { createListenSchema } from "./schemas/listen";
 import { createOccasionsSchema } from "./schemas/occasions";
 import { createQuotesSchema } from "./schemas/quotes";
 
@@ -35,4 +37,13 @@ const ensemble = defineCollection({
   schema: ({ image }) => createEnsembleSchema(image),
 });
 
-export const collections = { hero, facts, occasions, quotes, ensemble };
+/** Production builds (`SITE_ENV=production`) reject `[PLACEHOLDER]` values. */
+const buildEnv = buildEnvFrom(process.env);
+
+/** Listening section: video and recordings, one entry per locale (`listen/<locale>/listen.yaml`). */
+const listen = defineCollection({
+  loader: glob({ pattern: "*/*.yaml", base: "./src/content/listen" }),
+  schema: ({ image }) => createListenSchema(image, buildEnv),
+});
+
+export const collections = { hero, facts, occasions, quotes, listen, ensemble };
