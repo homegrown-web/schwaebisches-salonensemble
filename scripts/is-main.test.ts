@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import {
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   realpathSync,
   rmSync,
@@ -15,12 +16,11 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { isMain } from "./is-main.mjs";
 
 const scriptsDir = dirname(fileURLToPath(import.meta.url));
-const CLI_SCRIPTS = [
-  "guard-command.mjs",
-  "check-test-lock.mjs",
-  "check-budgets.mjs",
-  "check-licenses.mjs",
-];
+// Every script except the helper itself is a CLI. A future library module
+// needs an explicit exception here.
+const CLI_SCRIPTS = readdirSync(scriptsDir)
+  .filter((name) => name.endsWith(".mjs") && name !== "is-main.mjs")
+  .sort();
 
 let dir: string;
 let link: string;
@@ -81,6 +81,9 @@ describe("every CLI script decides through the shared helper (AC4)", () => {
   it.each(CLI_SCRIPTS)("%s imports isMain from is-main.mjs (AC4)", (name) => {
     const source = readFileSync(join(scriptsDir, name), "utf8");
     expect(source).toMatch(/import\s*\{[^}]*\bisMain\b[^}]*\}\s*from\s*["']\.\/is-main\.mjs["']/);
-    expect(source).not.toMatch(/fileURLToPath\(import\.meta\.url\)\s*===\s*argv/);
+    expect(source).toMatch(/\bisMain\(\s*import\.meta\.url\b/);
+    expect(source).not.toMatch(/fileURLToPath\(\s*import\.meta\.url\s*\)/);
+    expect(source).not.toMatch(/(?:===|!==|==|!=)\s*(?:process\.)?argv\[1\]/);
+    expect(source).not.toMatch(/argv\[1\]\s*(?:===|!==|==|!=)/);
   });
 });
