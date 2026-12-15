@@ -8,42 +8,33 @@ import { createListenSchema } from "./schemas/listen";
 import { createOccasionsSchema } from "./schemas/occasions";
 import { createQuotesSchema } from "./schemas/quotes";
 
-/** Hero of the home page, one entry per locale (`hero/<locale>/hero.yaml`). */
-const hero = defineCollection({
-  loader: glob({ pattern: "*/*.yaml", base: "./src/content/hero" }),
-  schema: ({ image }) => createHeroSchema(image),
-});
-
-/** Fact band below the hero, one entry per locale (`facts/<locale>/facts.yaml`). */
-const facts = defineCollection({
-  loader: glob({ pattern: "*/*.yaml", base: "./src/content/facts" }),
-  schema: createFactsSchema(),
-});
-
-/** Occasions & prices section, one entry per locale (`occasions/<locale>/occasions.yaml`). */
-const occasions = defineCollection({
-  loader: glob({ pattern: "*/*.yaml", base: "./src/content/occasions" }),
-  schema: createOccasionsSchema(),
-});
-
-/** Quotes section „Stimmen“, one entry per locale (`quotes/<locale>/quotes.yaml`). */
-const quotes = defineCollection({
-  loader: glob({ pattern: "*/*.yaml", base: "./src/content/quotes" }),
-  schema: createQuotesSchema(),
-});
-/** Ensemble section with members, one entry per locale (`ensemble/<locale>/ensemble.yaml`). */
-const ensemble = defineCollection({
-  loader: glob({ pattern: "*/*.yaml", base: "./src/content/ensemble" }),
-  schema: ({ image }) => createEnsembleSchema(image),
-});
-
 /** Production builds (`SITE_ENV=production`) reject `[PLACEHOLDER]` values. */
 const buildEnv = buildEnvFrom(process.env);
 
-/** Listening section: video and recordings, one entry per locale (`listen/<locale>/listen.yaml`). */
-const listen = defineCollection({
-  loader: glob({ pattern: "*/*.yaml", base: "./src/content/listen" }),
-  schema: ({ image }) => createListenSchema(image, buildEnv),
-});
+/** One entry per locale: `src/content/<collection>/<locale>/<collection>.yaml`. */
+const perLocale = (collection: string) =>
+  glob({ pattern: "*/*.yaml", base: `./src/content/${collection}` });
 
-export const collections = { hero, facts, occasions, quotes, listen, ensemble };
+export const collections = {
+  /** Hero of the home page. */
+  hero: defineCollection({
+    loader: perLocale("hero"),
+    schema: ({ image }) => createHeroSchema(image),
+  }),
+  /** Fact band below the hero. */
+  facts: defineCollection({ loader: perLocale("facts"), schema: createFactsSchema() }),
+  /** Occasions & prices section. */
+  occasions: defineCollection({ loader: perLocale("occasions"), schema: createOccasionsSchema() }),
+  /** Quotes section „Stimmen“. */
+  quotes: defineCollection({ loader: perLocale("quotes"), schema: createQuotesSchema() }),
+  /** Listening section: video, recordings and programmes. */
+  listen: defineCollection({
+    loader: perLocale("listen"),
+    schema: ({ image }) => createListenSchema(image, buildEnv),
+  }),
+  /** Ensemble section with members. */
+  ensemble: defineCollection({
+    loader: perLocale("ensemble"),
+    schema: ({ image }) => createEnsembleSchema(image),
+  }),
+};
