@@ -20,6 +20,14 @@ export function createListenSchema<I extends z.ZodType>(image: () => I, buildEnv
     /** Path of the compressed file, or `[PLACEHOLDER]` until the owner provides it. */
     audio: z.union([placeholder, z.string().regex(AUDIO_PATH)]),
   });
+  const programme = z.object({
+    title: text,
+    description: text,
+    /** Sample works, in this order; at least one. */
+    works: z.array(z.object({ title: text, composer: text })).min(1),
+    /** Closing line below the works, e.g. that more titles exist. */
+    closing: text,
+  });
   return guardPlaceholders(
     z.object({
       /** Copied from the design; true until an ensemble author confirms the texts. */
@@ -35,6 +43,11 @@ export function createListenSchema<I extends z.ZodType>(image: () => I, buildEnv
       poster: image(),
       /** Shown in this order; at least one. */
       recordings: z.array(recording).min(1),
+      /** Programmes below the recordings (issue #50): group heading and at least one programme. */
+      programmes: z.object({
+        heading: text,
+        items: z.array(programme).min(1),
+      }),
     }),
     buildEnv,
   );
