@@ -17,13 +17,21 @@ interface Props {
   /** Error message from the UI strings. */
   error: string;
   required: boolean;
-  maxlength: number;
+  /** Length limit of a text control; a select has none. */
+  maxlength?: number | undefined;
   type?: "text" | "email";
   autocomplete?: string | undefined;
   /** A textarea instead of a single-line input. */
   multiline?: boolean;
   /** Start of the control's id; unique per form on the page. Default `enquiry`. */
   idPrefix?: string;
+  /**
+   * A select instead of a text input: posted value and visible label per
+   * option. An empty first option shows `prompt`, so `required` holds until
+   * the visitor picks one.
+   */
+  options?: readonly { value: string; label: string }[] | undefined;
+  prompt?: string | undefined;
 }
 
 const {
@@ -39,18 +47,13 @@ const {
   autocomplete,
   multiline = false,
   idPrefix = "enquiry",
+  options,
+  prompt = "",
 } = Astro.props;
 const id = `${idPrefix}-${name}`;
 const hintId = hint ? `${id}-hint` : undefined;
-const control = {
-  id,
-  name,
-  maxlength,
-  required,
-  placeholder,
-  "data-field": name,
-  "aria-describedby": hintId,
-};
+const common = { id, name, required, "data-field": name, "aria-describedby": hintId };
+const control = { ...common, maxlength, placeholder };
 ---
 
 <div class="field">
@@ -63,7 +66,14 @@ const control = {
       {hint}
     </span>
   )}
-  {multiline ? (
+  {options ? (
+    <select {...common} autocomplete={autocomplete}>
+      <option value="">{prompt}</option>
+      {options.map((option) => (
+        <option value={option.value}>{option.label}</option>
+      ))}
+    </select>
+  ) : multiline ? (
     <textarea {...control} rows="3" />
   ) : (
     <input {...control} type={type} autocomplete={autocomplete} />
@@ -97,7 +107,8 @@ const control = {
   }
 
   input,
-  textarea {
+  textarea,
+  select {
     box-sizing: border-box;
     flex-basis: 100%;
     width: 100%;

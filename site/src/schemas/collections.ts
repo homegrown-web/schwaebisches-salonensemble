@@ -10,6 +10,7 @@ import { createListenSchema } from "./listen";
 import { createOccasionsSchema } from "./occasions";
 import { createQuotesSchema } from "./quotes";
 import { createReferencesSchema } from "./references";
+import { createShortEnquirySchema } from "./short-enquiry";
 
 /**
  * The schema of every content collection, keyed by its folder under
@@ -33,5 +34,6 @@ export function collectionSchemas(buildEnv: BuildEnv) {
     legal: () => createLegalSchema(buildEnv),
     // Guards itself: it also allows the placeholder for the contact address (#55).
     enquiry: () => createEnquiryContentSchema(buildEnv),
+    shortEnquiry: () => guard(createShortEnquirySchema()),
   };
 }

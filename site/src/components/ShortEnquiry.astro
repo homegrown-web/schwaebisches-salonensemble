@@ -1,0 +1,243 @@
+---
+/**
+ * Short enquiry section „Kurzanfrage“ (issue #56): four fields for checking
+ * a date, posted to `/api/enquiry` as the short form. Works without
+ * JavaScript; `enhanceEnquiryForm` adds the error summary and the inline
+ * confirmation, scoped to this section. Texts come from the `shortEnquiry`
+ * entry and the UI strings, the occasion labels from the occasions entry,
+ * limits from the endpoint's schema. Ids start with `short-enquiry-`, so they
+ * never collide with the full form's.
+ */
+import type { CollectionEntry } from "astro:content";
+import { HONEYPOT_FIELD, STARTED_FIELD } from "../enquiry/handler";
+import { ENQUIRY_LIMITS } from "../enquiry/schema";
+import type { UiStrings } from "../i18n/ui";
+import EnquiryField from "./EnquiryField.astro";
+
+interface Props {
+  /** The locale's short enquiry entry. */
+  content: CollectionEntry<"shortEnquiry">["data"];
+  /** Occasions in card order: value (slug) and visible label. */
+  occasions: readonly { value: string; label: string }[];
+  /** Labels and the select prompt of this form. */
+  strings: UiStrings["shortEnquiry"];
+  /** Marker, messages and confirmation shared with the full form. */
+  enquiryStrings: UiStrings["enquiry"];
+  /** Address offered when sending fails (from the enquiry entry). */
+  contactEmail: string;
+  locale: string;
+}
+
+const { content, occasions, strings, enquiryStrings, contactEmail, locale } = Astro.props;
+const prefix = "short-enquiry";
+
+/** Props shared by the four fields; all are required. */
+const field = (name: "occasion" | "date" | "place" | "email") => ({
+  name,
+  idPrefix: prefix,
+  label: strings.labels[name],
+  marker: enquiryStrings.requiredMarker,
+  error: enquiryStrings.errors[name],
+  required: true,
+});
+---
+
+<section id="kurzanfrage" class="short-enquiry" aria-labelledby={`${prefix}-heading`}>
+  <div class="layout">
+    <div class="lead">
+      <h2 id={`${prefix}-heading`}>{content.heading}</h2>
+      <p class="intro">{content.intro}</p>
+    </div>
+
+    <div class="form-column">
+      <div class="summary" data-enquiry-summary tabindex="-1" hidden>
+        <h3>{enquiryStrings.summaryHeading}</h3>
+        <ul></ul>
+      </div>
+      <div class="failure" data-enquiry-failure tabindex="-1" hidden>
+        <p>
+          {enquiryStrings.sendFailed}
+          <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
+        </p>
+      </div>
+
+      <form method="post" action="/api/enquiry">
+        <input type="hidden" name="kind" value="short" />
+        <input type="hidden" name="locale" value={locale} />
+        <input type="hidden" name={STARTED_FIELD} value="" data-enquiry-started />
+        <div class="trap" aria-hidden="true">
+          <label for={`${prefix}-${HONEYPOT_FIELD}`}>{enquiryStrings.honeypot}</label>
+          <input
+            id={`${prefix}-${HONEYPOT_FIELD}`}
+            type="text"
+            name={HONEYPOT_FIELD}
+            tabindex="-1"
+            autocomplete="off"
+          />
+        </div>
+
+        <EnquiryField {...field("occasion")} options={occasions} prompt={strings.occasionPrompt} />
+        <EnquiryField {...field("date")} maxlength={ENQUIRY_LIMITS.date} />
+        <EnquiryField {...field("place")} maxlength={ENQUIRY_LIMITS.place} />
+        <EnquiryField
+          {...field("email")}
+          maxlength={ENQUIRY_LIMITS.email}
+          type="email"
+          autocomplete="email"
+        />
+
+        <button type="submit">{content.submit}</button>
+        <p class="note">{content.note}</p>
+      </form>
+
+      <template data-enquiry-sent>
+        <div class="sent" tabindex="-1">
+          <h3>{enquiryStrings.sentHeading}</h3>
+          <p>{enquiryStrings.sentText}</p>
+        </div>
+      </template>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { enhanceEnquiryForm } from "../enquiry/enhance";
+
+  const root = document.getElementById("kurzanfrage");
+  if (root) {
+    enhanceEnquiryForm(root, {
+      fetch: (input, init) => fetch(input, init),
+      now: Date.now,
+      search: location.search,
+    });
+  }
+</script>
+
+<style>
+  /* Values from the binding design (design/salonensemble, section #kurzanfrage).
+     Text shades of 74 % and 68 % on page: the design's 70 % and 52 % are kept
+     in step with the full form (#55), whose lighter shades miss 4.5:1. */
+  .short-enquiry {
+    scroll-margin-top: 96px;
+    padding: clamp(40px, 5vw, 80px) clamp(20px, 4vw, 56px);
+    border-top: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: clamp(24px, 4vw, 56px);
+    align-items: start;
+    max-width: 1180px;
+  }
+
+  h2 {
+    margin: 0 0 14px;
+    font-family: var(--font-display);
+    font-size: clamp(1.625rem, 3.4vw, 2.375rem);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+
+  .intro {
+    max-width: 44ch;
+    margin: 0;
+    color: color-mix(in srgb, var(--color-text) 74%, var(--color-page));
+  }
+
+  .form-column {
+    min-width: 0;
+  }
+
+  form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    align-items: start;
+    gap: 14px;
+  }
+
+  button[type="submit"] {
+    grid-column: 1 / -1;
+    min-height: 56px;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-ivory);
+    background: var(--color-action);
+    border: 0;
+    cursor: pointer;
+  }
+
+  button[type="submit"]:disabled {
+    cursor: progress;
+  }
+
+  .note {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 0.9375rem;
+    color: color-mix(in srgb, var(--color-text) 68%, var(--color-page));
+  }
+
+  .summary,
+  .failure,
+  .sent {
+    margin-bottom: 14px;
+    padding: 14px 16px;
+    background: var(--color-page);
+    border: 2px solid var(--color-action);
+  }
+
+  .sent {
+    border: 1px solid var(--color-accent);
+  }
+
+  .summary h3,
+  .sent h3 {
+    margin: 0 0 8px;
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-weight: 400;
+    line-height: 1.25;
+  }
+
+  .summary ul {
+    margin: 0;
+    padding-left: 1.2em;
+  }
+
+  .summary li + li {
+    margin-top: 4px;
+  }
+
+  .summary a {
+    display: inline-block;
+    min-height: 44px;
+    padding: 10px 0;
+    box-sizing: border-box;
+  }
+
+  .failure p,
+  .sent p {
+    margin: 0;
+  }
+
+  .failure a {
+    overflow-wrap: anywhere;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  /* Off-screen trap for bots; people and assistive technology never reach it. */
+  .trap {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+</style>

@@ -8,10 +8,16 @@ const schemas = collectionSchemas(buildEnvFrom(process.env));
 
 /**
  * Entries per locale: `src/content/<collection>/<locale>/*.yaml`, one per
- * locale (`hero/de/hero.yaml`) or, for `legal`, one per page.
+ * locale (`hero/de/hero.yaml`) or, for `legal`, one per page. The id is the
+ * path without `.yaml` (`de/hero`).
  */
 const perLocale = (collection: keyof typeof schemas) =>
-  glob({ pattern: "*/*.yaml", base: `./src/content/${collection}` });
+  glob({
+    pattern: "*/*.yaml",
+    base: `./src/content/${collection}`,
+    // `<locale>/<file>` as written: the default would lowercase `shortEnquiry`.
+    generateId: ({ entry }) => entry.replace(/\.yaml$/, ""),
+  });
 
 export const collections = {
   /** Hero of the home page. */
@@ -46,4 +52,9 @@ export const collections = {
   legal: defineCollection({ loader: perLocale("legal"), schema: schemas.legal() }),
   /** Enquiry section „Anfrage“ with the form's texts. */
   enquiry: defineCollection({ loader: perLocale("enquiry"), schema: schemas.enquiry() }),
+  /** Short enquiry „Kurzanfrage“ on the home page (#56). */
+  shortEnquiry: defineCollection({
+    loader: perLocale("shortEnquiry"),
+    schema: schemas.shortEnquiry(),
+  }),
 };

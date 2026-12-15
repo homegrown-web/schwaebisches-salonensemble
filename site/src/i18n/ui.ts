@@ -111,6 +111,18 @@ export interface UiStrings {
     /** Link from the result pages back to the form. */
     readonly backLink: string;
   };
+  /** Short enquiry „Kurzanfrage“ on the home page (issue #56); messages come from `enquiry`. */
+  readonly shortEnquiry: {
+    /** Visible label per field. */
+    readonly labels: {
+      readonly occasion: string;
+      readonly date: string;
+      readonly place: string;
+      readonly email: string;
+    };
+    /** Empty first option of the occasion select. */
+    readonly occasionPrompt: string;
+  };
   readonly notFound: {
     /** Full document title. */
     readonly title: string;
@@ -189,6 +201,10 @@ export const ui = {
         mailLead: "Sie können uns auch eine E-Mail schreiben:",
       },
       backLink: "Zurück zum Anfrageformular",
+    },
+    shortEnquiry: {
+      labels: { occasion: "Anlass", date: "Datum oder Zeitraum", place: "Ort", email: "E-Mail" },
+      occasionPrompt: "Bitte wählen",
     },
     notFound: {
       title: `Seite nicht gefunden – ${siteConfig.name}`,

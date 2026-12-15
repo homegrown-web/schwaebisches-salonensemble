@@ -10,6 +10,7 @@ import Listen from "../components/Listen.astro";
 import Occasions from "../components/Occasions.astro";
 import Quotes from "../components/Quotes.astro";
 import References from "../components/References.astro";
+import ShortEnquiry from "../components/ShortEnquiry.astro";
 import { ui } from "../i18n/ui";
 import { siteConfig } from "../site.config";
 
@@ -22,16 +23,21 @@ async function load<C extends CollectionKey>(collection: C): Promise<CollectionE
   return entry.data;
 }
 
-const [hero, facts, occasions, quotes, listen, references, ensemble, enquiry] = await Promise.all([
-  load("hero"),
-  load("facts"),
-  load("occasions"),
-  load("quotes"),
-  load("listen"),
-  load("references"),
-  load("ensemble"),
-  load("enquiry"),
-]);
+const [hero, facts, occasions, quotes, shortEnquiry, listen, references, ensemble, enquiry] =
+  await Promise.all([
+    load("hero"),
+    load("facts"),
+    load("occasions"),
+    load("quotes"),
+    load("shortEnquiry"),
+    load("listen"),
+    load("references"),
+    load("ensemble"),
+    load("enquiry"),
+  ]);
+
+/** Occasion choices of both forms: slug as value, the card's kind as label. */
+const occasionOptions = occasions.occasions.map((o) => ({ value: o.slug, label: o.kind }));
 ---
 
 <Base lang={locale}>
@@ -39,12 +45,20 @@ const [hero, facts, occasions, quotes, listen, references, ensemble, enquiry] = 
   <FactBand facts={facts.facts} heading={ui[locale].factBand.heading} />
   <Occasions content={occasions} terms={ui[locale].occasions} />
   <Quotes content={quotes} />
+  <ShortEnquiry
+    content={shortEnquiry}
+    occasions={occasionOptions}
+    strings={ui[locale].shortEnquiry}
+    enquiryStrings={ui[locale].enquiry}
+    contactEmail={enquiry.contactEmail}
+    locale={locale}
+  />
   <Listen content={listen} strings={ui[locale].listen} />
   <References content={references} strings={ui[locale].references} />
   <Ensemble content={ensemble} strings={ui[locale].ensemble} />
   <EnquiryForm
     content={enquiry}
-    occasions={occasions.occasions.map((o) => ({ value: o.slug, label: o.kind }))}
+    occasions={occasionOptions}
     strings={ui[locale].enquiry}
     privacyLink={ui[locale].footer.privacy}
     privacyHref="/datenschutz/"

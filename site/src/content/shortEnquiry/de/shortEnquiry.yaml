@@ -1,0 +1,8 @@
+# Copied verbatim from the binding design (section #kurzanfrage); draft until an
+# ensemble author confirms. The design's field placeholders became the visible
+# labels, which are UI strings (src/i18n/ui.ts, issue #56).
+draft: true
+heading: "Termin schon im Blick?"
+intro: "Vier Felder genügen für die Verfügbarkeitsprüfung. Alles Weitere klären wir in der Antwort — mit Besetzungs- und Programmvorschlag und Festpreis."
+submit: "Verfügbarkeit prüfen"
+note: "Unverbindlich. Antwort innerhalb von drei Werktagen, auch wenn der Termin schon belegt ist."
