@@ -3,7 +3,9 @@ import { glob } from "astro/loaders";
 import { buildEnvFrom } from "./build/placeholders";
 import { createEnsembleSchema } from "./schemas/ensemble";
 import { createFactsSchema } from "./schemas/facts";
+import { createFooterSchema } from "./schemas/footer";
 import { createHeroSchema } from "./schemas/hero";
+import { createLegalSchema } from "./schemas/legal";
 import { createListenSchema } from "./schemas/listen";
 import { createOccasionsSchema } from "./schemas/occasions";
 import { createQuotesSchema } from "./schemas/quotes";
@@ -46,4 +48,16 @@ const listen = defineCollection({
   schema: ({ image }) => createListenSchema(image, buildEnv),
 });
 
-export const collections = { hero, facts, occasions, quotes, listen, ensemble };
+/** Site footer: claim and photo credits, one entry per locale (`footer/<locale>/footer.yaml`). */
+const footer = defineCollection({
+  loader: glob({ pattern: "*/*.yaml", base: "./src/content/footer" }),
+  schema: createFooterSchema(),
+});
+
+/** Legal pages, one entry per page and locale (`legal/<locale>/impressum.yaml`, …). */
+const legal = defineCollection({
+  loader: glob({ pattern: "*/*.yaml", base: "./src/content/legal" }),
+  schema: createLegalSchema(buildEnv),
+});
+
+export const collections = { hero, facts, occasions, quotes, listen, ensemble, footer, legal };

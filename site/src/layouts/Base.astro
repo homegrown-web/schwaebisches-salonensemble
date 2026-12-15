@@ -1,5 +1,7 @@
 ---
 import { Font } from "astro:assets";
+import { getEntry } from "astro:content";
+import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import type { Locale } from "../i18n/ui";
 import { siteConfig } from "../site.config";
@@ -16,6 +18,8 @@ interface Props {
 }
 
 const { lang = siteConfig.defaultLocale, title = siteConfig.name } = Astro.props;
+const footer = await getEntry("footer", `${lang}/footer`);
+if (!footer) throw new Error(`Missing footer entry for locale "${lang}"`);
 // Developer comments stay out of the page.
 const tokens = tokensSource.replace(/\/\*[\s\S]*?\*\//g, "").trim();
 ---
@@ -32,8 +36,12 @@ const tokens = tokensSource.replace(/\/\*[\s\S]*?\*\//g, "").trim();
   </head>
   <body>
     <SiteHeader lang={lang} name={siteConfig.name} />
+    {/* Page chrome outside main, e.g. the home page's fixed enquiry bar: early in
+        the focus order, where it is visible, instead of after the content. */}
+    <slot name="before-main" />
     <main id="main" tabindex="-1">
       <slot />
     </main>
+    <SiteFooter lang={lang} name={siteConfig.name} content={footer.data} />
   </body>
 </html>

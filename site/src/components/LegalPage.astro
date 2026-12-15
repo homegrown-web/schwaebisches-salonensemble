@@ -1,0 +1,57 @@
+---
+/** A legal page from its `legal` entry (issue #57). */
+import { getEntry } from "astro:content";
+import Base from "../layouts/Base.astro";
+import type { Locale } from "../i18n/ui";
+import { siteConfig } from "../site.config";
+
+interface Props {
+  lang: Locale;
+  /** Entry name inside the locale folder, e.g. `impressum`. */
+  page: string;
+}
+
+const { lang, page } = Astro.props;
+const entry = await getEntry("legal", `${lang}/${page}`);
+if (!entry) throw new Error(`Missing legal entry "${page}" for locale "${lang}"`);
+const { title, sections } = entry.data;
+---
+
+<Base lang={lang} title={`${title} – ${siteConfig.name}`}>
+  <article class="legal">
+    <h1>{title}</h1>
+    {sections.map((section) => (
+      <section>
+        {section.heading && <h2>{section.heading}</h2>}
+        {section.paragraphs.map((paragraph) => (
+          <p>{paragraph}</p>
+        ))}
+      </section>
+    ))}
+  </article>
+</Base>
+
+<style>
+  .legal {
+    max-width: 40rem;
+    padding: clamp(20px, 4vw, 56px);
+  }
+
+  h1 {
+    margin: 0 0 14px;
+    font-size: clamp(1.75rem, 4vw, 2.75rem);
+    line-height: 1.12;
+  }
+
+  h2 {
+    margin: 28px 0 8px;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.375rem;
+    line-height: 1.25;
+  }
+
+  p {
+    margin: 0 0 12px;
+  }
+</style>

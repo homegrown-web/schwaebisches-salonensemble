@@ -1,0 +1,146 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import { a11yExceptions } from "../tests/a11y-exceptions";
+import { readEntry, text, type ContentEntry } from "../tests/content";
+import { ui } from "../src/i18n/ui";
+import { lowContrastText } from "./support/contrast";
+import { markBar } from "./support/enquiry-bar";
+
+const t = ui.de.header;
+const PAGES = ["/", "/impressum/", "/datenschutz/", "/404.html"];
+const LEGAL = [
+  { path: "/impressum/", file: "impressum" },
+  { path: "/datenschutz/", file: "datenschutz" },
+];
+const norm = (s: string) => s.replace(/\s+/g, " ").trim();
+const footerEntry = () =>
+  readEntry(new URL("../src/content/footer/de/footer.yaml", import.meta.url));
+const legalEntry = (file: string) =>
+  readEntry(new URL(`../src/content/legal/de/${file}.yaml`, import.meta.url));
+
+interface Section {
+  heading?: string;
+  paragraphs: string[];
+}
+const sections = (e: ContentEntry) => e["sections"] as Section[];
+
+const footer = (page: Page) => page.getByRole("contentinfo");
+
+for (const path of PAGES) {
+  test.describe(`footer on ${path}`, () => {
+    test("one footer is the contentinfo landmark and comes after main (AC1)", async ({ page }) => {
+      await page.goto(path);
+      await expect(footer(page)).toHaveCount(1);
+      await expect(page.getByRole("contentinfo")).toHaveCount(1);
+      await expect(footer(page).getByRole("contentinfo")).toHaveCount(0);
+      const after = await footer(page).evaluate((f) => {
+        const main = document.querySelector("main");
+        return !!main && !!(main.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING);
+      });
+      expect(after).toBe(true);
+    });
+
+    test("own navigation name, section jump links, legal links, credits and claim (AC1)", async ({
+      page,
+    }) => {
+      await page.goto(path);
+      const headerHrefs = await page
+        .locator("header")
+        .getByRole("navigation", { name: t.navLabel })
+        .getByRole("link")
+        .evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+      const navs = footer(page).getByRole("navigation");
+      const count = await navs.count();
+      expect(count).toBeGreaterThan(0);
+      for (let i = 0; i < count; i++) {
+        const name = await navs.nth(i).evaluate((el) => el.getAttribute("aria-label"));
+        const labelled = await navs.nth(i).getAttribute("aria-labelledby");
+        expect(name || labelled).toBeTruthy();
+        expect(name).not.toBe(t.navLabel);
+      }
+      const hrefs = await footer(page)
+        .getByRole("link")
+        .evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+      for (const h of headerHrefs) expect(hrefs).toContain(h);
+      expect(hrefs).toContain("/impressum/");
+      expect(hrefs).toContain("/datenschutz/");
+
+      const content = norm((await footer(page).textContent()) ?? "");
+      const entry = footerEntry();
+      expect(content).toContain(norm(text(entry, "credits")));
+      for (const line of entry["claim"] as string[]) expect(content).toContain(norm(line));
+    });
+  });
+}
+
+test.describe("legal pages (AC2)", () => {
+  test("each has its own title, one h1 with the entry title and its paragraphs", async ({
+    page,
+  }) => {
+    const titles: string[] = [];
+    for (const { path, file } of LEGAL) {
+      await page.goto(path);
+      const entry = legalEntry(file);
+      titles.push(await page.title());
+      await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(text(entry, "title"));
+      const main = norm((await page.locator("main").textContent()) ?? "");
+      for (const s of sections(entry)) {
+        if (s.heading) expect(main).toContain(norm(s.heading));
+        for (const p of s.paragraphs) expect(main).toContain(norm(p));
+      }
+    }
+    expect(titles.every((x) => x.trim() !== "")).toBe(true);
+    await page.goto("/");
+    titles.push(await page.title());
+    expect(new Set(titles).size).toBe(titles.length);
+  });
+});
+
+for (const width of [390, 1280]) {
+  test.describe(`${width} px layout (AC5)`, () => {
+    for (const path of ["/", "/impressum/", "/datenschutz/"]) {
+      test(`${path}: no horizontal scrolling, 44 px links, axe, contrast`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 844 });
+        await page.goto(path);
+
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(overflow).toBeLessThanOrEqual(0);
+
+        const bar = path === "/" && width === 390 ? await markBar(page) : null;
+        const links = [footer(page).getByRole("link"), ...(bar ? [bar.bar.getByRole("link")] : [])];
+        for (const l of links) {
+          const boxes = await l.evaluateAll((as) =>
+            as.map((a) => {
+              const b = a.getBoundingClientRect();
+              return { href: a.getAttribute("href"), w: b.width, h: b.height };
+            }),
+          );
+          expect(boxes.length).toBeGreaterThan(0);
+          for (const b of boxes) {
+            expect(b.w, `width of ${b.href}`).toBeGreaterThanOrEqual(44);
+            expect(b.h, `height of ${b.href}`).toBeGreaterThanOrEqual(44);
+          }
+        }
+
+        const { violations } = await new AxeBuilder({ page })
+          .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+          .analyze();
+        const blocking = violations.filter(
+          (v) =>
+            (v.impact === "critical" || v.impact === "serious") &&
+            !a11yExceptions.some((e) => e.rule === v.id && e.page === path),
+        );
+        expect(blocking, `axe violations on ${path}`).toEqual([]);
+
+        const contrastScopes = [footer(page), ...(bar ? [bar.bar] : [])];
+        if (path !== "/") contrastScopes.push(page.locator("main"));
+        for (const scope of contrastScopes) {
+          expect(await lowContrastText(scope)).toEqual([]);
+        }
+      });
+    }
+  });
+}

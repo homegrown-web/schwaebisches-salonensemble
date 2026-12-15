@@ -14,7 +14,8 @@ for (const file of ["index.html", "404.html"]) {
       const headers = html.match(/<header[\s>]/g) ?? [];
       expect(headers).toHaveLength(1);
       expect(html.search(/<header[\s>]/)).toBeLessThan(html.search(/<main[\s>]/));
-      const navs = html.match(/<nav[^>]*>[\s\S]*?<\/nav>/g) ?? [];
+      const headerHtml = html.match(/<header[\s\S]*?<\/header>/)?.[0] ?? "";
+      const navs = headerHtml.match(/<nav[^>]*>[\s\S]*?<\/nav>/g) ?? [];
       expect(navs).toHaveLength(1);
       expect(navs[0]).toContain(`aria-label="${t.navLabel}"`);
       const hrefs = [...navs[0]!.matchAll(/<a[^>]*\bhref="([^"]*)"/g)].map((m) => m[1]);
