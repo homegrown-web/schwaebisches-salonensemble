@@ -123,7 +123,22 @@ Für dieses Projekt nicht nötig, solange gitleaks grün ist.
 5. Nach dem DNS-Umzug: `dev.schwaebisches-salonensemble.com` als Custom Domain
    des Dev-Workers und als Access-Anwendung mit derselben Policy.
 6. Email Routing: Ensemble-Gmail und deine eigene Adresse als Ziel verifizieren.
-7. Turnstile: zwei Widgets (Produktions-Domain, Dev-Domain bzw. workers.dev).
+7. Worker-Secrets für das Anfrageformular (#54), je Worker einmal setzen,
+   sobald CI ihn zum ersten Mal deployt hat:
+   - `ENQUIRY_TO`: Empfänger der Anfragen. Muss als Zieladresse in Email
+     Routing verifiziert sein (Schritt 6). Für `salonensemble-dev` deine
+     eigene Adresse, für `salonensemble` die Ensemble-Gmail.
+   - `ENQUIRY_FROM`: Absender auf der eigenen Domain, z. B.
+     `anfrage@schwaebisches-salonensemble.com`. Erst nach dem DNS-Umzug
+     möglich, weil Email Routing für diese Domain aktiv sein muss.
+
+   Im Dashboard unter Workers → Worker wählen → Settings → Variables and
+   Secrets → Add, Typ „Secret“. Oder im Ordner `site/`:
+   `npx wrangler secret put ENQUIRY_TO --env dev` (Dev-Worker) bzw. ohne
+   `--env dev` (Produktion), ebenso für `ENQUIRY_FROM`. Die Werte gehören
+   weder ins Repo noch in GitHub; CI-Deployments lassen sie unverändert.
+   Fehlen sie, landet jede Anfrage auf der Fehlerseite. Turnstile ist
+   vorerst nicht vorgesehen (#54).
 
 ## 3. Core-Repo `homegrown-web/core` (erst Phase 5)
 
