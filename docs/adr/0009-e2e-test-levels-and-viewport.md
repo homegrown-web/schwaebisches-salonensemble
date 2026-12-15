@@ -12,7 +12,8 @@ job that every PR and every push to `dev` waits for (issue #82).
 
 Much of it is duplicate work:
 
-- 11 section specs set 390 and 1280 px themselves with `setViewportSize`.
+- 12 section specs set 390 and 1280 px themselves (11 with
+  `setViewportSize`, `enquiry-bar` with `test.use({ viewport })`).
   Each width-specific test then runs in both width projects of an engine;
   the "390 px" test in a `desktop` project runs without touch or mobile
   emulation.
@@ -42,7 +43,10 @@ viewport through a shared preset. Playwright projects name the engine only.
 | **Structure** | DOM structure and content whose result cannot depend on the engine and is checked at one width: landmarks, order, headings, lists, attributes, labels, `noopener`, no `script` in an element, entry text rendered | Once, in Chromium. Tests carry the tag `@structure`; the `webkit` project skips them with `grepInvert: /@structure/`. They declare the `mobile` preset, unless the structure exists only at another width (then that preset, e.g. the header's five links at `desktop`). |
 | **Rendering** | Everything that can differ by engine or width: layout, overflow, visibility, computed style and tokens, sizes of targets, focus and keyboard, network requests, scrolling, contrast, axe   | In both engines, at each preset the test declares.                                                                                           |
 
-When a test is unsure between structure and rendering, it is rendering. A test that checks visibility (`checkVisibility()`, `toBeVisible`, focusability) is rendering.
+When a test is unsure between structure and rendering, it is rendering.
+A test that reads files but sits in a browser spec (`a11y.spec`'s checks of
+`dist`, `hero.spec`'s built image sizes) moves to an `*-dist.spec.ts` in its
+refactor, so it runs once; until then it stays where it is. A test that checks visibility (`checkVisibility()`, `toBeVisible`, focusability) is rendering.
 
 ### Viewport
 
@@ -58,7 +62,7 @@ When a test is unsure between structure and rendering, it is rendering. A test t
   at file or `describe` level. A test about both widths sits in one
   `describe` per preset, and the preset's name is part of the title.
 - Specs import `test` and `expect` from `site/e2e/support/test.ts`. Its
-  automatic fixture fails any test that uses `page` while
+  automatic fixture fails any test that uses `page` or `context` while
   `viewportPreset` is unset (no preset declared), with a message naming the presets. Files-level specs, which use
   no `page`, may keep importing from `@playwright/test`.
 - `setViewportSize` is no longer used for 390 or 1280 px. It stays allowed
@@ -137,7 +141,7 @@ R = rendering, F = files.
 | `hero.spec`                      | none      | S: order and texts, action target and arrow, no script; R: photo loading attributes and network, built image sizes (reads `dist`, could be F), layout and tokens, keyboard and 44 px                                                               | S at mobile; R both                               | b     |
 | `home.spec`                      | none      | S: German and title, no `/de/` route; R: tokens on `:root`, fonts, body font size (both tests)                                                                                                                                                     | S at mobile; R both                               | b     |
 | `listen-programmes-source.spec`  | none      | F                                                                                                                                                                                                                                                  | —                                                 | a     |
-| `listen-programmes.spec`         | 390, 1280 | S: group heading, items, no script; R: one column at 390 px, overflow and contrast per width                                                                                                                                                       | S at mobile; R both                               | c     |
+| `listen-programmes.spec`         | 390, 1280 | S at `desktop`: group heading, items, no script (its `goto` helper sets 1280 px today); R: one column at 390 px, overflow and contrast per width                                                                                                                                                       | S at desktop; R both                               | c     |
 | `listen.spec`                    | 390, 1280 | S: position, the button's name and text (AC2 second test), the link without JavaScript, the recordings, no script beyond the video; R: no request to YouTube before interaction, the swap to the iframe, the keyboard, overflow and contrast       | S at mobile; R both                               | c     |
 | `not-found-dist.spec`            | none      | F                                                                                                                                                                                                                                                  | —                                                 | a     |
 | `not-found.spec`                 | none      | R: all (status and page, script requests, Tab order, layout and tokens)                                                                                                                                                                            | both                                              | d     |

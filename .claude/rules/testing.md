@@ -58,7 +58,9 @@ page, and fails only when the promised behaviour breaks. Read by the `tester`
 - Viewport (ADR 0009): import `test` from `site/e2e/support/test.ts` and
   declare a preset from `site/e2e/support/viewport.ts`
   (`test.use(mobile)` / `test.use(desktop)`, one `describe` per preset for a
-  test about both widths). Never `setViewportSize` for 390 or 1280 px.
+  test about both widths). No `setViewportSize` for 390 or 1280 px; it stays allowed, with a comment,
+  for a width or a height the presets do not cover (e.g. a 900 px height an
+  assertion depends on).
   Being rolled out (follow-ups of #82); until a spec is moved, keep its style.
 - Before writing a helper (token probe, font probe, tab-to), look in
   `site/e2e/support/` and `site/tests/`; put new shared Playwright helpers in
