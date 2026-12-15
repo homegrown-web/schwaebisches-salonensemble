@@ -1,0 +1,119 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  /** Group heading and programmes of the locale's listen entry, in display order. */
+  programmes: CollectionEntry<"listen">["data"]["programmes"];
+}
+
+const { programmes } = Astro.props;
+---
+
+<div class="programmes">
+  <h3>{programmes.heading}</h3>
+  <ul class="grid">
+    {programmes.items.map((programme) => (
+      <li>
+        <h4>{programme.title}</h4>
+        <p class="description">{programme.description}</p>
+        <ul class="works">
+          {programme.works.map((work) => (
+            <li>
+              <span>{work.title}</span>
+              <span class="composer">{work.composer}</span>
+            </li>
+          ))}
+        </ul>
+        <p class="closing">{programme.closing}</p>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  /* Values from the binding design (design/salonensemble, #hoeren, lines 155–178). */
+  .programmes {
+    max-width: 1180px;
+    margin-top: clamp(32px, 4vw, 52px);
+  }
+
+  /* Styled like the design's eyebrow, but a real level-3 heading (issue #50, AC1). */
+  h3 {
+    margin: 0 0 18px;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  /* 1 px gaps on a tinted background draw the lines between the programmes. */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 1px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: color-mix(in srgb, var(--color-text) 14%, var(--color-page));
+    border: 1px solid color-mix(in srgb, var(--color-text) 14%, var(--color-page));
+  }
+
+  .grid > li {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    padding: clamp(20px, 2.4vw, 28px);
+    background: var(--color-page);
+    overflow-wrap: anywhere;
+  }
+
+  h4 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.3125rem, 2vw, 1.625rem);
+    font-weight: 400;
+    color: var(--color-accent);
+  }
+
+  /* The description keeps the design's 70 %. The design's 46 % misses 4.5:1
+     on page, so composer and closing line use 64 % (4.7:1) and the works
+     72 % instead of 64 %, keeping the hierarchy (as in the quotes section, #48). */
+  .description {
+    margin: 0;
+    font-size: 1rem;
+    color: color-mix(in srgb, var(--color-text) 70%, var(--color-page));
+  }
+
+  .works {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.9375rem;
+    color: color-mix(in srgb, var(--color-text) 72%, var(--color-page));
+  }
+
+  .works li {
+    display: flex;
+    gap: 10px;
+    justify-content: space-between;
+    padding-bottom: 5px;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);
+  }
+
+  .composer {
+    text-align: right;
+    white-space: nowrap;
+    color: color-mix(in srgb, var(--color-text) 64%, var(--color-page));
+  }
+
+  .closing {
+    margin: 0;
+    font-size: 0.875rem;
+    color: color-mix(in srgb, var(--color-text) 64%, var(--color-page));
+  }
+</style>
