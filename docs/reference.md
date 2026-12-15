@@ -128,6 +128,19 @@ event list); the reusable CI workflow. Package name `@homegrown-web/core`.
   at the bottom (`scroll-padding-bottom`, `body` padding). It sits in the
   layout's `before-main` slot, early in the focus order, so keyboard focus
   never lands on it while it hides at the page end.
+- Collection `enquiry` (`site/src/content/enquiry/<locale>/enquiry.yaml`, schema
+  `site/src/schemas/enquiry.ts`, guarded against `[PLACEHOLDER]`): texts of
+  the section `#anfrage`, the last section of the home page (#55): intro,
+  reassurances, label, hint and placeholder per field, budget and line-up
+  labels keyed by the values in `site/worker/enquiry-options.ts`, and the
+  `contactEmail` the error page offers (`[PLACEHOLDER]` until the owner names
+  it). `EnquiryForm.astro` with `EnquiryField.astro` and `EnquiryChoice.astro`
+  (chips are real radios covering their label) posts to `/api/enquiry`
+  without JavaScript; `site/src/enquiry/enhance.ts` adds the error summary,
+  the inline confirmation and the `?anlass=` preselection, using only text
+  already in the HTML. Result pages `/anfrage/danke/` and `/anfrage/fehler/`
+  (`EnquiryResult.astro`) have no script. Label, hint and legend shade is
+  68 % of `--color-text` on surface; the design's 64 %, 52 % and 44 % miss 4.5:1.
 - No migration of the WordPress site: structure and texts come from this
   design only. The old site is backed up once (export, media, URL list) and
   is only a source for photos or audio the design refers to.
