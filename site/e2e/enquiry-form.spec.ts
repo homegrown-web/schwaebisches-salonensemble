@@ -263,19 +263,33 @@ test.describe("without JavaScript (AC3)", () => {
     await expect(form).toHaveAttribute("action", "/api/enquiry");
   });
 
-  test("submitting sends a POST and follows the redirect to the result page (AC3)", async ({
+  test("submitting sends one form-encoded POST as a top-level navigation (AC3)", async ({
     page,
   }) => {
-    const methods: string[] = [];
+    const posts: { navigation: boolean; contentType: string; body: string }[] = [];
     await page.route("**/api/enquiry", (route) => {
-      methods.push(route.request().method());
-      return route.fulfill({ status: 303, headers: { location: "/anfrage/danke/" } });
+      const request = route.request();
+      posts.push({
+        navigation: request.isNavigationRequest(),
+        contentType: request.headers()["content-type"] ?? "",
+        body: request.postData() ?? "",
+      });
+      return route.fulfill({
+        status: 200,
+        contentType: "text/html",
+        body: "<!doctype html><title>ok</title><p>ok</p>",
+      });
     });
     await page.goto("/");
-    await fillValid(page);
+    const values = await fillValid(page);
     await submit(page).click();
-    await page.waitForURL("**/anfrage/danke/");
-    expect(methods).toEqual(["POST"]);
+    await expect.poll(() => posts.length).toBe(1);
+    expect(posts[0]!.navigation).toBe(true);
+    expect(posts[0]!.contentType).toContain("application/x-www-form-urlencoded");
+    const params = new URLSearchParams(posts[0]!.body);
+    for (const name of ["occasion", "budget", "lineUp", ...TEXT_FIELDS]) {
+      expect(params.get(name), name).toBe(values[name as keyof typeof values]);
+    }
   });
 });
 
