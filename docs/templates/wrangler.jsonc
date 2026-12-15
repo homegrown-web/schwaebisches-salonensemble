@@ -16,9 +16,10 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    // "/api/*" only on sites with a form; add "/oauth/*" only on sites with a
-    // CMS (Sveltia login, ADR 0008). A site with neither needs no Worker.
-    "run_worker_first": ["/api/*"],
+    // "/api/*" only on sites with a form; "/oauth/*" only on sites with a CMS
+    // (Sveltia login, ADR 0008): remove what the site does not have. A site
+    // with neither needs no Worker.
+    "run_worker_first": ["/api/*", "/oauth/*"],
     "not_found_handling": "404-page"
   },
   // No fixed destination: recipient and sender are the Worker secrets
