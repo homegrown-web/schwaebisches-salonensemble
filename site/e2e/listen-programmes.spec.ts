@@ -78,17 +78,15 @@ test("group heading is a level-3 heading after the recordings (AC1)", async ({ p
   await expect(groupHeading(page)).toHaveCount(1);
   const e = entry();
   const after = await page.evaluate(
-    ({ heading, last }) => {
+    ({ heading }) => {
       const sec = document.querySelector("main section#hoeren")!;
       const h = [...sec.querySelectorAll("h3")].find(
         (x) => (x.textContent ?? "").replace(/\s+/g, " ").trim() === heading,
       )!;
-      const rec = [...sec.querySelectorAll("*")]
-        .filter((x) => (x.textContent ?? "").includes(last))
-        .pop()!;
+      const rec = [...sec.querySelectorAll("audio")].pop()!;
       return Boolean(rec.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING);
     },
-    { heading: e.heading, last: e.recordings[e.recordings.length - 1]! },
+    { heading: e.heading },
   );
   expect(after).toBe(true);
 });
