@@ -20,6 +20,8 @@ sites.
    locale. A site may stay monolingual.
 3. Accessibility target WCAG 2.2 AA. CI fails on axe `critical`/`serious`
    findings; documented exceptions are allowed. Token contrast is tested.
+   Where axe scans run: issue #83 and `docs/reference.md` (Accessibility);
+   in which engines and widths: ADR 0009.
 4. Form and UI patterns follow the KERN UX-Standard as a reference. KERN is
    not a dependency and its look is not adopted.
 

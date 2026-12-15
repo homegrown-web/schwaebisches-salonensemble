@@ -47,7 +47,8 @@ page, and fails only when the promised behaviour breaks. Read by the `tester`
 - Files in the build → `site/e2e/*-dist.spec.ts`; read files inside the test,
   not at module top level (a missing `dist` must fail that spec only, not the
   listing of every spec).
-- Browser (Playwright) only for rendering, layout, focus and network.
+- Browser (Playwright) only for what needs a rendered page: structure and
+  rendering checks (levels below); files are read without a page.
 - E2E levels (ADR 0009): **files** (`*-dist`, `*-source`: once, no page),
   **structure** (DOM structure and content that cannot depend on engine or
   width: tag `@structure`, runs once in Chromium at `mobile`), **rendering**

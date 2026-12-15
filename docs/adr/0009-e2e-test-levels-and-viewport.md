@@ -39,10 +39,10 @@ viewport through a shared preset. Playwright projects name the engine only.
 | Level         | What belongs here                                                                                                                                                                          | Where it runs                                                                                                                                |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Files**     | Checks of files in the build or the source: `*-dist.spec.ts`, `*-source.spec.ts`, and specs that read no page (`axe-source.spec.ts`)                                                       | Once, in the `chromium` project, without a page. The `webkit` project ignores these files through `testIgnore`.                              |
-| **Structure** | DOM structure and content whose result cannot depend on engine or width: landmarks, order, headings, lists, attributes, labels, `noopener`, no `script` in an element, entry text rendered | Once, in Chromium at the `mobile` preset. Tests carry the tag `@structure`; the `webkit` project skips them with `grepInvert: /@structure/`. |
+| **Structure** | DOM structure and content whose result cannot depend on the engine and is checked at one width: landmarks, order, headings, lists, attributes, labels, `noopener`, no `script` in an element, entry text rendered | Once, in Chromium. Tests carry the tag `@structure`; the `webkit` project skips them with `grepInvert: /@structure/`. They declare the `mobile` preset, unless the structure exists only at another width (then that preset, e.g. the header's five links at `desktop`). |
 | **Rendering** | Everything that can differ by engine or width: layout, overflow, visibility, computed style and tokens, sizes of targets, focus and keyboard, network requests, scrolling, contrast, axe   | In both engines, at each preset the test declares.                                                                                           |
 
-When a test is unsure between structure and rendering, it is rendering.
+When a test is unsure between structure and rendering, it is rendering. A test that checks visibility (`checkVisibility()`, `toBeVisible`, focusability) is rendering.
 
 ### Viewport
 
@@ -68,16 +68,20 @@ When a test is unsure between structure and rendering, it is rendering.
 ### Coverage
 
 No coverage is lost. Every engine × width combination that a test checks
-today is still checked:
+today is still checked, with the one exception named below:
 
 - Rendering tests that cover both widths today, through the two width
   projects or through their own `setViewportSize`, declare both presets
   and run in both engines.
 - Rendering tests that set one width themselves keep exactly that width,
-  in both engines.
+  in both engines. Structure tests that set one width themselves keep that
+  width as their preset.
 - Rendering tests that set no width today and whose result depends on it
   (`hero`, `home`, `not-found`) declare both presets.
 - `a11y.spec` scans every page at both presets in both engines.
+- One deliberate exception: the self-tests of the axe helper
+  (`axe-helper.spec`) run at `mobile` only, in both engines. They test the
+  helper, not a page, so the width adds nothing.
 - The axe scans of states after an interaction (`enquiry-form-states`,
   `enquiry-bar-states` and #91–#93) run in both engines, at every preset
   where the state exists. The enquiry bar exists at `mobile` only.
@@ -104,7 +108,8 @@ follows these rules:
 ## Inventory
 
 Every spec in `site/e2e` except `deployed/` and `smoke/`, as on `dev` on
-15 Dec 2026, plus `enquiry-bar-states` (#90). "Today" names the widths the
+15 Dec 2026 (27 files), plus `enquiry-bar-states` from #90 (PR #94), which
+is not on `dev` yet; group (d) includes it only if it has been merged by then. "Today" names the widths the
 spec sets itself; all specs also run in all four projects. S = structure,
 R = rendering, F = files.
 
@@ -114,10 +119,10 @@ R = rendering, F = files.
 | `axe-helper.spec`                | none      | R: both self-tests of the helper (`mobile` is enough, they test the helper, not the page)                                                                                                                                                          | mobile                                            | e     |
 | `axe-source.spec`                | none      | F                                                                                                                                                                                                                                                  | —                                                 | a     |
 | `enquiry-bar.spec`               | 390, 1280 | R: all (visibility while scrolling, focus, overflow; "no bar" at 1280 px and without JavaScript)                                                                                                                                                   | mobile; desktop for the "no bar at 1280 px" group | d     |
-| `enquiry-bar-states.spec` (#90)  | 390       | R: the scan of the shown bar                                                                                                                                                                                                                       | mobile                                            | d     |
+| `enquiry-bar-states.spec` (#90, PR #94, not on `dev` yet) | 390 | R: the scan of the shown bar                                                                                                                                                                                                                       | mobile                                            | d     |
 | `enquiry-form-dist.spec`         | none      | F                                                                                                                                                                                                                                                  | —                                                 | a     |
 | `enquiry-form-states.spec` (#87) | none      | R: both scans                                                                                                                                                                                                                                      | both                                              | e     |
-| `enquiry-form.spec`              | 390, 1280 | S: section position and form target, reassurances, the five field tests (AC2), plain POST form (AC3 first test), both preselection tests (AC5); R: the POST as navigation, the four validation tests and the confirmation (AC4), and AC6 per width | S at mobile; R both                               | e     |
+| `enquiry-form.spec`              | 390, 1280 | S: section position and form target, reassurances, three of the field tests (AC2: radio fieldsets, required marker, input types), plain POST form (AC3 first test), both preselection tests (AC5); R: "every other visible control has a visible label" and the honeypot test (AC2, they check visibility and focus), the POST as navigation, the four validation tests and the confirmation (AC4), and AC6 per width | S at mobile; R both                               | e     |
 | `ensemble.spec`                  | 390, 1280 | S: position, member list, link attributes, photo alt and the enquiry link, no script; R: overflow and 44 px, contrast                                                                                                                              | S at mobile; R both                               | b     |
 | `fact-band.spec`                 | 390, 1280 | S: position and hidden heading, list order, no script; R: viewport fit per width, contrast                                                                                                                                                         | S at mobile; R both                               | b     |
 | `fonts-dist.spec`                | none      | F                                                                                                                                                                                                                                                  | —                                                 | a     |
@@ -125,7 +130,7 @@ R = rendering, F = files.
 | `footer.spec`                    | 390, 1280 | S: both footer tests per page (landmark and order, navigation and links), legal pages; R: the layout tests per width                                                                                                                               | S at mobile; R both                               | d     |
 | `frame.spec`                     | 390, 1280 | S: position, description list, ordered steps, numbers hidden from AT, no script; R: overflow and contrast per width                                                                                                                                | S at mobile; R both                               | c     |
 | `header-dist.spec`               | none      | F                                                                                                                                                                                                                                                  | —                                                 | a     |
-| `header.spec`                    | 390, 1280 | S: nav order and wordmark target, no script; R: wordmark style, the 1280 px and 390 px layouts, skip link, sticky, outline and contrast, `/#top` target, focus under the header                                                                    | S at mobile; R both                               | d     |
+| `header.spec`                    | 390, 1280 | S at `desktop`: nav order and wordmark target (it sets 1280 px today; at 390 px four links are hidden); S at `mobile`: no script; R: wordmark style, the 1280 px and 390 px layouts, skip link, sticky, outline and contrast, `/#top` target, focus under the header                                                                    | S at desktop or mobile as noted; R both                               | d     |
 | `hero.spec`                      | none      | S: order and texts, action target and arrow, no script; R: photo loading attributes and network, built image sizes (reads `dist`, could be F), layout and tokens, keyboard and 44 px                                                               | S at mobile; R both                               | b     |
 | `home.spec`                      | none      | S: German and title, no `/de/` route; R: tokens on `:root`, fonts, body font size (both tests)                                                                                                                                                     | S at mobile; R both                               | b     |
 | `listen-programmes-source.spec`  | none      | F                                                                                                                                                                                                                                                  | —                                                 | a     |
@@ -169,7 +174,8 @@ its specs and carries the rules above.
 - Projects no longer double as widths, so a test title says which width
   it checks.
 - `site/scripts/screenshots.mjs` sets its own widths and is not affected.
-- Refactoring 26 locked specs takes four PRs with test-change approval.
+- Refactoring 18 locked browser specs (19 with `enquiry-bar-states`) takes
+  four PRs with test-change approval; the 9 Files specs need no change.
   The rules above keep them reviewable.
 
 ## Alternatives considered
