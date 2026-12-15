@@ -19,8 +19,8 @@ interface Props {
   options: readonly { value: string; label: string }[];
   /** Left-aligned, larger text (the occasions). */
   wide?: boolean;
-  /** Smallest chip width in px before the row wraps (design: 120–140 px). */
-  minChipWidth?: number;
+  /** Smallest chip width before the row wraps, from the design. */
+  minChipWidth?: 120 | 130 | 140;
 }
 
 const {
@@ -43,7 +43,7 @@ const id = `enquiry-${name}`;
     {required && <span class="marker">{marker}</span>}
     {hint && <span class="hint">{hint}</span>}
   </legend>
-  <div class:list={["chips", { wide }]} style={`--chip-min: ${minChipWidth}px`}>
+  <div class:list={["chips", `min-${minChipWidth}`, { wide }]}>
     {options.map((option) => (
       <label class="chip">
         <input type="radio" name={name} value={option.value} required={required} />
@@ -83,6 +83,19 @@ const id = `enquiry-${name}`;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(var(--chip-min), 1fr));
     gap: 10px;
+  }
+
+  /* Classes, not an inline style, so a strict CSP needs no 'unsafe-inline'. */
+  .min-120 {
+    --chip-min: 120px;
+  }
+
+  .min-130 {
+    --chip-min: 130px;
+  }
+
+  .min-140 {
+    --chip-min: 140px;
   }
 
   .chip {

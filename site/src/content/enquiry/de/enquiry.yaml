@@ -3,7 +3,8 @@
 # labels from the fields' placeholders („Name“, „E-Mail“), and the privacy note
 # lost „Die Datenschutzseite wird noch entworfen.“; the page shows a link
 # to the privacy page after it.
-# contactEmail is missing until the owner names it (decision on #55, 1B).
+# contactEmail stays [PLACEHOLDER] until the owner names the address; the
+# production build fails until then (decision on #55, 1B).
 draft: true
 eyebrow: "Anfrage"
 heading: "Angebot in"
