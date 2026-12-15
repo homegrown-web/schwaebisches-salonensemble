@@ -179,11 +179,15 @@ motif. Do not optimise it away.
 
 ## Placeholders
 
-`[PLACEHOLDER]` marks content that is still missing (CLAUDE.md). A schema
-wrapped in `guardPlaceholders(schema, buildEnv)` (`site/src/build/placeholders.ts`)
-rejects every string containing it, with its path, when `buildEnv` is
-`production`. The production deploy builds with `SITE_ENV=production`
-(`deploy-prod.yml`); every other build is `development` and allows it.
+`[PLACEHOLDER]` marks content that is still missing (CLAUDE.md). Every
+collection's schema comes from `collectionSchemas(buildEnv)`
+(`site/src/schemas/collections.ts`), which wraps it in
+`guardPlaceholders(schema, buildEnv)` (`site/src/build/placeholders.ts`):
+in `production` it rejects every string containing the marker, with its
+path. A new collection is added there; a unit test fails when a folder under
+`site/src/content/` has no guarded schema (#70). The production deploy
+builds with `SITE_ENV=production` (`deploy-prod.yml`); every other build is
+`development` and allows it.
 Astro caches validated entries in `site/node_modules/.astro/`: to check a
 production build locally, delete that folder first. CI starts without it.
 
@@ -411,7 +415,11 @@ the Worker runs first and no redirect rule applies.
 - `/.well-known/security.txt`.
 - There is no `_headers` file yet. The CSP added in phase 3 must allow
   `frame-src https://www.youtube-nocookie.com` for the video in `#hoeren`
-  (#49) and `media-src 'self'` for the recordings.
+  (#49) and `media-src 'self'` for the recordings. Its `Referrer-Policy`
+  must still send the origin cross-origin (`strict-origin-when-cross-origin`,
+  YouTube's recommendation; not `no-referrer` or `same-origin`): YouTube's
+  embedded player requires the `Referer` header and refuses to play without
+  it (#71).
 
 ## Quality gates (CI, required check `ci-ok`)
 

@@ -1,5 +1,5 @@
 ---
-import { getEntry } from "astro:content";
+import { getEntry, type CollectionEntry, type CollectionKey } from "astro:content";
 import Base from "../layouts/Base.astro";
 import EnquiryForm from "../components/EnquiryForm.astro";
 import Ensemble from "../components/Ensemble.astro";
@@ -13,32 +13,35 @@ import { ui } from "../i18n/ui";
 import { siteConfig } from "../site.config";
 
 const locale = siteConfig.defaultLocale;
-const hero = await getEntry("hero", `${locale}/hero`);
-if (!hero) throw new Error(`Missing hero entry for locale "${locale}"`);
-const facts = await getEntry("facts", `${locale}/facts`);
-if (!facts) throw new Error(`Missing facts entry for locale "${locale}"`);
-const occasions = await getEntry("occasions", `${locale}/occasions`);
-if (!occasions) throw new Error(`Missing occasions entry for locale "${locale}"`);
-const quotes = await getEntry("quotes", `${locale}/quotes`);
-if (!quotes) throw new Error(`Missing quotes entry for locale "${locale}"`);
-const listen = await getEntry("listen", `${locale}/listen`);
-if (!listen) throw new Error(`Missing listen entry for locale "${locale}"`);
-const ensemble = await getEntry("ensemble", `${locale}/ensemble`);
-if (!ensemble) throw new Error(`Missing ensemble entry for locale "${locale}"`);
-const enquiry = await getEntry("enquiry", `${locale}/enquiry`);
-if (!enquiry) throw new Error(`Missing enquiry entry for locale "${locale}"`);
+
+/** Data of the locale's entry of a home page collection; a missing entry fails the build. */
+async function load<C extends CollectionKey>(collection: C): Promise<CollectionEntry<C>["data"]> {
+  const entry = await getEntry(collection, `${locale}/${collection}`);
+  if (!entry) throw new Error(`Missing ${collection} entry for locale "${locale}"`);
+  return entry.data;
+}
+
+const [hero, facts, occasions, quotes, listen, ensemble, enquiry] = await Promise.all([
+  load("hero"),
+  load("facts"),
+  load("occasions"),
+  load("quotes"),
+  load("listen"),
+  load("ensemble"),
+  load("enquiry"),
+]);
 ---
 
 <Base lang={locale}>
-  <Hero hero={hero.data} wordmark={siteConfig.name} />
-  <FactBand facts={facts.data.facts} heading={ui[locale].factBand.heading} />
-  <Occasions content={occasions.data} terms={ui[locale].occasions} />
-  <Quotes content={quotes.data} />
-  <Listen content={listen.data} strings={ui[locale].listen} />
-  <Ensemble content={ensemble.data} strings={ui[locale].ensemble} />
+  <Hero hero={hero} wordmark={siteConfig.name} />
+  <FactBand facts={facts.facts} heading={ui[locale].factBand.heading} />
+  <Occasions content={occasions} terms={ui[locale].occasions} />
+  <Quotes content={quotes} />
+  <Listen content={listen} strings={ui[locale].listen} />
+  <Ensemble content={ensemble} strings={ui[locale].ensemble} />
   <EnquiryForm
-    content={enquiry.data}
-    occasions={occasions.data.occasions.map((o) => ({ value: o.slug, label: o.kind }))}
+    content={enquiry}
+    occasions={occasions.occasions.map((o) => ({ value: o.slug, label: o.kind }))}
     strings={ui[locale].enquiry}
     privacyLink={ui[locale].footer.privacy}
     privacyHref="/datenschutz/"

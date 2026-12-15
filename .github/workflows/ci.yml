@@ -18,19 +18,18 @@ concurrency:
 
 env:
   TZ: Europe/Berlin
-  FC_SEED: "20261211" # fixed fast-check seed in CI
 
 jobs:
   changes:
-    # Only PRs need it (mutation). On push/dispatch paths-filter would git-fetch
-    # without credentials (persist-credentials: false) and fail on a private repo.
+    # Only PRs need it (workflow lint, mutation, screenshots). On push/dispatch
+    # paths-filter would git-fetch without credentials (persist-credentials:
+    # false) and fail on a private repo.
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions: { contents: read, pull-requests: read }
     outputs:
       core: ${{ steps.filter.outputs.core }}
-      code: ${{ steps.filter.outputs.code }}
       site: ${{ steps.filter.outputs.site }}
       workflows: ${{ steps.filter.outputs.workflows }}
     steps:
@@ -47,10 +46,6 @@ jobs:
               - 'packages/core/**'
             workflows:
               - '.github/**'
-            code:
-              - '**'
-              - '!site/src/content/**'
-              - '!site/public/uploads/**'
 
   workflow-lint:
     # actionlint and zizmor on PRs that touch .github/** (part of ci-ok, #21).
@@ -141,13 +136,15 @@ jobs:
       - name: Changed-lines coverage (only new code is gated)
         if: github.event_name == 'pull_request'
         env: { BASE_REF: "${{ github.base_ref }}" }
+        # Worker: its routes plus the enquiry handler and schema it runs, which
+        # live in site/src/enquiry until the move to the core (#62, #71).
         run: |
           pipx run --spec diff-cover==12.0.0 diff-cover coverage/cobertura-coverage.xml \
             --compare-branch="origin/$BASE_REF" --fail-under=90 \
             --include 'packages/core/src/**'
           pipx run --spec diff-cover==12.0.0 diff-cover coverage/cobertura-coverage.xml \
             --compare-branch="origin/$BASE_REF" --fail-under=80 \
-            --include 'site/worker/**'
+            --include 'site/worker/**' 'site/src/enquiry/**'
 
   worker:
     runs-on: ubuntu-latest

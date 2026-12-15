@@ -14,7 +14,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { argv, cwd, stdout } from "node:process";
-import { fileURLToPath } from "node:url";
+import { isMain } from "./is-main.mjs";
 
 /** The only repository Claude may write to through the GitHub API. */
 export const REPO = "homegrown-web/schwaebisches-salonensemble";
@@ -287,7 +287,7 @@ function readCurrentBranch(cwd) {
   }
 }
 
-if (argv[1] && fileURLToPath(import.meta.url) === argv[1]) {
+if (isMain(import.meta.url, argv[1])) {
   /** @type {{ tool_input?: { command?: string }, cwd?: string }} */
   const input = JSON.parse(readFileSync(0, "utf8") || "{}");
   const command = input.tool_input?.command ?? "";

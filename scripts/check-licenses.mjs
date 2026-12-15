@@ -9,9 +9,9 @@
 // Input: `pnpm licenses list --prod --json` on stdin (keys = licence expressions).
 // Usage: pnpm -r licenses list --prod --json | node scripts/check-licenses.mjs
 
-import { readFileSync, realpathSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { argv, exit, stdin } from "node:process";
-import { fileURLToPath } from "node:url";
+import { isMain } from "./is-main.mjs";
 
 /** Blue Oak ratings we accept; "Lead" is permissive but legally unclear. */
 const ACCEPTED_RATINGS = new Set(["Model", "Gold", "Silver", "Bronze"]);
@@ -147,9 +147,9 @@ function isObject(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-// Run only when executed, not when imported. Compare real paths: a symlinked
-// checkout must not skip the check silently.
-if (argv[1] && realpathSync(fileURLToPath(import.meta.url)) === realpathSync(argv[1])) {
+// Run only when executed, not when imported; a symlinked checkout must not
+// skip the check silently (is-main.mjs).
+if (isMain(import.meta.url, argv[1])) {
   if (stdin.isTTY) {
     console.error("Usage: pnpm -r licenses list --prod --json | node scripts/check-licenses.mjs");
     exit(2);

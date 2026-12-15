@@ -8,7 +8,7 @@
 import { readdirSync, statSync } from "node:fs";
 import { extname, join, relative } from "node:path";
 import { argv, exit } from "node:process";
-import { fileURLToPath } from "node:url";
+import { isMain } from "./is-main.mjs";
 
 const KiB = 1024;
 const MiB = 1024 * KiB;
@@ -65,7 +65,7 @@ export function checkBudgets(distDir) {
   return violations;
 }
 
-if (argv[1] === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url, argv[1])) {
   const distDir = argv[2];
   if (!distDir) {
     console.error("Usage: node scripts/check-budgets.mjs <dist-dir>");

@@ -1,80 +1,44 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { buildEnvFrom } from "./build/placeholders";
-import { createEnquiryContentSchema } from "./schemas/enquiry";
-import { createEnsembleSchema } from "./schemas/ensemble";
-import { createFactsSchema } from "./schemas/facts";
-import { createFooterSchema } from "./schemas/footer";
-import { createHeroSchema } from "./schemas/hero";
-import { createLegalSchema } from "./schemas/legal";
-import { createListenSchema } from "./schemas/listen";
-import { createOccasionsSchema } from "./schemas/occasions";
-import { createQuotesSchema } from "./schemas/quotes";
+import { collectionSchemas } from "./schemas/collections";
 
-/** Hero of the home page, one entry per locale (`hero/<locale>/hero.yaml`). */
-const hero = defineCollection({
-  loader: glob({ pattern: "*/*.yaml", base: "./src/content/hero" }),
-  schema: ({ image }) => createHeroSchema(image),
-});
+/** Production builds (`SITE_ENV=production`) reject `[PLACEHOLDER]` values in every collection. */
+const schemas = collectionSchemas(buildEnvFrom(process.env));
 
-/** Fact band below the hero, one entry per locale (`facts/<locale>/facts.yaml`). */
-const facts = defineCollection({
-  loader: glob({ pattern: "*/*.yaml", base: "./src/content/facts" }),
-  schema: createFactsSchema(),
-});
-
-/** Occasions & prices section, one entry per locale (`occasions/<locale>/occasions.yaml`). */
-const occasions = defineCollection({
-  loader: glob({ pattern: "*/*.yaml", base: "./src/content/occasions" }),
-  schema: createOccasionsSchema(),
-});
-
-/** Quotes section „Stimmen“, one entry per locale (`quotes/<locale>/quotes.yaml`). */
-const quotes = defineCollection({
-  loader: glob({ pattern: "*/*.yaml", base: "./src/content/quotes" }),
-  schema: createQuotesSchema(),
-});
-/** Ensemble section with members, one entry per locale (`ensemble/<locale>/ensemble.yaml`). */
-const ensemble = defineCollection({
-  loader: glob({ pattern: "*/*.yaml", base: "./src/content/ensemble" }),
-  schema: ({ image }) => createEnsembleSchema(image),
-});
-
-/** Production builds (`SITE_ENV=production`) reject `[PLACEHOLDER]` values. */
-const buildEnv = buildEnvFrom(process.env);
-
-/** Listening section: video and recordings, one entry per locale (`listen/<locale>/listen.yaml`). */
-const listen = defineCollection({
-  loader: glob({ pattern: "*/*.yaml", base: "./src/content/listen" }),
-  schema: ({ image }) => createListenSchema(image, buildEnv),
-});
-
-/** Site footer: claim and photo credits, one entry per locale (`footer/<locale>/footer.yaml`). */
-const footer = defineCollection({
-  loader: glob({ pattern: "*/*.yaml", base: "./src/content/footer" }),
-  schema: createFooterSchema(),
-});
-
-/** Legal pages, one entry per page and locale (`legal/<locale>/impressum.yaml`, …). */
-const legal = defineCollection({
-  loader: glob({ pattern: "*/*.yaml", base: "./src/content/legal" }),
-  schema: createLegalSchema(buildEnv),
-});
-
-/** Enquiry section „Anfrage“ with the form's texts, one entry per locale (`enquiry/<locale>/enquiry.yaml`). */
-const enquiry = defineCollection({
-  loader: glob({ pattern: "*/*.yaml", base: "./src/content/enquiry" }),
-  schema: createEnquiryContentSchema(buildEnv),
-});
+/**
+ * Entries per locale: `src/content/<collection>/<locale>/*.yaml`, one per
+ * locale (`hero/de/hero.yaml`) or, for `legal`, one per page.
+ */
+const perLocale = (collection: keyof typeof schemas) =>
+  glob({ pattern: "*/*.yaml", base: `./src/content/${collection}` });
 
 export const collections = {
-  hero,
-  facts,
-  occasions,
-  quotes,
-  listen,
-  ensemble,
-  footer,
-  legal,
-  enquiry,
+  /** Hero of the home page. */
+  hero: defineCollection({
+    loader: perLocale("hero"),
+    schema: ({ image }) => schemas.hero(image),
+  }),
+  /** Fact band below the hero. */
+  facts: defineCollection({ loader: perLocale("facts"), schema: schemas.facts() }),
+  /** Occasions & prices section. */
+  occasions: defineCollection({ loader: perLocale("occasions"), schema: schemas.occasions() }),
+  /** Quotes section „Stimmen“. */
+  quotes: defineCollection({ loader: perLocale("quotes"), schema: schemas.quotes() }),
+  /** Listening section: video, recordings and programmes. */
+  listen: defineCollection({
+    loader: perLocale("listen"),
+    schema: ({ image }) => schemas.listen(image),
+  }),
+  /** Ensemble section with members. */
+  ensemble: defineCollection({
+    loader: perLocale("ensemble"),
+    schema: ({ image }) => schemas.ensemble(image),
+  }),
+  /** Site footer: claim and photo credits. */
+  footer: defineCollection({ loader: perLocale("footer"), schema: schemas.footer() }),
+  /** Legal pages (`legal/<locale>/impressum.yaml`, …). */
+  legal: defineCollection({ loader: perLocale("legal"), schema: schemas.legal() }),
+  /** Enquiry section „Anfrage“ with the form's texts. */
+  enquiry: defineCollection({ loader: perLocale("enquiry"), schema: schemas.enquiry() }),
 };

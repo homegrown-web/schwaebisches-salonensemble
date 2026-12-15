@@ -1,33 +1,58 @@
-// Skeleton for site/wrangler.jsonc — phase 1 fills in the real values.
+// Template for a new site's site/wrangler.jsonc; the Salonensemble's own file
+// is the reference. Keep the site's copy plain JSON (no comments, no trailing
+// commas) so tests can JSON.parse it (docs/reference.md, Repository layout).
 // Bindings and vars are NOT inherited by environments; repeat them under env.dev.
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "salonensemble",
+  "name": "<site>",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
+  "send_metrics": false,
+  "workers_dev": false, // production is served on the custom domain only
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  // Add after the DNS move to Cloudflare (go-live):
+  // "routes": [{ "pattern": "<domain>", "custom_domain": true }],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
+    // "/api/*" only on sites with a form; "/oauth/*" only on sites with a CMS
+    // (Sveltia login, ADR 0008): remove what the site does not have. A site
+    // with neither needs no Worker.
     "run_worker_first": ["/api/*", "/oauth/*"],
     "not_found_handling": "404-page"
   },
-  "workers_dev": false, // production is served on the custom domain only
-  "preview_urls": false,
-  // Add after the DNS move to Cloudflare (go-live, phase 4):
-  // "routes": [{ "pattern": "schwaebisches-salonensemble.com", "custom_domain": true }],
-  "send_email": [{ "name": "MAIL", "destination_address": "<verified-gmail-address>" }],
-  "vars": { "SITE_ENV": "production", "MAIL_SUBJECT_PREFIX": "" },
-  "observability": { "enabled": true },
+  // No fixed destination: recipient and sender are the Worker secrets
+  // ENQUIRY_TO and ENQUIRY_FROM, set per environment outside the repo (#54).
+  "send_email": [{ "name": "MAIL" }],
+  "ratelimits": [
+    {
+      "name": "ENQUIRY_RATE_LIMIT",
+      "namespace_id": "<unique per account and environment>",
+      "simple": { "limit": 5, "period": 60 }
+    }
+  ],
+  // SITE_ENV is a build-time variable (deploy-prod.yml), not a Worker var.
+  "vars": { "SUBJECT_PREFIX": "" },
 
   "env": {
     "dev": {
-      // Worker name becomes "salonensemble-dev". Protect the hostname and
+      // Worker name becomes "<site>-dev". Protect the hostname and
       // workers.dev with Cloudflare Access (named emails + CI service token).
       // Add after the DNS move; then protect the hostname with Access:
-      // "routes": [{ "pattern": "dev.schwaebisches-salonensemble.com", "custom_domain": true }],
+      // "routes": [{ "pattern": "dev.<domain>", "custom_domain": true }],
+      "name": "<site>-dev",
       "workers_dev": true, // until DNS moves to Cloudflare; Access-protected
-      "send_email": [{ "name": "MAIL", "destination_address": "<maintainer-verified-address>" }],
-      "vars": { "SITE_ENV": "dev", "MAIL_SUBJECT_PREFIX": "[DEV] " }
+      "send_email": [{ "name": "MAIL" }],
+      "ratelimits": [
+        {
+          "name": "ENQUIRY_RATE_LIMIT",
+          "namespace_id": "<another id than production>",
+          "simple": { "limit": 5, "period": 60 }
+        }
+      ],
+      // The dev Worker's ENQUIRY_TO secret is the maintainer's address.
+      "vars": { "SUBJECT_PREFIX": "[DEV] " }
     }
   }
 }

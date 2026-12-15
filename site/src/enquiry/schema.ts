@@ -21,7 +21,11 @@ export interface EnquiryOptions {
   readonly budgets: readonly string[];
   /** Line-up values. */
   readonly lineUps: readonly string[];
-  /** Locales the site serves; the enquiry names the visitor's locale. */
+  /**
+   * Locales the site serves; the enquiry names the visitor's locale. List the
+   * default locale first: the handler falls back to it for the result pages
+   * when a request has no valid locale.
+   */
   readonly locales: readonly string[];
 }
 
