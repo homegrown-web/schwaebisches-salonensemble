@@ -106,9 +106,9 @@ event list); the reusable CI workflow. Package name `@homegrown-web/core`.
   64 % and 52 % miss 4.5:1. The button label is full ivory, not 82 %.
   Below the recordings, `Programmes.astro` renders the entry's `programmes`
   (#50): a level-3 group heading styled as an eyebrow, then one card per
-  programme with a level-4 title, description, works and closing line. Works
-  are 72 %, composers and closing line 64 % of `--color-text` on page; the
-  design's 46 % misses 4.5:1.
+  programme with a level-4 title, description, works and closing line. The
+  description keeps the design's 70 %; works are 72 %, composers and closing
+  line 64 % of `--color-text` on page, because the design's 46 % misses 4.5:1.
 - No migration of the WordPress site: structure and texts come from this
   design only. The old site is backed up once (export, media, URL list) and
   is only a source for photos or audio the design refers to.

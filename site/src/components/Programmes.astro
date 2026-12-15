@@ -77,13 +77,13 @@ const { programmes } = Astro.props;
     color: var(--color-accent);
   }
 
-  /* The design's 70 %, 64 % and 46 % shades: 46 % misses 4.5:1 on page, so
-     composer and closing line use 64 % (4.7:1) and the works 72 %, keeping
-     the hierarchy (as in the quotes section, #48). */
+  /* The description keeps the design's 70 %. The design's 46 % misses 4.5:1
+     on page, so composer and closing line use 64 % (4.7:1) and the works
+     72 % instead of 64 %, keeping the hierarchy (as in the quotes section, #48). */
   .description {
     margin: 0;
     font-size: 1rem;
-    color: color-mix(in srgb, var(--color-text) 72%, var(--color-page));
+    color: color-mix(in srgb, var(--color-text) 70%, var(--color-page));
   }
 
   .works {
