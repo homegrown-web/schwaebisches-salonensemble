@@ -428,7 +428,10 @@ the Worker runs first and no redirect rule applies.
   must still send the origin cross-origin (`strict-origin-when-cross-origin`,
   YouTube's recommendation; not `no-referrer` or `same-origin`): YouTube's
   embedded player requires the `Referer` header and refuses to play without
-  it (#71).
+  it (#71). It must also allow inline style attributes (`style-src` with
+  `'unsafe-inline'`, or `style-src-attr`): the references photos set their
+  focal point with `style="object-position: …"` (#51) and fall back to the
+  centre without it.
 
 ## Quality gates (CI, required check `ci-ok`)
 
