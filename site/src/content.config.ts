@@ -30,6 +30,11 @@ export const collections = {
     loader: perLocale("listen"),
     schema: ({ image }) => schemas.listen(image),
   }),
+  /** References section „Referenzen“: photos and the list of past engagements. */
+  references: defineCollection({
+    loader: perLocale("references"),
+    schema: ({ image }) => schemas.references(image),
+  }),
   /** Ensemble section with members. */
   ensemble: defineCollection({
     loader: perLocale("ensemble"),

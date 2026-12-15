@@ -9,6 +9,7 @@ import MobileEnquiryBar from "../components/MobileEnquiryBar.astro";
 import Listen from "../components/Listen.astro";
 import Occasions from "../components/Occasions.astro";
 import Quotes from "../components/Quotes.astro";
+import References from "../components/References.astro";
 import { ui } from "../i18n/ui";
 import { siteConfig } from "../site.config";
 
@@ -21,12 +22,13 @@ async function load<C extends CollectionKey>(collection: C): Promise<CollectionE
   return entry.data;
 }
 
-const [hero, facts, occasions, quotes, listen, ensemble, enquiry] = await Promise.all([
+const [hero, facts, occasions, quotes, listen, references, ensemble, enquiry] = await Promise.all([
   load("hero"),
   load("facts"),
   load("occasions"),
   load("quotes"),
   load("listen"),
+  load("references"),
   load("ensemble"),
   load("enquiry"),
 ]);
@@ -38,6 +40,7 @@ const [hero, facts, occasions, quotes, listen, ensemble, enquiry] = await Promis
   <Occasions content={occasions} terms={ui[locale].occasions} />
   <Quotes content={quotes} />
   <Listen content={listen} strings={ui[locale].listen} />
+  <References content={references} strings={ui[locale].references} />
   <Ensemble content={ensemble} strings={ui[locale].ensemble} />
   <EnquiryForm
     content={enquiry}

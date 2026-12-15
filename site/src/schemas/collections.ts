@@ -9,6 +9,7 @@ import { createLegalSchema } from "./legal";
 import { createListenSchema } from "./listen";
 import { createOccasionsSchema } from "./occasions";
 import { createQuotesSchema } from "./quotes";
+import { createReferencesSchema } from "./references";
 
 /**
  * The schema of every content collection, keyed by its folder under
@@ -25,6 +26,7 @@ export function collectionSchemas(buildEnv: BuildEnv) {
     quotes: () => guard(createQuotesSchema()),
     // Guards itself: it also allows the placeholder where a file is still missing.
     listen: <I extends z.ZodType>(image: () => I) => createListenSchema(image, buildEnv),
+    references: <I extends z.ZodType>(image: () => I) => guard(createReferencesSchema(image)),
     ensemble: <I extends z.ZodType>(image: () => I) => guard(createEnsembleSchema(image)),
     footer: () => guard(createFooterSchema()),
     // Guards itself (#57).
