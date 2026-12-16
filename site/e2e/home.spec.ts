@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/test";
+import { desktop, mobile } from "./support/viewport";
 
 const TOKENS: Record<string, string> = {
   "--color-page": "#ffffff",
@@ -12,62 +13,76 @@ const TOKENS: Record<string, string> = {
   "--color-ivory": "#f0e7da",
 };
 
-test("home page is served as German with the site title", async ({ page }) => {
-  const response = await page.goto("/");
-  expect(response?.status()).toBe(200);
-  await expect(page.locator("html")).toHaveAttribute("lang", "de");
-  await expect(page).toHaveTitle("Schwäbisches Salonensemble");
-});
+test.describe("mobile", () => {
+  test.use(mobile);
 
-test("default locale has no /de/ route", async ({ request }) => {
-  const response = await request.get("/de/");
-  expect(response.status()).toBe(404);
-});
+  test(
+    "home page is served as German with the site title",
+    { tag: "@structure" },
+    async ({ page }) => {
+      const response = await page.goto("/");
+      expect(response?.status()).toBe(200);
+      await expect(page.locator("html")).toHaveAttribute("lang", "de");
+      await expect(page).toHaveTitle("Schwäbisches Salonensemble");
+    },
+  );
 
-test("design tokens are custom properties on :root", async ({ page }) => {
-  await page.goto("/");
-  const actual = await page.evaluate((names) => {
-    const style = getComputedStyle(document.documentElement);
-    return Object.fromEntries(
-      names.map((n) => [n, style.getPropertyValue(n).trim().toLowerCase()]),
-    );
-  }, Object.keys(TOKENS));
-  expect(actual).toEqual(TOKENS);
-});
-
-test("fonts are self-hosted", async ({ page }) => {
-  const requests: { url: string; type: string }[] = [];
-  page.on("request", (r) => requests.push({ url: r.url(), type: r.resourceType() }));
-  await page.goto("/", { waitUntil: "networkidle" });
-
-  const origin = new URL(page.url()).origin;
-  for (const { url, type } of requests) {
-    expect(url).not.toMatch(/fonts\.(googleapis|gstatic)\.com/);
-    if (type === "font") expect(new URL(url).origin).toBe(origin);
-  }
-
-  const fonts = await page.evaluate(() => {
-    const style = getComputedStyle(document.documentElement);
-    return {
-      display: style.getPropertyValue("--font-display"),
-      body: style.getPropertyValue("--font-body"),
-    };
+  test("default locale has no /de/ route", { tag: "@structure" }, async ({ request }) => {
+    const response = await request.get("/de/");
+    expect(response.status()).toBe(404);
   });
-  expect(fonts.display).toContain("Bodoni Moda");
-  expect(fonts.body).toContain("Jost");
 });
 
-test("body font size is 17px by default", async ({ page }) => {
-  await page.goto("/");
-  const size = await page.evaluate(() => getComputedStyle(document.body).fontSize);
-  expect(size).toBe("17px");
-});
+for (const preset of [mobile, desktop]) {
+  test.describe(preset.viewportPreset, () => {
+    test.use(preset);
 
-test("body font size follows the root font size", async ({ page }) => {
-  await page.goto("/");
-  const size = await page.evaluate(() => {
-    document.documentElement.style.fontSize = "20px";
-    return getComputedStyle(document.body).fontSize;
+    test("design tokens are custom properties on :root", async ({ page }) => {
+      await page.goto("/");
+      const actual = await page.evaluate((names) => {
+        const style = getComputedStyle(document.documentElement);
+        return Object.fromEntries(
+          names.map((n) => [n, style.getPropertyValue(n).trim().toLowerCase()]),
+        );
+      }, Object.keys(TOKENS));
+      expect(actual).toEqual(TOKENS);
+    });
+
+    test("fonts are self-hosted", async ({ page }) => {
+      const requests: { url: string; type: string }[] = [];
+      page.on("request", (r) => requests.push({ url: r.url(), type: r.resourceType() }));
+      await page.goto("/", { waitUntil: "networkidle" });
+
+      const origin = new URL(page.url()).origin;
+      for (const { url, type } of requests) {
+        expect(url).not.toMatch(/fonts\.(googleapis|gstatic)\.com/);
+        if (type === "font") expect(new URL(url).origin).toBe(origin);
+      }
+
+      const fonts = await page.evaluate(() => {
+        const style = getComputedStyle(document.documentElement);
+        return {
+          display: style.getPropertyValue("--font-display"),
+          body: style.getPropertyValue("--font-body"),
+        };
+      });
+      expect(fonts.display).toContain("Bodoni Moda");
+      expect(fonts.body).toContain("Jost");
+    });
+
+    test("body font size is 17px by default", async ({ page }) => {
+      await page.goto("/");
+      const size = await page.evaluate(() => getComputedStyle(document.body).fontSize);
+      expect(size).toBe("17px");
+    });
+
+    test("body font size follows the root font size", async ({ page }) => {
+      await page.goto("/");
+      const size = await page.evaluate(() => {
+        document.documentElement.style.fontSize = "20px";
+        return getComputedStyle(document.body).fontSize;
+      });
+      expect(size).toBe("21.25px");
+    });
   });
-  expect(size).toBe("21.25px");
-});
+}
