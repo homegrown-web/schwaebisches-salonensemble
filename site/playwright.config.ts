@@ -41,6 +41,10 @@ export const movedSpecs: readonly string[] = [
   "occasions.spec.ts",
   "quotes.spec.ts",
   "ensemble.spec.ts",
+  "listen.spec.ts",
+  "listen-programmes.spec.ts",
+  "references.spec.ts",
+  "frame.spec.ts",
 ];
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
