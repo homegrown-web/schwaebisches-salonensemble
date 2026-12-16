@@ -17,6 +17,22 @@ const desktop = { viewport: { width: 1280, height: 800 } };
 // Specs against a deployed site live in e2e/deployed and e2e/smoke.
 const remoteSpecs = /\/(deployed|smoke)\//;
 
+// ADR 0009, rolled out in #97–#101. Files specs read built or source files
+// and open no page: they run once, in `chromium`.
+const filesSpecs = /(-dist|-source)\.spec\.ts$|\/axe-source\.spec\.ts$/;
+
+/**
+ * Specs moved to ADR 0009 (presets from e2e/support/viewport.ts, `test`
+ * from e2e/support/test.ts), relative to e2e/. They run in the engine
+ * projects `chromium` and `webkit`; every other spec stays in the four width
+ * projects until its refactor issue moves it here. #101 removes this list
+ * together with the width projects.
+ */
+export const movedSpecs: readonly string[] = ["viewport-guard.spec.ts"];
+
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const moved = new RegExp(`/e2e/(${movedSpecs.map(escape).join("|") || "(?!)"})$`);
+
 export default defineConfig({
   testDir: "e2e",
   forbidOnly: CI,
@@ -45,27 +61,48 @@ export default defineConfig({
 });
 
 function localProjects(): Project[] {
+  // Width projects: today's setup for the specs not yet moved (ADR 0009).
+  const legacy = [remoteSpecs, filesSpecs, moved];
   return [
     {
-      name: "mobile",
+      // Engine project: Files specs and moved specs; the specs set the width.
+      name: "chromium",
+      testMatch: [filesSpecs, moved],
       testIgnore: remoteSpecs,
+      use: { ...devices["Desktop Chrome"], viewport: undefined, ...chromium },
+    },
+    ...(WEBKIT
+      ? [
+          {
+            // Engine project: moved specs only; structure checks run once, in chromium.
+            name: "webkit",
+            testMatch: moved,
+            testIgnore: [remoteSpecs, filesSpecs],
+            grepInvert: /@structure/,
+            use: { ...devices["Desktop Safari"], viewport: undefined },
+          },
+        ]
+      : []),
+    {
+      name: "mobile",
+      testIgnore: legacy,
       use: { ...devices["Desktop Chrome"], ...mobile, ...chromium },
     },
     {
       name: "desktop",
-      testIgnore: remoteSpecs,
+      testIgnore: legacy,
       use: { ...devices["Desktop Chrome"], ...desktop, ...chromium },
     },
     ...(WEBKIT
       ? [
           {
             name: "mobile-webkit",
-            testIgnore: remoteSpecs,
+            testIgnore: legacy,
             use: { ...devices["iPhone 15"] },
           },
           {
             name: "desktop-webkit",
-            testIgnore: remoteSpecs,
+            testIgnore: legacy,
             use: { ...devices["Desktop Safari"], ...desktop },
           },
         ]
