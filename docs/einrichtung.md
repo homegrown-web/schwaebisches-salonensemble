@@ -120,8 +120,14 @@ Für dieses Projekt nicht nötig, solange gitleaks grün ist.
    Abnahme-Team.
 4. Service Token anlegen (Zero Trust → Access → Service Auth) und in derselben
    Policy als „Service Auth“ erlauben. Client-ID und Secret ins Environment `dev`.
-5. Nach dem DNS-Umzug: `dev.schwaebisches-salonensemble.com` als Custom Domain
-   des Dev-Workers und als Access-Anwendung mit derselben Policy.
+5. Die Domains kommen aus `site/wrangler.jsonc` (`routes` mit
+   `custom_domain`): `schwaebisches-salonensemble.com` für den Worker
+   `salonensemble`, `dev.schwaebisches-salonensemble.com` für
+   `salonensemble-dev`. Nicht im Dashboard eintragen. Diese Konfiguration darf
+   erst deployt werden, wenn die Zone `schwaebisches-salonensemble.com` im
+   Konto des Ensembles existiert (DNS-Umzug), sonst schlägt jedes Deployment
+   fehl. Von Hand bleibt nur: `dev.schwaebisches-salonensemble.com` als
+   Access-Anwendung mit derselben Policy.
 6. Email Routing: Ensemble-Gmail und deine eigene Adresse als Ziel verifizieren.
 7. Worker-Secrets für das Anfrageformular (#54), je Worker einmal setzen,
    sobald CI ihn zum ersten Mal deployt hat:

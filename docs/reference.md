@@ -9,7 +9,7 @@ CLAUDE.md holds only the rules. This file holds the facts.
 | Framework | Astro 7, fully static output, no client framework |
 | Styling | Plain CSS with custom properties, component-scoped CSS. **No Tailwind.** |
 | Types | TypeScript `strict` + `noUncheckedIndexedAccess`; pinned to 6.0.x until `@astrojs/check` and `typescript-eslint` support 7 |
-| Hosting | Cloudflare Workers with Static Assets (not Pages); wrangler env `dev` = separate Worker; unknown paths get `404.html` with status 404 (`assets.not_found_handling: "404-page"`) |
+| Hosting | Cloudflare Workers with Static Assets (not Pages); wrangler env `dev` = separate Worker; unknown paths get `404.html` with status 404 (`assets.not_found_handling: "404-page"`); custom domains come from `routes` in `site/wrangler.jsonc` (main domain for production, `dev.` subdomain for `dev`) |
 | Worker | Runs only for `/api/*` (contact form) and, on sites with a CMS, `/oauth/*` (Sveltia login) via `assets.run_worker_first`; a site without a form needs no Worker (ADR 0008). This site: `/api/*` only. No other server code, no content API. Large downloads (Julia's press originals) come from a public R2 bucket on a subdomain, not through the Worker |
 | Deploy | GitHub Actions + Wrangler only |
 | CMS | Only on sites where editors maintain content regularly (Julia; ADR 0008). The Ensemble has none: authors send texts, development enters them verbatim through a PR. Where a CMS exists: Sveltia CMS at `/admin/` on production, GitHub backend, **writes to branch `dev`**; OAuth handled by the site Worker |
