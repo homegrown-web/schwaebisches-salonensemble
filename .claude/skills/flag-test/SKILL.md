@@ -13,7 +13,11 @@ special-case the implementation to satisfy it, and do not keep trying.
 3. Post that as a comment, starting with "Test dispute:":
    `gh api --method POST repos/{owner}/{repo}/issues/<n>/comments -F body=@/tmp/dispute.md`.
 4. Stop and tell me. I decide whether the test or the criterion changes.
-5. Only after my approval, the `tester` changes the test in its own commit
-   whose message ends with the trailer
-   `Test-Change-Approved: <link to the dispute comment>`. CI (`test-lock`)
-   fails any later change to a locked test file without it.
+5. Only after my approval, lift the lock for this one change:
+   `node scripts/test-change-approval.mjs approve <link to the dispute comment>`
+   (the local hook then lets test edits through; no other way around it).
+   The `tester` changes the test in its own commit whose message ends with
+   the trailer `Test-Change-Approved: <link to the dispute comment>`. CI
+   (`test-lock`) fails any later change to a locked test file without it.
+   Right after that commit, restore the lock:
+   `node scripts/test-change-approval.mjs release`.
