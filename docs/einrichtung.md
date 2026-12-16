@@ -114,7 +114,8 @@ Für dieses Projekt nicht nötig, solange gitleaks grün ist.
 1. API-Token mit der Vorlage „Edit Cloudflare Workers“, nur dieses Konto,
    mit Ablaufdatum. In beide GitHub-Environments eintragen.
 2. Zero Trust aktivieren (Free). One-time PIN als Login-Methode.
-3. Worker `salonensemble-dev` einmal deployen lassen (CI), dann unter
+3. Worker `salonensemble-dev` einmal deployen lassen (CI; erst wenn die Zone
+   existiert, siehe Schritt 5), dann unter
    Workers → `salonensemble-dev` → Settings → Domains & Routes → workers.dev
    „Enable Cloudflare Access“. Policy: deine Adresse plus die Adressen fürs
    Abnahme-Team.
