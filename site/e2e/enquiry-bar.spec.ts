@@ -1,12 +1,20 @@
-import { expect, test, type Page } from "@playwright/test";
-import { markBar, visibleBarLinks } from "./support/enquiry-bar";
+import type { Page } from "@playwright/test";
+import {
+  heroAction,
+  markBar,
+  scrollPastHeroAction,
+  scrollToY,
+  visibleBarLinks,
+} from "./support/enquiry-bar";
+import { expect, test } from "./support/test";
+import { desktop, mobile } from "./support/viewport";
 
 // Enquiry bar: #57 (bar on narrow screens), changed by #84 (bar only once the
 // hero's action has left the viewport).
 
-const MOBILE = { width: 390, height: 844 };
-
-const heroAction = (page: Page) => page.locator("#top [data-hero-action]");
+// Rendering tests (ADR 0009): the bar exists at the mobile preset only;
+// "no bar" is checked at desktop and at mobile without JavaScript.
+const MOBILE = mobile.viewport;
 
 const barOf = async (page: Page) => {
   await expect.poll(async () => (await visibleBarLinks(page)) > 0).toBe(true);
@@ -21,37 +29,14 @@ const settle = (page: Page) =>
     for (let i = 0; i < 5; i++) await new Promise<void>((r) => requestAnimationFrame(() => r()));
   });
 
-const scrollToY = (page: Page, y: number) =>
-  page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
-
-/**
- * Scrolls until the hero's action has just left the viewport (a small margin
- * past its bottom edge) and checks that neither the enquiry section nor the
- * footer is in view. Returns the scroll position reached.
- */
-const scrollPastHeroAction = async (page: Page): Promise<number> => {
-  const action = heroAction(page);
-  await expect(action).toHaveCount(1);
-  const y = await action.evaluate((el) => {
-    const bottom = el.getBoundingClientRect().bottom + window.scrollY;
-    return Math.ceil(bottom) + 24;
-  });
-  await scrollToY(page, y);
-  await expect(action).not.toBeInViewport();
-  await expect(page.getByRole("contentinfo")).not.toBeInViewport();
-  const section = page.locator("#anfrage");
-  if ((await section.count()) > 0) await expect(section).not.toBeInViewport();
-  return y;
-};
-
 const canFocus = (link: ReturnType<Page["locator"]>) =>
   link.evaluate((el) => {
     (el as HTMLElement).focus();
     return document.activeElement === el;
   });
 
-test.describe("enquiry bar at 390 px with JavaScript", () => {
-  test.use({ viewport: MOBILE });
+test.describe("enquiry bar at 390 px (mobile) with JavaScript", () => {
+  test.use(mobile);
 
   test("is hidden and unfocusable while the hero's action is in the viewport (#84 AC1)", async ({
     page,
@@ -187,8 +172,8 @@ test.describe("enquiry bar at 390 px with JavaScript", () => {
 });
 
 test.describe("no enquiry bar (#57 AC3, #84 AC3)", () => {
-  test.describe("at 1280 px with JavaScript", () => {
-    test.use({ viewport: { width: 1280, height: 800 } });
+  test.describe("at 1280 px (desktop) with JavaScript", () => {
+    test.use(desktop);
     test("no visible bar at the top or after scrolling", async ({ page }) => {
       await page.goto("/");
       expect(await visibleBarLinks(page)).toBe(0);
@@ -204,8 +189,8 @@ test.describe("no enquiry bar (#57 AC3, #84 AC3)", () => {
     });
   });
 
-  test.describe("at 390 px without JavaScript", () => {
-    test.use({ viewport: MOBILE, javaScriptEnabled: false });
+  test.describe("at 390 px (mobile) without JavaScript", () => {
+    test.use({ ...mobile, javaScriptEnabled: false });
     test("no visible bar", async ({ page }) => {
       await page.goto("/");
       expect(await visibleBarLinks(page)).toBe(0);
