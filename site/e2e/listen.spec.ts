@@ -31,8 +31,6 @@ const isGoogle = (url: string) => {
   }
 };
 
-// ADR 0009: structure tests run once, at mobile; rendering tests at both
-// presets, in both engines.
 test.use(mobile);
 
 test(

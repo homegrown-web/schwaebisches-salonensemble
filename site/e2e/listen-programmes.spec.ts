@@ -27,8 +27,6 @@ function entry() {
   };
 }
 
-// The width comes from the preset (ADR 0009); the structure tests ran at
-// 1280 px before, so they keep the desktop preset.
 const goto = async (page: Page) => {
   await page.goto("/");
 };
@@ -75,8 +73,7 @@ async function itemsInfo(page: Page) {
   );
 }
 
-// ADR 0009: structure tests run once, at desktop (their width before); rendering
-// tests at the width they check, in both engines.
+// The structure tests ran at 1280 px before #99, so they keep the desktop preset.
 test.use(desktop);
 
 test(
