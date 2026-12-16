@@ -149,9 +149,9 @@ describe("transition from the width projects (AC4)", () => {
 
   it("the width projects still run a spec not yet moved (AC4)", async () => {
     const { default: config, movedSpecs } = await loadConfig({ CI: "1" });
-    expect(movedSpecs).not.toContain("hero.spec.ts");
+    expect(movedSpecs).not.toContain("enquiry-form.spec.ts");
     for (const name of widthProjects) {
-      expect(runsFile(config, project(config, name), "hero.spec.ts"), name).toBe(true);
+      expect(runsFile(config, project(config, name), "enquiry-form.spec.ts"), name).toBe(true);
     }
   });
 });
