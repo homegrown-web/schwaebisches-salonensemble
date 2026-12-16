@@ -31,6 +31,7 @@ const filesSpecs = /(-dist|-source)\.spec\.ts$|\/axe-source\.spec\.ts$/;
 export const movedSpecs: readonly string[] = [
   "viewport-guard.spec.ts",
   "listen.spec.ts",
+  "listen-programmes.spec.ts",
 ];
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
