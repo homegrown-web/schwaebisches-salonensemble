@@ -401,6 +401,12 @@ the Worker runs first and no redirect rule applies.
   `@structure` and run once, in Chromium at `mobile` (or at the one other
   width the test checks today); rendering checks run in
   both engines.
+- Transition (#97 until #101): the engine projects `chromium` and `webkit`
+  exist next to the four width projects. `chromium` runs the Files specs
+  and the specs on `movedSpecs` in `site/playwright.config.ts`; `webkit`
+  runs the moved specs (CI, or `PW_WEBKIT=1`). Every other spec still runs
+  in `mobile`, `desktop`, `mobile-webkit` and `desktop-webkit`. Moving a
+  spec means adding it to `movedSpecs` in the same PR.
 - In CI: `forbidOnly`, 1 retry, 2 workers, reporters `github` + `html`
   (report uploaded only on failure, kept 7 days). `trace: 'on-first-retry'`:
   a flaky test leaves a trace in the report, a green run costs nothing.

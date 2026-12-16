@@ -68,9 +68,9 @@ refactor, so it runs once; until then it stays where it is. A test that checks v
 - `setViewportSize` is no longer used for 390 or 1280 px. It stays allowed
   for a width or a height the presets do not cover, with a comment why.
 - WebKit at the `mobile` preset runs WebKit's touch and mobile emulation at
-  390 px. Whether it also keeps the iPhone 15 user agent of today's
-  `mobile-webkit` project is settled in the config follow-up (a), by
-  checking that no spec depends on it.
+  390 px, without the iPhone 15 user agent of today's `mobile-webkit`
+  project: no spec reads the user agent or the project name (checked in
+  #97).
 
 ### Coverage
 
@@ -160,8 +160,12 @@ its specs and carries the rules above.
   `support/viewport.ts`; `support/test.ts` with the guard and its tests.
   The F specs need no change. Until (b)–(e) land, the guard must not fail
   the specs that are not moved yet: it is switched on per spec, by import,
-  and the last refactor issue makes the import mandatory (an
-  `axe-source`-like check or lint rule, decided in (a)).
+  and the last refactor issue makes the import mandatory. Decided in #97:
+  ESLint's core rule `no-restricted-imports` forbids importing `test` from
+  `@playwright/test` in `site/e2e/**/*.spec.ts`, except in the Files specs.
+  It needs no dependency, shows in the editor, and does not match text.
+  During the rollout, the config's `movedSpecs` list sends a moved spec to
+  the engine projects; #101 removes the list with the width projects.
 - **(b)** `home`, `hero`, `fact-band`, `occasions`, `quotes`, `ensemble`.
 - **(c)** `listen`, `listen-programmes`, `references`, `frame`.
 - **(d)** `header`, `footer`, `not-found`, `enquiry-bar`,
