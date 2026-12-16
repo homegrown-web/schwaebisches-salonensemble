@@ -1,44 +1,30 @@
-import { expect, test } from "@playwright/test";
-import { existsSync, readdirSync } from "node:fs";
-import { join, relative, sep } from "node:path";
+import { existsSync } from "node:fs";
 import { expectNoAxeViolations } from "./support/axe";
+import { dist, htmlFiles, toPath } from "./support/built-pages";
+import { test } from "./support/test";
+import { desktop, mobile } from "./support/viewport";
 
 // The page gate: every built page in every locale, in its initial state.
 // States after an interaction are scanned in their section's spec.
-const dist = join(import.meta.dirname, "..", "dist");
+// Without a build this file has no tests; a11y-dist.spec.ts then fails.
 
-function htmlFiles(dir: string): string[] {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const full = join(dir, entry.name);
-    return entry.isDirectory() ? htmlFiles(full) : entry.name.endsWith(".html") ? [full] : [];
-  });
-}
-
-function toPath(file: string): string {
-  const rel = relative(dist, file).split(sep).join("/");
-  if (rel === "index.html") return "/";
-  return "/" + rel.replace(/(^|\/)index\.html$/, "$1").replace(/\.html$/, "");
-}
-
-if (!existsSync(dist)) {
-  test("built site exists for the a11y gate (AC4)", { tag: "@a11y" }, () => {
-    expect(existsSync(dist), `no build at ${dist}; run "pnpm build" first`).toBe(true);
-  });
-} else {
+if (existsSync(dist)) {
   const paths = htmlFiles(dist).map(toPath).sort();
 
-  test("the a11y gate includes the start page (AC4)", { tag: "@a11y" }, () => {
-    expect(paths).toContain("/");
-  });
+  for (const preset of [mobile, desktop]) {
+    test.describe(preset.viewportPreset, () => {
+      test.use(preset);
 
-  for (const path of paths) {
-    test(
-      `${path} has no critical or serious axe violations (AC4)`,
-      { tag: "@a11y" },
-      async ({ page }) => {
-        await page.goto(path);
-        await expectNoAxeViolations(page);
-      },
-    );
+      for (const path of paths) {
+        test(
+          `${path} has no critical or serious axe violations (AC4)`,
+          { tag: "@a11y" },
+          async ({ page }) => {
+            await page.goto(path);
+            await expectNoAxeViolations(page);
+          },
+        );
+      }
+    });
   }
 }
