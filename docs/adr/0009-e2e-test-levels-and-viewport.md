@@ -101,7 +101,8 @@ follows these rules:
 
 - Commits are `refactor(test):` and carry
   `Test-Change-Approved: <link to the refactor issue>`.
-- Every assertion stays verbatim. A test only moves: it gets the
+- Every assertion stays verbatim. A test only moves (or, if it is an
+  exact duplicate, is deleted, see below): it gets the
   `@structure` tag, a preset instead of `setViewportSize`, a `describe` per
   preset, a new import of `test`, or a new file. Titles may gain the
   preset's name. Unrolling a loop over widths into one `describe` per
