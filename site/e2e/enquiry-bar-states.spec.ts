@@ -7,7 +7,6 @@ import { mobile } from "./support/viewport";
 // at load (#84), so the page gate (a11y.spec.ts) never sees it; this spec
 // scans the state after the hero's action has scrolled out.
 
-// Rendering (ADR 0009): the bar exists at the mobile preset only.
 test.describe("enquiry bar at 390 px (mobile) with JavaScript, once shown", () => {
   test.use(mobile);
 

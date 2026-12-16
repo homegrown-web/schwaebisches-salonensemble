@@ -12,8 +12,7 @@ import { desktop, mobile } from "./support/viewport";
 // Enquiry bar: #57 (bar on narrow screens), changed by #84 (bar only once the
 // hero's action has left the viewport).
 
-// Rendering tests (ADR 0009): the bar exists at the mobile preset only;
-// "no bar" is checked at desktop and at mobile without JavaScript.
+// The bar exists at mobile only; "no bar" is checked at desktop and without JavaScript.
 const MOBILE = mobile.viewport;
 
 const barOf = async (page: Page) => {

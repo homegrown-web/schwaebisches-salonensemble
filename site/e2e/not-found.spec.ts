@@ -4,7 +4,6 @@ import { desktop, mobile } from "./support/viewport";
 
 const MISSING = "/gibt-es-nicht/";
 
-// Structure (ADR 0009): status and heading cannot depend on engine or width.
 test.describe("mobile", () => {
   test.use(mobile);
 
@@ -19,7 +18,6 @@ test.describe("mobile", () => {
   );
 });
 
-// Rendering (ADR 0009): requests, keyboard and layout, at both presets.
 for (const preset of [mobile, desktop]) {
   test.describe(preset.viewportPreset, () => {
     test.use(preset);
