@@ -1,8 +1,10 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { readEntry, text, type ContentEntry } from "../tests/content";
 import { ui } from "../src/i18n/ui";
 import { lowContrastText } from "./support/contrast";
 import { markBar } from "./support/enquiry-bar";
+import { expect, test } from "./support/test";
+import { desktop, mobile } from "./support/viewport";
 
 const t = ui.de.header;
 const PAGES = ["/", "/impressum/", "/datenschutz/", "/404.html"];
@@ -26,80 +28,103 @@ const footer = (page: Page) => page.getByRole("contentinfo");
 
 for (const path of PAGES) {
   test.describe(`footer on ${path}`, () => {
-    test("one footer is the contentinfo landmark and comes after main (AC1)", async ({ page }) => {
-      await page.goto(path);
-      await expect(footer(page)).toHaveCount(1);
-      await expect(page.getByRole("contentinfo")).toHaveCount(1);
-      await expect(footer(page).getByRole("contentinfo")).toHaveCount(0);
-      const after = await footer(page).evaluate((f) => {
-        const main = document.querySelector("main");
-        return !!main && !!(main.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING);
+    test.describe("mobile", () => {
+      test.use(mobile);
+
+      test(
+        "one footer is the contentinfo landmark and comes after main (AC1)",
+        { tag: "@structure" },
+        async ({ page }) => {
+          await page.goto(path);
+          await expect(footer(page)).toHaveCount(1);
+          await expect(page.getByRole("contentinfo")).toHaveCount(1);
+          await expect(footer(page).getByRole("contentinfo")).toHaveCount(0);
+          const after = await footer(page).evaluate((f) => {
+            const main = document.querySelector("main");
+            return !!main && !!(main.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING);
+          });
+          expect(after).toBe(true);
+        },
+      );
+    });
+
+    // Rendering (ADR 0009): the header links it compares against are the
+    // visible ones, four fewer at 390 px than at 1280 px.
+    for (const preset of [mobile, desktop]) {
+      test.describe(preset.viewportPreset, () => {
+        test.use(preset);
+
+        test("own navigation name, section jump links, legal links, credits and claim (AC1)", async ({
+          page,
+        }) => {
+          await page.goto(path);
+          const headerHrefs = await page
+            .locator("header")
+            .getByRole("navigation", { name: t.navLabel })
+            .getByRole("link")
+            .evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+          const navs = footer(page).getByRole("navigation");
+          const count = await navs.count();
+          expect(count).toBeGreaterThan(0);
+          for (let i = 0; i < count; i++) {
+            const name = await navs.nth(i).evaluate((el) => el.getAttribute("aria-label"));
+            const labelled = await navs.nth(i).getAttribute("aria-labelledby");
+            expect(name || labelled).toBeTruthy();
+            expect(name).not.toBe(t.navLabel);
+          }
+          const hrefs = await footer(page)
+            .getByRole("link")
+            .evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+          for (const h of headerHrefs) expect(hrefs).toContain(h);
+          expect(hrefs).toContain("/impressum/");
+          expect(hrefs).toContain("/datenschutz/");
+
+          const content = norm((await footer(page).textContent()) ?? "");
+          const entry = footerEntry();
+          expect(content).toContain(norm(text(entry, "credits")));
+          for (const line of entry["claim"] as string[]) expect(content).toContain(norm(line));
+        });
       });
-      expect(after).toBe(true);
-    });
-
-    test("own navigation name, section jump links, legal links, credits and claim (AC1)", async ({
-      page,
-    }) => {
-      await page.goto(path);
-      const headerHrefs = await page
-        .locator("header")
-        .getByRole("navigation", { name: t.navLabel })
-        .getByRole("link")
-        .evaluateAll((as) => as.map((a) => a.getAttribute("href")));
-      const navs = footer(page).getByRole("navigation");
-      const count = await navs.count();
-      expect(count).toBeGreaterThan(0);
-      for (let i = 0; i < count; i++) {
-        const name = await navs.nth(i).evaluate((el) => el.getAttribute("aria-label"));
-        const labelled = await navs.nth(i).getAttribute("aria-labelledby");
-        expect(name || labelled).toBeTruthy();
-        expect(name).not.toBe(t.navLabel);
-      }
-      const hrefs = await footer(page)
-        .getByRole("link")
-        .evaluateAll((as) => as.map((a) => a.getAttribute("href")));
-      for (const h of headerHrefs) expect(hrefs).toContain(h);
-      expect(hrefs).toContain("/impressum/");
-      expect(hrefs).toContain("/datenschutz/");
-
-      const content = norm((await footer(page).textContent()) ?? "");
-      const entry = footerEntry();
-      expect(content).toContain(norm(text(entry, "credits")));
-      for (const line of entry["claim"] as string[]) expect(content).toContain(norm(line));
-    });
+    }
   });
 }
 
 test.describe("legal pages (AC2)", () => {
-  test("each has its own title, one h1 with the entry title and its paragraphs", async ({
-    page,
-  }) => {
-    const titles: string[] = [];
-    for (const { path, file } of LEGAL) {
-      await page.goto(path);
-      const entry = legalEntry(file);
-      titles.push(await page.title());
-      await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText(text(entry, "title"));
-      const main = norm((await page.locator("main").textContent()) ?? "");
-      for (const s of sections(entry)) {
-        if (s.heading) expect(main).toContain(norm(s.heading));
-        for (const p of s.paragraphs) expect(main).toContain(norm(p));
+  test.use(mobile);
+
+  test(
+    "each has its own title, one h1 with the entry title and its paragraphs",
+    { tag: "@structure" },
+    async ({ page }) => {
+      const titles: string[] = [];
+      for (const { path, file } of LEGAL) {
+        await page.goto(path);
+        const entry = legalEntry(file);
+        titles.push(await page.title());
+        await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText(text(entry, "title"));
+        const main = norm((await page.locator("main").textContent()) ?? "");
+        for (const s of sections(entry)) {
+          if (s.heading) expect(main).toContain(norm(s.heading));
+          for (const p of s.paragraphs) expect(main).toContain(norm(p));
+        }
       }
-    }
-    expect(titles.every((x) => x.trim() !== "")).toBe(true);
-    await page.goto("/");
-    titles.push(await page.title());
-    expect(new Set(titles).size).toBe(titles.length);
-  });
+      expect(titles.every((x) => x.trim() !== "")).toBe(true);
+      await page.goto("/");
+      titles.push(await page.title());
+      expect(new Set(titles).size).toBe(titles.length);
+    },
+  );
 });
 
-for (const width of [390, 1280]) {
-  test.describe(`${width} px layout (AC5)`, () => {
+// Unrolled from a loop over 390 and 1280 px: each width is its preset.
+for (const preset of [mobile, desktop]) {
+  const width = preset.viewport.width;
+  test.describe(`${width} px layout (AC5), ${preset.viewportPreset}`, () => {
+    test.use(preset);
+
     for (const path of ["/", "/impressum/", "/datenschutz/"]) {
       test(`${path}: no horizontal scrolling, 44 px links, contrast`, async ({ page }) => {
-        await page.setViewportSize({ width, height: 844 });
         await page.goto(path);
 
         const overflow = await page.evaluate(
