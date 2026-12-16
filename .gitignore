@@ -18,6 +18,7 @@ screenshots/
 # Claude Code: personal settings and session state
 .claude/settings.local.json
 .claude/state/
+.claude/worktrees/
 
 # media that must not enter git
 *.wav
