@@ -1,4 +1,6 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
+import { expect, test } from "./support/test";
+import { desktop, mobile } from "./support/viewport";
 import { enquiryOptions } from "../worker/enquiry-options";
 import { readEntry } from "../tests/content";
 import { expectNoAxeViolations } from "./support/axe";
@@ -51,28 +53,34 @@ async function invalidNames(page: Page): Promise<string[]> {
   });
 }
 
-test(
-  "the state after submitting the empty form has no critical or serious axe violations (AC1, AC3)",
-  { tag: "@a11y" },
-  async ({ page }) => {
-    await page.goto("/");
-    await expect(formOf(page)).toHaveCount(1);
-    await submit(page).click();
-    await waitForFocusedSummary(page);
-    await expectNoAxeViolations(page);
-  },
-);
+for (const preset of [mobile, desktop]) {
+  test.describe(preset.viewportPreset, () => {
+    test.use(preset);
 
-test(
-  "the state with only an invalid email has no critical or serious axe violations and only the email is marked invalid (AC2, AC3)",
-  { tag: "@a11y" },
-  async ({ page }) => {
-    await page.goto("/");
-    await expect(formOf(page)).toHaveCount(1);
-    await fillAllButEmail(page);
-    await submit(page).click();
-    await waitForFocusedSummary(page);
-    expect(await invalidNames(page)).toEqual(["email"]);
-    await expectNoAxeViolations(page);
-  },
-);
+    test(
+      "the state after submitting the empty form has no critical or serious axe violations (AC1, AC3)",
+      { tag: "@a11y" },
+      async ({ page }) => {
+        await page.goto("/");
+        await expect(formOf(page)).toHaveCount(1);
+        await submit(page).click();
+        await waitForFocusedSummary(page);
+        await expectNoAxeViolations(page);
+      },
+    );
+
+    test(
+      "the state with only an invalid email has no critical or serious axe violations and only the email is marked invalid (AC2, AC3)",
+      { tag: "@a11y" },
+      async ({ page }) => {
+        await page.goto("/");
+        await expect(formOf(page)).toHaveCount(1);
+        await fillAllButEmail(page);
+        await submit(page).click();
+        await waitForFocusedSummary(page);
+        expect(await invalidNames(page)).toEqual(["email"]);
+        await expectNoAxeViolations(page);
+      },
+    );
+  });
+}
