@@ -16,7 +16,9 @@ Check, in this order, and quote file:line for every finding:
    issue? Quote each criterion and point to the code and the test that cover it.
 2. Tests: written at the agreed seams, asserting behaviour, not
    implementation, following `.claude/rules/testing.md`. Any deleted,
-   skipped or weakened assertion is BLOCKING. Tests changed after the
+   skipped or weakened assertion is BLOCKING, unless ADR 0009's refactor
+   rules allow the deletion (an exact duplicate) and the PR names the test
+   that still covers it. Tests changed after the
    `test(...)` commit are BLOCKING unless the commit carries
    `Test-Change-Approved: <link>` and the change matches what the link
    approved (CI job `test-lock` checks that the trailer exists). New
