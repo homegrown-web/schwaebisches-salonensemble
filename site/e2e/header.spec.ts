@@ -19,7 +19,7 @@ for (const path of PAGES) {
     test.describe("1280 px (desktop)", () => {
       test.use(desktop);
 
-      // Structure at desktop (ADR 0009): at 390 px four of the links are hidden.
+      // At desktop: at 390 px four of the links are hidden.
       test(
         "nav has the five links in order and the wordmark links to /#top (AC1-3)",
         { tag: "@structure" },
