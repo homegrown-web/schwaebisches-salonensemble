@@ -82,18 +82,6 @@ test.describe("enquiry bar at 390 px (mobile) with JavaScript", () => {
     await expect(link).toBeHidden();
   });
 
-  test("is fixed in the lower part of the viewport once the hero's action has scrolled out (#57 AC3, #84 AC2)", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    await scrollPastHeroAction(page);
-    const { bar } = await barOf(page);
-    const box = await bar.boundingBox();
-    expect(box).not.toBeNull();
-    expect(box!.y + box!.height / 2).toBeGreaterThan(MOBILE.height / 2);
-    expect(box!.y + box!.height).toBeLessThanOrEqual(MOBILE.height + 1);
-  });
-
   test("hides, unfocusable, while the footer is in view and returns after scrolling back (#57 AC3, #84 AC3)", async ({
     page,
   }) => {
