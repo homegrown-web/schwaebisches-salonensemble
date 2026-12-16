@@ -164,8 +164,8 @@ its specs and carries the rules above.
   ESLint's core rule `no-restricted-imports` forbids importing `test` from
   `@playwright/test` in `site/e2e/**/*.spec.ts`, except in the Files specs.
   It needs no dependency, shows in the editor, and does not match text.
-  During the rollout, the config's `movedSpecs` list sends a moved spec to
-  the engine projects; #101 removes the list with the width projects.
+  During the rollout, the config's `movedSpecs` list sent a moved spec to
+  the engine projects; #101 removed the list with the width projects.
 - **(b)** `home`, `hero`, `fact-band`, `occasions`, `quotes`, `ensemble`.
 - **(c)** `listen`, `listen-programmes`, `references`, `frame`.
 - **(d)** `header`, `footer`, `not-found`, `enquiry-bar`,
@@ -179,6 +179,8 @@ its specs and carries the rules above.
   instead of 828, mainly because structure and Files checks run once and
   no width-specific test runs twice per engine. The real number is
   measured in (a) and in each refactor PR, not promised here.
+  Measured after #101: 427 tests per CI run (259 `chromium`, 168
+  `webkit`), down from 828.
 - Every new spec picks a level and a preset; the guard catches a missing
   preset at once.
 - Projects no longer double as widths, so a test title says which width
