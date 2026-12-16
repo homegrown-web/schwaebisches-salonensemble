@@ -1,7 +1,10 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
+import { expect, test } from "./support/test";
+import { desktop, mobile } from "./support/viewport";
 import { enquiryOptions } from "../worker/enquiry-options";
 import { readEntry } from "../tests/content";
 import { expectNoAxeViolations } from "./support/axe";
+import { waitForFocusedSummary } from "./support/enquiry-form";
 
 // Axe scans of the enquiry form's client-side error states (issue #87).
 // The initial state is covered by the page gate (a11y.spec.ts); these tests
@@ -36,26 +39,6 @@ async function fillAllButEmail(page: Page): Promise<void> {
   for (const [name, value] of Object.entries(values)) await field(page, name).fill(value);
 }
 
-/**
- * Waits until the error summary has focus: the focused element (or an
- * ancestor of it) holds in-page links and lies outside the form.
- */
-async function waitForFocusedSummary(page: Page): Promise<void> {
-  await expect
-    .poll(
-      () =>
-        page.evaluate(() => {
-          const form = document.querySelector("main section#anfrage form");
-          let el: Element | null = document.activeElement;
-          if (!form || !el || el === document.body) return false;
-          while (el && !el.querySelector('a[href^="#"]')) el = el.parentElement;
-          return !!el && !el.contains(form) && !form.contains(el);
-        }),
-      { message: "the error summary has focus" },
-    )
-    .toBe(true);
-}
-
 /** Names of the fields marked aria-invalid (a fieldset counts for its radios). */
 async function invalidNames(page: Page): Promise<string[]> {
   return formOf(page).evaluate((form) => {
@@ -70,28 +53,34 @@ async function invalidNames(page: Page): Promise<string[]> {
   });
 }
 
-test(
-  "the state after submitting the empty form has no critical or serious axe violations (AC1, AC3)",
-  { tag: "@a11y" },
-  async ({ page }) => {
-    await page.goto("/");
-    await expect(formOf(page)).toHaveCount(1);
-    await submit(page).click();
-    await waitForFocusedSummary(page);
-    await expectNoAxeViolations(page);
-  },
-);
+for (const preset of [mobile, desktop]) {
+  test.describe(preset.viewportPreset, () => {
+    test.use(preset);
 
-test(
-  "the state with only an invalid email has no critical or serious axe violations and only the email is marked invalid (AC2, AC3)",
-  { tag: "@a11y" },
-  async ({ page }) => {
-    await page.goto("/");
-    await expect(formOf(page)).toHaveCount(1);
-    await fillAllButEmail(page);
-    await submit(page).click();
-    await waitForFocusedSummary(page);
-    expect(await invalidNames(page)).toEqual(["email"]);
-    await expectNoAxeViolations(page);
-  },
-);
+    test(
+      "the state after submitting the empty form has no critical or serious axe violations (AC1, AC3)",
+      { tag: "@a11y" },
+      async ({ page }) => {
+        await page.goto("/");
+        await expect(formOf(page)).toHaveCount(1);
+        await submit(page).click();
+        await waitForFocusedSummary(page);
+        await expectNoAxeViolations(page);
+      },
+    );
+
+    test(
+      "the state with only an invalid email has no critical or serious axe violations and only the email is marked invalid (AC2, AC3)",
+      { tag: "@a11y" },
+      async ({ page }) => {
+        await page.goto("/");
+        await expect(formOf(page)).toHaveCount(1);
+        await fillAllButEmail(page);
+        await submit(page).click();
+        await waitForFocusedSummary(page);
+        expect(await invalidNames(page)).toEqual(["email"]);
+        await expectNoAxeViolations(page);
+      },
+    );
+  });
+}

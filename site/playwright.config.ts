@@ -11,44 +11,14 @@ const BASE_URL = process.env["BASE_URL"];
 const executablePath = process.env["PW_CHROMIUM_PATH"];
 const chromium = executablePath ? { launchOptions: { executablePath } } : {};
 
-const mobile = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
-const desktop = { viewport: { width: 1280, height: 800 } };
+// Specs against a deployed site live in e2e/deployed and e2e/smoke;
+// e2e/fixtures holds inputs for nested runs, not tests of this run.
+const notLocalSpecs = /\/(deployed|smoke|fixtures)\//;
 
-// Specs against a deployed site live in e2e/deployed and e2e/smoke.
-const remoteSpecs = /\/(deployed|smoke)\//;
-
-// ADR 0009, rolled out in #97–#101. Files specs read built or source files
-// and open no page: they run once, in `chromium`.
+// ADR 0009: projects name the engine; each spec declares its width with a
+// preset from e2e/support/viewport.ts. Files specs read built or source
+// files and open no page: they run once, in `chromium`.
 const filesSpecs = /(-dist|-source)\.spec\.ts$|\/axe-source\.spec\.ts$/;
-
-/**
- * Specs moved to ADR 0009 (presets from e2e/support/viewport.ts, `test`
- * from e2e/support/test.ts), relative to e2e/. They run in the engine
- * projects `chromium` and `webkit`; every other spec stays in the four width
- * projects until its refactor issue moves it here. #101 removes this list
- * together with the width projects.
- */
-export const movedSpecs: readonly string[] = [
-  "viewport-guard.spec.ts",
-  "listen.spec.ts",
-  "listen-programmes.spec.ts",
-  "references.spec.ts",
-  "frame.spec.ts",
-  "home.spec.ts",
-  "hero.spec.ts",
-  "fact-band.spec.ts",
-  "occasions.spec.ts",
-  "quotes.spec.ts",
-  "ensemble.spec.ts",
-  "header.spec.ts",
-  "footer.spec.ts",
-  "not-found.spec.ts",
-  "enquiry-bar.spec.ts",
-  "enquiry-bar-states.spec.ts",
-];
-
-const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const moved = new RegExp(`/e2e/(${movedSpecs.map(escape).join("|") || "(?!)"})$`);
 
 export default defineConfig({
   testDir: "e2e",
@@ -78,49 +48,20 @@ export default defineConfig({
 });
 
 function localProjects(): Project[] {
-  // Width projects: today's setup for the specs not yet moved (ADR 0009).
-  const legacy = [remoteSpecs, filesSpecs, moved];
   return [
     {
-      // Engine project: Files specs and moved specs; the specs set the width.
       name: "chromium",
-      testMatch: [filesSpecs, moved],
-      testIgnore: remoteSpecs,
+      testIgnore: notLocalSpecs,
       use: { ...devices["Desktop Chrome"], viewport: undefined, ...chromium },
     },
     ...(WEBKIT
       ? [
           {
-            // Engine project: moved specs only; structure checks run once, in chromium.
+            // Structure checks run once, in chromium.
             name: "webkit",
-            testMatch: moved,
-            testIgnore: [remoteSpecs, filesSpecs],
+            testIgnore: [notLocalSpecs, filesSpecs],
             grepInvert: /@structure/,
             use: { ...devices["Desktop Safari"], viewport: undefined },
-          },
-        ]
-      : []),
-    {
-      name: "mobile",
-      testIgnore: legacy,
-      use: { ...devices["Desktop Chrome"], ...mobile, ...chromium },
-    },
-    {
-      name: "desktop",
-      testIgnore: legacy,
-      use: { ...devices["Desktop Chrome"], ...desktop, ...chromium },
-    },
-    ...(WEBKIT
-      ? [
-          {
-            name: "mobile-webkit",
-            testIgnore: legacy,
-            use: { ...devices["iPhone 15"] },
-          },
-          {
-            name: "desktop-webkit",
-            testIgnore: legacy,
-            use: { ...devices["Desktop Safari"], ...desktop },
           },
         ]
       : []),

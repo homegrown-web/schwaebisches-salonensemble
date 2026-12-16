@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { matchesGlob, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type {
@@ -11,13 +11,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 type Project = BaseProject<PlaywrightTestOptions, PlaywrightWorkerOptions>;
 
-// The transitional project setup of issue #97 (ADR 0009): engine-only
-// projects next to today's four width projects, with one list of moved specs.
+// The project setup of ADR 0009: engine-only projects (issue #97). Issue #101
+// (AC8) removed today's four width projects and the list of moved specs:
+// every local spec runs in the engine projects.
 
 const siteDir = fileURLToPath(new URL(".", import.meta.url));
 
 type Config = PlaywrightTestConfig & { projects: Project[] };
-type ConfigModule = { default: Config; movedSpecs: readonly string[] };
+type ConfigModule = { default: Config };
 
 async function loadConfig(env: Record<string, string | undefined>): Promise<ConfigModule> {
   vi.resetModules();
@@ -73,7 +74,30 @@ function grepMatches(pattern: RegExp | RegExp[] | undefined, title: string): boo
 }
 
 const filesSpecs = ["x-dist.spec.ts", "x-source.spec.ts", "axe-source.spec.ts"];
-const widthProjects = ["mobile", "desktop", "mobile-webkit", "desktop-webkit"];
+const remoteSpecs = ["deployed/x.spec.ts", "smoke/x.spec.ts"];
+
+/** Every spec in site/e2e outside deployed/ and smoke/, relative to e2e/. */
+function localSpecs(dir = resolve(siteDir, "e2e"), prefix = ""): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const rel = prefix + entry.name;
+    if (entry.isDirectory()) {
+      return ["deployed", "smoke"].includes(rel)
+        ? []
+        : localSpecs(resolve(dir, entry.name), `${rel}/`);
+    }
+    return entry.name.endsWith(".spec.ts") ? [rel] : [];
+  });
+}
+
+const isFilesSpec = (spec: string) =>
+  /(-dist|-source)\.spec\.ts$|(^|\/)axe-source\.spec\.ts$/.test(spec);
+
+/** Today's browser specs plus one a later feature might add. */
+function browserSpecs(): string[] {
+  const specs = localSpecs().filter((spec) => !isFilesSpec(spec));
+  expect(specs.length, "browser specs in site/e2e").toBeGreaterThan(0);
+  return [...specs, "a-new-section.spec.ts"];
+}
 
 describe("engine projects (AC3)", () => {
   it("the chromium and webkit projects exist and set no viewport (AC3)", async () => {
@@ -90,25 +114,6 @@ describe("engine projects (AC3)", () => {
     expect(names((await loadConfig({ CI: "1" })).default)).toContain("webkit");
   });
 
-  it("chromium runs the Files specs and every moved spec (AC3)", async () => {
-    const { default: config, movedSpecs } = await loadConfig({ CI: "1" });
-    const chromium = project(config, "chromium");
-    for (const spec of [...filesSpecs, ...movedSpecs]) {
-      expect(runsFile(config, chromium, spec), spec).toBe(true);
-    }
-  });
-
-  it("webkit runs the moved specs and ignores the Files specs (AC3)", async () => {
-    const { default: config, movedSpecs } = await loadConfig({ PW_WEBKIT: "1" });
-    const webkit = project(config, "webkit");
-    for (const spec of movedSpecs) {
-      expect(runsFile(config, webkit, spec), spec).toBe(true);
-    }
-    for (const spec of filesSpecs) {
-      expect(runsFile(config, webkit, spec), spec).toBe(false);
-    }
-  });
-
   it("webkit skips tests tagged @structure and chromium runs them (AC3)", async () => {
     const { default: config } = await loadConfig({ CI: "1" });
     const title = "lists the links in order @structure";
@@ -122,36 +127,48 @@ describe("engine projects (AC3)", () => {
   });
 });
 
-describe("transition from the width projects (AC4)", () => {
-  it("the moved specs are one exported list of existing spec files, including viewport-guard (AC4)", async () => {
-    const { movedSpecs } = await loadConfig({ CI: "1" });
-    expect(Array.isArray(movedSpecs)).toBe(true);
-    expect(movedSpecs).toContain("viewport-guard.spec.ts");
-    for (const spec of movedSpecs) {
-      expect(existsSync(resolve(siteDir, "e2e", spec)), spec).toBe(true);
-    }
+// Test-Change-Approved for #101: AC8 removes the width projects and the
+// list of moved specs, so the transition checks of #97 (AC4) are replaced.
+describe("engine projects only (#101 AC8)", () => {
+  it("only the engine projects exist locally: chromium, and webkit with CI or PW_WEBKIT=1 (#101 AC8)", async () => {
+    const names = (c: Config) => c.projects.map((p) => p.name).sort();
+    expect(names((await loadConfig({})).default)).toEqual(["chromium"]);
+    expect(names((await loadConfig({ PW_WEBKIT: "1" })).default)).toEqual(["chromium", "webkit"]);
+    expect(names((await loadConfig({ CI: "1" })).default)).toEqual(["chromium", "webkit"]);
   });
 
-  it("today's four width projects still exist (AC4)", async () => {
+  it("chromium runs every local browser spec, including one added later (#101 AC8)", async () => {
     const { default: config } = await loadConfig({ CI: "1" });
-    for (const name of widthProjects) project(config, name);
-  });
-
-  it("the width projects ignore the Files specs and the moved specs (AC4)", async () => {
-    const { default: config, movedSpecs } = await loadConfig({ CI: "1" });
-    for (const name of widthProjects) {
-      const p = project(config, name);
-      for (const spec of [...filesSpecs, ...movedSpecs]) {
-        expect(runsFile(config, p, spec), `${name}: ${spec}`).toBe(false);
-      }
+    const chromium = project(config, "chromium");
+    for (const spec of browserSpecs()) {
+      expect(runsFile(config, chromium, spec), spec).toBe(true);
     }
   });
 
-  it("the width projects still run a spec not yet moved (AC4)", async () => {
-    const { default: config, movedSpecs } = await loadConfig({ CI: "1" });
-    expect(movedSpecs).not.toContain("enquiry-form.spec.ts");
-    for (const name of widthProjects) {
-      expect(runsFile(config, project(config, name), "enquiry-form.spec.ts"), name).toBe(true);
+  it("webkit runs every local browser spec, including one added later (#101 AC8)", async () => {
+    const { default: config } = await loadConfig({ PW_WEBKIT: "1" });
+    const webkit = project(config, "webkit");
+    for (const spec of browserSpecs()) {
+      expect(runsFile(config, webkit, spec), spec).toBe(true);
+    }
+  });
+
+  it("the Files specs run in chromium only (#101 AC8)", async () => {
+    const { default: config } = await loadConfig({ CI: "1" });
+    const chromium = project(config, "chromium");
+    const webkit = project(config, "webkit");
+    for (const spec of [...filesSpecs, ...localSpecs().filter(isFilesSpec)]) {
+      expect(runsFile(config, chromium, spec), `chromium: ${spec}`).toBe(true);
+      expect(runsFile(config, webkit, spec), `webkit: ${spec}`).toBe(false);
+    }
+  });
+
+  it("the specs against a deployed site run in neither engine project (#101 AC8)", async () => {
+    const { default: config } = await loadConfig({ CI: "1" });
+    for (const name of ["chromium", "webkit"]) {
+      for (const spec of remoteSpecs) {
+        expect(runsFile(config, project(config, name), spec), `${name}: ${spec}`).toBe(false);
+      }
     }
   });
 });

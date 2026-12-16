@@ -134,7 +134,7 @@ R = rendering, F = files.
 | `enquiry-bar-states.spec` (#90) | 390 | R: the scan of the shown bar                                                                                                                                                                                                                       | mobile                                            | d     |
 | `enquiry-form-dist.spec`         | none      | F                                                                                                                                                                                                                                                  | —                                                 | a     |
 | `enquiry-form-states.spec` (#87) | none      | R: both scans                                                                                                                                                                                                                                      | both                                              | e     |
-| `enquiry-form.spec`              | 390, 1280 | S: section position and form target, reassurances, three of the field tests (AC2: radio fieldsets, required marker, input types), plain POST form (AC3 first test), both preselection tests (AC5); R: "every other visible control has a visible label" and the honeypot test (AC2, they check visibility and focus), the POST as navigation, the four validation tests and the confirmation (AC4), and AC6 per width | S at mobile; R both                               | e     |
+| `enquiry-form.spec`              | 390, 1280 | S: section position and form target, reassurances, three of the field tests (AC2: radio fieldsets, required marker, input types), plain POST form (AC3 first test); R: "every other visible control has a visible label" and the honeypot test (AC2, they check visibility and focus), the POST as navigation, both preselection tests (AC5, set by client-side JavaScript), the four validation tests and the confirmation (AC4), and AC6 per width | S at mobile; R both                               | e     |
 | `ensemble.spec`                  | 390, 1280 | S: position, member list, link attributes, photo alt and the enquiry link, no script; R: overflow and 44 px, contrast                                                                                                                              | S at mobile; R both                               | b     |
 | `fact-band.spec`                 | 390, 1280 | S: list order, no script; R: position and hidden heading (computed style and box), viewport fit per width, contrast                                                                                                                                                         | S at mobile; R both                               | b     |
 | `fonts-dist.spec`                | none      | F                                                                                                                                                                                                                                                  | —                                                 | a     |
@@ -170,8 +170,8 @@ its specs and carries the rules above.
   ESLint's core rule `no-restricted-imports` forbids importing `test` from
   `@playwright/test` in `site/e2e/**/*.spec.ts`, except in the Files specs.
   It needs no dependency, shows in the editor, and does not match text.
-  During the rollout, the config's `movedSpecs` list sends a moved spec to
-  the engine projects; #101 removes the list with the width projects.
+  During the rollout, the config's `movedSpecs` list sent a moved spec to
+  the engine projects; #101 removed the list with the width projects.
 - **(b)** `home`, `hero`, `fact-band`, `occasions`, `quotes`, `ensemble`.
 - **(c)** `listen`, `listen-programmes`, `references`, `frame`.
 - **(d)** `header`, `footer`, `not-found`, `enquiry-bar`,
@@ -185,6 +185,8 @@ its specs and carries the rules above.
   instead of 828, mainly because structure and Files checks run once and
   no width-specific test runs twice per engine. The real number is
   measured in (a) and in each refactor PR, not promised here.
+  Measured after #101: 437 tests per CI run (263 `chromium`, 174
+  `webkit`), down from 828.
 - Every new spec picks a level and a preset; the guard catches a missing
   preset at once.
 - Projects no longer double as widths, so a test title says which width
