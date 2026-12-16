@@ -126,6 +126,13 @@ for (const preset of [mobile, desktop]) {
     });
 
     test("hero layout and tokens (AC6)", async ({ page }) => {
+      if (preset.viewportPreset === "mobile") {
+        // A height the presets do not cover (ADR 0009): below about 686 px
+        // of height, 70vh falls under the hero's 480 px floor. This keeps
+        // the 659 px height of the iPhone 15 project this test ran in
+        // before #98.
+        await page.setViewportSize({ width: 390, height: 659 });
+      }
       await page.goto("/", { waitUntil: "networkidle" });
       const r = await page.evaluate(() => {
         const root = getComputedStyle(document.documentElement);
