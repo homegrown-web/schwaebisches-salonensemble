@@ -392,6 +392,15 @@ the Worker runs first and no redirect rule applies.
   CI additionally WebKit for the layout and navigation specs (iPhone Safari
   matters for this audience). Locally Chromium is enough (`PW_WEBKIT=1` to
   add WebKit).
+- Target state, ADR 0009 (being rolled out in the follow-ups of #82):
+  projects name the engine only (`chromium`, `webkit`); each browser test
+  declares its viewport with a preset from `site/e2e/support/viewport.ts`
+  (`mobile` 390×844 with touch, `desktop` 1280×800), and the fixture in
+  `site/e2e/support/test.ts` fails a test without one. Files checks
+  (`*-dist`, `*-source`) run once in `chromium`; structure checks carry
+  `@structure` and run once, in Chromium at `mobile` (or at the one other
+  width the test checks today); rendering checks run in
+  both engines.
 - In CI: `forbidOnly`, 1 retry, 2 workers, reporters `github` + `html`
   (report uploaded only on failure, kept 7 days). `trace: 'on-first-retry'`:
   a flaky test leaves a trace in the report, a green run costs nothing.

@@ -36,6 +36,8 @@ Evidence (see `docs/plan.md`, section "Belege zur Agentenstruktur"):
   plan's reasoning stays available for implementation).
 - Tester is a subagent that sees only the issue and the list of seams, may
   write only test files, and its tests are locked afterwards.
+  Refactoring locked e2e specs (moving tests between levels and viewport
+  presets, assertions verbatim): ADR 0009.
 - Reviewer is a read-only subagent briefed with issue number and branch only,
   never with the implementer's summary.
 - `/flag-test` gives the implementer an explicit way to dispute a test.

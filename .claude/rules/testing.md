@@ -47,7 +47,21 @@ page, and fails only when the promised behaviour breaks. Read by the `tester`
 - Files in the build → `site/e2e/*-dist.spec.ts`; read files inside the test,
   not at module top level (a missing `dist` must fail that spec only, not the
   listing of every spec).
-- Browser (Playwright) only for rendering, layout, focus and network.
+- Browser (Playwright) only for what needs a rendered page: structure and
+  rendering checks (levels below); files are read without a page.
+- E2E levels (ADR 0009): **files** (`*-dist`, `*-source`: once, no page),
+  **structure** (DOM structure and content that cannot depend on engine or
+  width: tag `@structure`, runs once in Chromium at `mobile`, or at the
+  one other width the test checks today, e.g. the header's five links at
+  `desktop`), **rendering**
+  (everything else: both engines). Unsure → rendering.
+- Viewport (ADR 0009): import `test` from `site/e2e/support/test.ts` and
+  declare a preset from `site/e2e/support/viewport.ts`
+  (`test.use(mobile)` / `test.use(desktop)`, one `describe` per preset for a
+  test about both widths). No `setViewportSize` for 390 or 1280 px; it stays allowed, with a comment,
+  for a width or a height the presets do not cover (e.g. a 900 px height an
+  assertion depends on).
+  Being rolled out (follow-ups of #82); until a spec is moved, keep its style.
 - Before writing a helper (token probe, font probe, tab-to), look in
   `site/e2e/support/` and `site/tests/`; put new shared Playwright helpers in
   `site/e2e/support/`.
