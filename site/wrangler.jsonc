@@ -6,6 +6,7 @@
   "send_metrics": false,
   "workers_dev": false,
   "preview_urls": false,
+  "routes": [{ "pattern": "schwaebisches-salonensemble.com", "custom_domain": true }],
   "observability": { "enabled": true },
   "assets": {
     "directory": "./dist",
@@ -26,6 +27,7 @@
     "dev": {
       "name": "salonensemble-dev",
       "workers_dev": true,
+      "routes": [{ "pattern": "dev.schwaebisches-salonensemble.com", "custom_domain": true }],
       "send_email": [{ "name": "MAIL" }],
       "ratelimits": [
         {
