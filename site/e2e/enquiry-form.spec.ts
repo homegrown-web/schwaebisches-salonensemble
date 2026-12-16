@@ -248,31 +248,6 @@ test.describe("mobile", () => {
       },
     );
   });
-
-  test.describe("preselecting the occasion (AC5)", () => {
-    test(
-      "?anlass=<slug> checks that occasion's radio and no other (AC5)",
-      { tag: "@structure" },
-      async ({ page }) => {
-        const list = occasions();
-        const chosen = list[1] ?? list[0]!;
-        await page.goto(`/?anlass=${chosen.slug}`);
-        await expect(radio(page, "occasion", chosen.slug)).toBeChecked();
-        await expect(
-          formOf(page).locator('input[type="radio"][name="occasion"]:checked'),
-        ).toHaveCount(1);
-      },
-    );
-
-    test("an unknown slug checks nothing (AC5)", { tag: "@structure" }, async ({ page }) => {
-      await page.goto("/?anlass=not-an-occasion");
-      const radios = formOf(page).locator('input[type="radio"][name="occasion"]');
-      expect(await radios.count()).toBeGreaterThan(0);
-      await expect(
-        formOf(page).locator('input[type="radio"][name="occasion"]:checked'),
-      ).toHaveCount(0);
-    });
-  });
 });
 
 // Rendering (ADR 0009): both engines, at both presets. The AC6 checks
@@ -356,6 +331,27 @@ for (const [preset, width] of [
         for (const name of ["occasion", "budget", "lineUp", ...TEXT_FIELDS]) {
           expect(params.get(name), name).toBe(values[name as keyof typeof values]);
         }
+      });
+    });
+
+    test.describe("preselecting the occasion (AC5)", () => {
+      test("?anlass=<slug> checks that occasion's radio and no other (AC5)", async ({ page }) => {
+        const list = occasions();
+        const chosen = list[1] ?? list[0]!;
+        await page.goto(`/?anlass=${chosen.slug}`);
+        await expect(radio(page, "occasion", chosen.slug)).toBeChecked();
+        await expect(
+          formOf(page).locator('input[type="radio"][name="occasion"]:checked'),
+        ).toHaveCount(1);
+      });
+
+      test("an unknown slug checks nothing (AC5)", async ({ page }) => {
+        await page.goto("/?anlass=not-an-occasion");
+        const radios = formOf(page).locator('input[type="radio"][name="occasion"]');
+        expect(await radios.count()).toBeGreaterThan(0);
+        await expect(
+          formOf(page).locator('input[type="radio"][name="occasion"]:checked'),
+        ).toHaveCount(0);
       });
     });
 
