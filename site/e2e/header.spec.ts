@@ -1,6 +1,8 @@
 import type { Page } from "@playwright/test";
 import { siteConfig } from "../src/site.config";
 import { ui } from "../src/i18n/ui";
+import { contrastOf } from "./support/contrast";
+import { tabTo } from "./support/keyboard";
 import { colorToken, fontToken } from "./support/tokens";
 import { expectNoScriptIn } from "./support/no-script";
 import { expect, test } from "./support/test";
@@ -10,7 +12,7 @@ const t = ui.de.header;
 const PAGES = ["/", "/404.html"];
 const HREFS = ["/#anlaesse", "/#hoeren", "/#referenzen", "/#ensemble", "/#anfrage"];
 
-const header = (page: Page) => page.locator("header").first();
+const header = (page: Page) => page.getByRole("banner");
 const nav = (page: Page) => header(page).getByRole("navigation", { name: t.navLabel });
 const enquiry = (page: Page) => nav(page).locator('a[href="/#anfrage"]');
 
@@ -25,7 +27,7 @@ for (const path of PAGES) {
         { tag: "@structure" },
         async ({ page }) => {
           await page.goto(path);
-          await expect(page.locator("header")).toHaveCount(1);
+          await expect(page.getByRole("banner")).toHaveCount(1);
           await expect(nav(page)).toHaveCount(1);
           const hrefs = await nav(page)
             .getByRole("link")
@@ -62,6 +64,37 @@ for (const path of PAGES) {
           true,
         );
       });
+
+      test("Tab from the skip link visits the header links left to right (#35 AC3)", async ({
+        page,
+      }) => {
+        await page.goto(path);
+        const banner = header(page);
+        await tabTo(page, page.getByRole("link", { name: t.skipLink, exact: true }));
+        const navHrefs = await nav(page)
+          .getByRole("link")
+          .evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+        expect(navHrefs).toHaveLength(5);
+        const visited: { href: string | null; x: number; inNav: boolean }[] = [];
+        for (let i = 0; i < 20; i++) {
+          await page.keyboard.press("Tab");
+          const focused = await banner.evaluate((h) => {
+            const a = document.activeElement;
+            if (!a || !h.contains(a)) return null;
+            return {
+              href: a.getAttribute("href"),
+              x: a.getBoundingClientRect().left,
+              inNav: !!a.closest("nav"),
+            };
+          });
+          if (!focused) break;
+          visited.push(focused);
+        }
+        expect(visited.filter((v) => v.inNav).map((v) => v.href)).toEqual(navHrefs);
+        for (let i = 1; i < visited.length; i++) {
+          expect(visited[i]!.x).toBeGreaterThan(visited[i - 1]!.x);
+        }
+      });
     });
 
     test.describe("390 px (mobile)", () => {
@@ -90,7 +123,7 @@ for (const path of PAGES) {
 
       test("header has no client JavaScript (AC8)", { tag: "@structure" }, async ({ page }) => {
         await page.goto(path);
-        await expectNoScriptIn(page.locator("header"));
+        await expectNoScriptIn(header(page));
       });
     });
 
@@ -132,7 +165,7 @@ for (const path of PAGES) {
             const b = el.getBoundingClientRect();
             const s = getComputedStyle(el);
             const offscreen = b.right <= 0 || b.bottom <= 0 || b.width <= 1 || b.height <= 1;
-            return offscreen || s.opacity === "0" || s.clip !== "auto";
+            return offscreen || s.opacity === "0" || s.getPropertyValue("clip") !== "auto";
           });
           expect(before).toBe(true);
           await page.keyboard.press("Tab");
@@ -183,36 +216,9 @@ for (const path of PAGES) {
             await page.keyboard.press("Tab");
             await expect(l).toBeFocused();
             const r = await l.evaluate((el) => {
-              const parse = (c: string) => {
-                const m = c.match(/[\d.]+/g)!.map(Number);
-                return { r: m[0]!, g: m[1]!, b: m[2]!, a: m[3] ?? 1 };
-              };
-              const over = (fg: ReturnType<typeof parse>, bg: ReturnType<typeof parse>) => ({
-                r: fg.r * fg.a + bg.r * (1 - fg.a),
-                g: fg.g * fg.a + bg.g * (1 - fg.a),
-                b: fg.b * fg.a + bg.b * (1 - fg.a),
-                a: 1,
-              });
-              const lum = (c: { r: number; g: number; b: number }) => {
-                const f = (v: number) => {
-                  const x = v / 255;
-                  return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
-                };
-                return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
-              };
-              const hdr = el.closest("header")!;
-              const page = parse(getComputedStyle(document.body).backgroundColor);
-              const pageBg =
-                page.a === 0
-                  ? { r: 255, g: 255, b: 255, a: 1 }
-                  : over(page, { r: 255, g: 255, b: 255, a: 1 });
-              const bg = over(parse(getComputedStyle(hdr).backgroundColor), pageBg);
-              const fg = over(parse(getComputedStyle(el).color), bg);
-              const [hi, lo] = [lum(fg), lum(bg)].sort((a, b) => b - a) as [number, number];
               const s = getComputedStyle(el);
               const box = el.getBoundingClientRect();
               return {
-                ratio: (hi + 0.05) / (lo + 0.05),
                 outlineStyle: s.outlineStyle,
                 outlineWidth: parseFloat(s.outlineWidth),
                 outlineColor: s.outlineColor,
@@ -220,12 +226,13 @@ for (const path of PAGES) {
                 h: box.height,
               };
             });
+            const ratio = await contrastOf(l);
             expect(r.outlineStyle).not.toBe("none");
             expect(r.outlineWidth).toBeGreaterThan(0);
             expect(r.outlineColor).toBe(accent);
             expect(r.w).toBeGreaterThanOrEqual(24);
             expect(r.h).toBeGreaterThanOrEqual(24);
-            expect(r.ratio).toBeGreaterThanOrEqual(4.5);
+            expect(ratio).toBeGreaterThanOrEqual(4.5);
           }
         });
       });
@@ -249,9 +256,9 @@ for (const preset of [mobile, desktop]) {
       });
       await page.getByRole("link", { name: siteConfig.name, exact: true }).click();
       await expect(page).toHaveURL(/#top$/);
-      const r = await page.evaluate(() => {
+      const r = await header(page).evaluate((banner) => {
         const target = document.getElementById("top")!.getBoundingClientRect();
-        const h = document.querySelector("header")!.getBoundingClientRect();
+        const h = banner.getBoundingClientRect();
         return { targetTop: target.top, headerBottom: h.bottom };
       });
       expect(r.targetTop).toBeGreaterThanOrEqual(r.headerBottom - 1);
@@ -271,9 +278,8 @@ for (const preset of [mobile, desktop]) {
       });
       for (let i = 0; i < 25; i++) {
         await page.keyboard.press("Tab");
-        const r = await page.evaluate(() => {
+        const r = await header(page).evaluate((h) => {
           const el = document.activeElement;
-          const h = document.querySelector("header");
           if (!el || !h || h.contains(el) || el === document.body) return null;
           return {
             top: el.getBoundingClientRect().top,
