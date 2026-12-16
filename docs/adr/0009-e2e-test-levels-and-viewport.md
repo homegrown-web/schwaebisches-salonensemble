@@ -185,7 +185,7 @@ its specs and carries the rules above.
   instead of 828, mainly because structure and Files checks run once and
   no width-specific test runs twice per engine. The real number is
   measured in (a) and in each refactor PR, not promised here.
-  Measured after #101: 427 tests per CI run (259 `chromium`, 168
+  Measured after #101: 431 tests per CI run (261 `chromium`, 170
   `webkit`), down from 828.
 - Every new spec picks a level and a preset; the guard catches a missing
   preset at once.
