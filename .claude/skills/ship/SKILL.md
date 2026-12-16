@@ -9,7 +9,8 @@ allowed-tools: Bash(git *) Bash(gh api *) Bash(pnpm verify) Bash(pnpm test *) Ba
 4. If `packages/core` has public API or behaviour changes, describe them for
    users of the package in the PR body (from phase 5, when Changesets is
    set up: `pnpm changeset`).
-5. Remove the test lock: `rm -f .claude/state/tests-locked`.
+5. Remove the test lock: `rm -f .claude/state/tests-locked`, and any
+   leftover approval token: `node scripts/test-change-approval.mjs release`.
 6. Push the branch. The guard hook lets pushes to work branches through
    without asking, so the confirmation is the calling skill's gate (GATE 4
    in `/feature`; none in `/small` and autopilot, where the PR is the gate).

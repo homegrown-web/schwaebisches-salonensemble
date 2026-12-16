@@ -11,7 +11,9 @@ for (const file of ["index.html", "404.html"]) {
   test.describe(`dist/${file} header`, () => {
     test("one header before main with one labelled nav and ordered links (AC1, AC2, AC7)", () => {
       const html = read(file);
-      const headers = html.match(/<header[\s>]/g) ?? [];
+      // Only a <header> outside <main> is a banner; a section's <header> is not.
+      const outsideMain = html.replace(/<main[\s>][\s\S]*<\/main>/, "<main></main>");
+      const headers = outsideMain.match(/<header[\s>]/g) ?? [];
       expect(headers).toHaveLength(1);
       expect(html.search(/<header[\s>]/)).toBeLessThan(html.search(/<main[\s>]/));
       const headerHtml = html.match(/<header[\s\S]*?<\/header>/)?.[0] ?? "";

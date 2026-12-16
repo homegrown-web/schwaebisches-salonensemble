@@ -2,6 +2,9 @@
 # PreToolUse guard for Edit/Write in the main session: once the tester has
 # committed failing tests (.claude/state/tests-locked exists), test files are
 # read-only until /ship removes the lock. Exit 2 blocks the tool call.
+# One owner-approved change (/flag-test step 5): while
+# .claude/state/test-change-approved holds the dispute link on its first
+# line (scripts/test-change-approval.mjs), test edits pass.
 set -uo pipefail
 
 project="${CLAUDE_PROJECT_DIR:-$(pwd)}"
@@ -14,6 +17,12 @@ fi
 
 file=$(jq -r '.tool_input.file_path // .tool_input.path // empty')
 rel="${file#"$project"/}"
+
+approved="$project/.claude/state/test-change-approved"
+dispute='^https://github\.com/homegrown-web/schwaebisches-salonensemble/issues/[0-9]+(#issuecomment-[0-9]+)?$'
+if [ -f "$approved" ] && [[ "$(head -n 1 "$approved")" =~ $dispute ]]; then
+  exit 0
+fi
 
 if [[ "$rel" =~ \.(test|spec)\.ts$ || "$rel" =~ (^|/)e2e/ || "$rel" =~ (^|/)fixtures/ ]]; then
   echo "Test files are locked after the red phase. If a test looks wrong, use /flag-test and stop instead of editing it." >&2

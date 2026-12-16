@@ -1,6 +1,6 @@
 # 0009 — E2E test levels and one place for the viewport
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-15
 
 ## Context
@@ -101,16 +101,22 @@ follows these rules:
 
 - Commits are `refactor(test):` and carry
   `Test-Change-Approved: <link to the refactor issue>`.
-- Every assertion stays verbatim. A test only moves: it gets the
+- Every assertion stays verbatim. A test only moves (or, if it is an
+  exact duplicate, is deleted, see below): it gets the
   `@structure` tag, a preset instead of `setViewportSize`, a `describe` per
   preset, a new import of `test`, or a new file. Titles may gain the
   preset's name. Unrolling a loop over widths into one `describe` per
   preset, with the loop body verbatim, counts as a move. The preset's
   height replaces the loop's height; where an assertion depends on the
   height, the test keeps that height with `setViewportSize` and a comment.
+- Only necessary tests are kept (maintainer, 16 Dec 2026). A test that
+  checks exactly what another test already checks, at the same level,
+  preset and engine, is deleted instead of moved. The deletion is its own
+  `refactor(test):` commit with the same trailer.
 - Each refactor PR lists every old test with where it runs now (level,
-  presets, engines). The reviewer checks that list against the diff and
-  treats a missing or changed assertion as BLOCKING.
+  presets, engines), or, for a deleted duplicate, which test still covers
+  it. The reviewer checks that list against the diff and treats a missing
+  or changed assertion without such an entry as BLOCKING.
 
 ## Inventory
 
@@ -133,7 +139,7 @@ R = rendering, F = files.
 | `fact-band.spec`                 | 390, 1280 | S: list order, no script; R: position and hidden heading (computed style and box), viewport fit per width, contrast                                                                                                                                                         | S at mobile; R both                               | b     |
 | `fonts-dist.spec`                | none      | F                                                                                                                                                                                                                                                  | —                                                 | a     |
 | `footer-dist.spec`               | none      | F                                                                                                                                                                                                                                                  | —                                                 | a     |
-| `footer.spec`                    | 390, 1280 | S: both footer tests per page (landmark and order, navigation and links), legal pages; R: the layout tests per width                                                                                                                               | S at mobile; R both                               | d     |
+| `footer.spec`                    | 390, 1280 | S: landmark and order per page, legal pages; R: navigation and links per page (it compares against the visible header links, four fewer at 390 px), the layout tests per width                                                          | S at mobile; R both                               | d     |
 | `frame.spec`                     | 390, 1280 | S: position, description list, ordered steps, numbers hidden from AT, no script; R: overflow and contrast per width                                                                                                                                | S at mobile; R both                               | c     |
 | `header-dist.spec`               | none      | F                                                                                                                                                                                                                                                  | —                                                 | a     |
 | `header.spec`                    | 390, 1280 | S at `desktop`: nav order and wordmark target (it sets 1280 px today; at 390 px four links are hidden); S at `mobile`: no script; R: wordmark style, the 1280 px and 390 px layouts, skip link, sticky, outline and contrast, `/#top` target, focus under the header                                                                    | S at desktop or mobile as noted; R both                               | d     |
@@ -143,7 +149,7 @@ R = rendering, F = files.
 | `listen-programmes.spec`         | 390, 1280 | S at `desktop`: group heading, items, no script (its `goto` helper sets 1280 px today); R: one column at 390 px, overflow and contrast per width                                                                                                                                                       | S at desktop; R both                               | c     |
 | `listen.spec`                    | 390, 1280 | S: position, the button's name and text (AC2 second test), the link without JavaScript, the recordings, no script beyond the video; R: no request to YouTube before interaction, the swap to the iframe, the keyboard, overflow and contrast       | S at mobile; R both                               | c     |
 | `not-found-dist.spec`            | none      | F                                                                                                                                                                                                                                                  | —                                                 | a     |
-| `not-found.spec`                 | none      | R: all (status and page, script requests, Tab order, layout and tokens)                                                                                                                                                                            | both                                              | d     |
+| `not-found.spec`                 | none      | S: status and page (status code and heading cannot depend on engine or width); R: script requests, Tab order, layout and tokens                                                                                                                | S at mobile; R both                               | d     |
 | `occasions.spec`                 | 390, 1280 | S: position, list and description lists, the enquiry links, no script; R: overflow and 44 px, one column at 390 px, contrast                                                                                                                       | S at mobile; R both                               | b     |
 | `quotes.spec`                    | 390, 1280 | S: position, blockquotes, no script; R: overflow and contrast per width                                                                                                                                                                            | S at mobile; R both                               | b     |
 | `redirects-dist.spec`            | none      | F                                                                                                                                                                                                                                                  | —                                                 | a     |
