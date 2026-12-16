@@ -13,9 +13,9 @@ test.describe("mobile preset", () => {
   test.use(mobile);
 
   test("mobile renders the page 390 px wide with touch on (AC1, AC2)", async ({ page }) => {
-    await page.setContent(deviceWidthPage);
+    await page.goto("data:text/html," + encodeURIComponent(deviceWidthPage));
     expect(await page.evaluate(() => window.innerWidth)).toBe(390);
-    expect(await page.evaluate(() => navigator.maxTouchPoints)).toBeGreaterThan(0);
+    expect(await page.evaluate(() => "ontouchstart" in window)).toBe(true);
   });
 });
 
