@@ -108,9 +108,14 @@ follows these rules:
   preset, with the loop body verbatim, counts as a move. The preset's
   height replaces the loop's height; where an assertion depends on the
   height, the test keeps that height with `setViewportSize` and a comment.
+- Only necessary tests are kept (maintainer, 16 Dec 2026). A test that
+  checks exactly what another test already checks, at the same level,
+  preset and engine, is deleted instead of moved. The deletion is its own
+  `refactor(test):` commit with the same trailer.
 - Each refactor PR lists every old test with where it runs now (level,
-  presets, engines). The reviewer checks that list against the diff and
-  treats a missing or changed assertion as BLOCKING.
+  presets, engines), or, for a deleted duplicate, which test still covers
+  it. The reviewer checks that list against the diff and treats a missing
+  or changed assertion without such an entry as BLOCKING.
 
 ## Inventory
 
