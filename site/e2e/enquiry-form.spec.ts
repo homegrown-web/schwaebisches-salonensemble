@@ -6,6 +6,7 @@ import { ui } from "../src/i18n/ui";
 import { readEntry } from "../tests/content";
 import { borderContrasts } from "./support/borders";
 import { lowContrastText } from "./support/contrast";
+import { markSummary as markFocusedSummary } from "./support/enquiry-form";
 
 // Texts, slugs and labels come from the content entries and the UI strings;
 // none is retyped here (.claude/rules/testing.md).
@@ -294,38 +295,11 @@ test.describe("without JavaScript (AC3)", () => {
 });
 
 test.describe("with JavaScript: validation errors (AC4)", () => {
-  /** Waits until focus has left the submit button and marks the focused summary. */
+  /** Marks the focused summary (support/enquiry-form.ts) and keeps its link targets. */
   async function markSummary(page: Page): Promise<Locator> {
-    await expect
-      .poll(() =>
-        page.evaluate(() => {
-          const a = document.activeElement;
-          return !!a && a !== document.body && !a.matches('button[type="submit"]');
-        }),
-      )
-      .toBe(true);
-    const found = await page.evaluate(() => {
-      const form = document.querySelector("#anfrage form")!;
-      let summary: Element | null = document.activeElement;
-      while (summary && !summary.querySelector('a[href^="#"]')) summary = summary.parentElement;
-      if (!summary || summary.contains(form) || form.contains(summary)) return null;
-      summary.setAttribute("data-e2e-summary", "");
-      return {
-        above: !!(summary.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING),
-        names: Array.from(summary.querySelectorAll('a[href^="#"]')).map((a) => {
-          const target = document.getElementById(a.getAttribute("href")!.slice(1));
-          return (
-            target?.getAttribute("name") ??
-            target?.querySelector("[name]")?.getAttribute("name") ??
-            null
-          );
-        }),
-      };
-    });
-    expect(found, "focused error summary outside the form").not.toBeNull();
-    expect(found!.above, "summary above the form").toBe(true);
-    lastNames = found!.names;
-    return page.locator("[data-e2e-summary]");
+    const { summary, names } = await markFocusedSummary(page);
+    lastNames = names;
+    return summary;
   }
   let lastNames: (string | null)[] = [];
 

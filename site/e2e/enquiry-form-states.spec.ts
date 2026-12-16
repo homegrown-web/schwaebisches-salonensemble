@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { enquiryOptions } from "../worker/enquiry-options";
 import { readEntry } from "../tests/content";
 import { expectNoAxeViolations } from "./support/axe";
+import { waitForFocusedSummary } from "./support/enquiry-form";
 
 // Axe scans of the enquiry form's client-side error states (issue #87).
 // The initial state is covered by the page gate (a11y.spec.ts); these tests
@@ -34,26 +35,6 @@ async function fillAllButEmail(page: Page): Promise<void> {
     message: "Eine Nachricht.",
   };
   for (const [name, value] of Object.entries(values)) await field(page, name).fill(value);
-}
-
-/**
- * Waits until the error summary has focus: the focused element (or an
- * ancestor of it) holds in-page links and lies outside the form.
- */
-async function waitForFocusedSummary(page: Page): Promise<void> {
-  await expect
-    .poll(
-      () =>
-        page.evaluate(() => {
-          const form = document.querySelector("main section#anfrage form");
-          let el: Element | null = document.activeElement;
-          if (!form || !el || el === document.body) return false;
-          while (el && !el.querySelector('a[href^="#"]')) el = el.parentElement;
-          return !!el && !el.contains(form) && !form.contains(el);
-        }),
-      { message: "the error summary has focus" },
-    )
-    .toBe(true);
 }
 
 /** Names of the fields marked aria-invalid (a fieldset counts for its radios). */
