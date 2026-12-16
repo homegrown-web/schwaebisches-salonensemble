@@ -28,7 +28,7 @@ const filesSpecs = /(-dist|-source)\.spec\.ts$|\/axe-source\.spec\.ts$/;
  * projects until its refactor issue moves it here. #101 removes this list
  * together with the width projects.
  */
-export const movedSpecs: readonly string[] = ["viewport-guard.spec.ts"];
+export const movedSpecs: readonly string[] = ["viewport-guard.spec.ts", "home.spec.ts"];
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const moved = new RegExp(`/e2e/(${movedSpecs.map(escape).join("|") || "(?!)"})$`);
