@@ -33,33 +33,6 @@ test.describe("mobile", () => {
   test.use(mobile);
 
   test(
-    "fact band is the first element after the hero, a region named by a hidden h2 (AC1)",
-    { tag: "@structure" },
-    async ({ page }) => {
-      const name = heading();
-      await page.goto("/");
-      const el = band(page);
-      await expect(el).toHaveCount(1);
-      expect(await el.evaluate((e) => e.tagName.toLowerCase())).toBe("section");
-      await expect(el).toHaveAccessibleName(name);
-      await expect(page.getByRole("region", { name, exact: true })).toHaveCount(1);
-
-      const h2 = el.getByRole("heading", { level: 2, name, exact: true });
-      await expect(h2).toHaveCount(1);
-      const box = await h2.evaluate((e) => {
-        const r = e.getBoundingClientRect();
-        const s = getComputedStyle(e);
-        return { w: r.width, h: r.height, display: s.display, visibility: s.visibility };
-      });
-      // Visually hidden, but not removed from the accessibility tree.
-      expect(box.display).not.toBe("none");
-      expect(box.visibility).toBe("visible");
-      expect(box.w).toBeLessThanOrEqual(1);
-      expect(box.h).toBeLessThanOrEqual(1);
-    },
-  );
-
-  test(
     "one list item per fact in entry order, value before label (AC2)",
     { tag: "@structure" },
     async ({ page }) => {
@@ -86,6 +59,37 @@ test.describe("mobile", () => {
     await expectNoScriptIn(band(page));
   });
 });
+
+for (const preset of [mobile, desktop]) {
+  test.describe(preset.viewportPreset, () => {
+    test.use(preset);
+
+    test("fact band is the first element after the hero, a region named by a hidden h2 (AC1)", async ({
+      page,
+    }) => {
+      const name = heading();
+      await page.goto("/");
+      const el = band(page);
+      await expect(el).toHaveCount(1);
+      expect(await el.evaluate((e) => e.tagName.toLowerCase())).toBe("section");
+      await expect(el).toHaveAccessibleName(name);
+      await expect(page.getByRole("region", { name, exact: true })).toHaveCount(1);
+
+      const h2 = el.getByRole("heading", { level: 2, name, exact: true });
+      await expect(h2).toHaveCount(1);
+      const box = await h2.evaluate((e) => {
+        const r = e.getBoundingClientRect();
+        const s = getComputedStyle(e);
+        return { w: r.width, h: r.height, display: s.display, visibility: s.visibility };
+      });
+      // Visually hidden, but not removed from the accessibility tree.
+      expect(box.display).not.toBe("none");
+      expect(box.visibility).toBe("visible");
+      expect(box.w).toBeLessThanOrEqual(1);
+      expect(box.h).toBeLessThanOrEqual(1);
+    });
+  });
+}
 
 for (const [preset, width] of [
   [mobile, 390],
