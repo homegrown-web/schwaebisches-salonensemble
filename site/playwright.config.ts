@@ -11,8 +11,9 @@ const BASE_URL = process.env["BASE_URL"];
 const executablePath = process.env["PW_CHROMIUM_PATH"];
 const chromium = executablePath ? { launchOptions: { executablePath } } : {};
 
-// Specs against a deployed site live in e2e/deployed and e2e/smoke.
-const remoteSpecs = /\/(deployed|smoke)\//;
+// Specs against a deployed site live in e2e/deployed and e2e/smoke;
+// e2e/fixtures holds inputs for nested runs, not tests of this run.
+const notLocalSpecs = /\/(deployed|smoke|fixtures)\//;
 
 // ADR 0009: projects name the engine; each spec declares its width with a
 // preset from e2e/support/viewport.ts. Files specs read built or source
@@ -50,7 +51,7 @@ function localProjects(): Project[] {
   return [
     {
       name: "chromium",
-      testIgnore: remoteSpecs,
+      testIgnore: notLocalSpecs,
       use: { ...devices["Desktop Chrome"], viewport: undefined, ...chromium },
     },
     ...(WEBKIT
@@ -58,7 +59,7 @@ function localProjects(): Project[] {
           {
             // Structure checks run once, in chromium.
             name: "webkit",
-            testIgnore: [remoteSpecs, filesSpecs],
+            testIgnore: [notLocalSpecs, filesSpecs],
             grepInvert: /@structure/,
             use: { ...devices["Desktop Safari"], viewport: undefined },
           },
