@@ -43,8 +43,6 @@ function bandHeading() {
 
 const section = (page: Page): Locator => page.locator("main section#anlaesse");
 
-// ADR 0009: structure checks (@structure) run once at mobile; rendering
-// checks run in both engines at the presets they check.
 test.describe("mobile", () => {
   test.use(mobile);
 

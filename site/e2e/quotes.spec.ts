@@ -27,8 +27,6 @@ function quotes(): Quote[] {
 const section = (page: Page): Locator => page.locator("main section#stimmen");
 const norm = (s: string) => s.replace(/\s+/g, " ").trim();
 
-// ADR 0009: structure checks (@structure) run once at mobile; rendering
-// checks run in both engines at the presets they check.
 test.describe("mobile", () => {
   test.use(mobile);
 

@@ -27,8 +27,6 @@ function band(page: Page): Locator {
   return page.locator("main > section").first().locator("xpath=following-sibling::*[1]");
 }
 
-// ADR 0009: structure checks (@structure) run once at mobile; rendering
-// checks run in both engines at the presets they check.
 test.describe("mobile", () => {
   test.use(mobile);
 
