@@ -1,6 +1,6 @@
 # 0009 — E2E test levels and one place for the viewport
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-15
 
 ## Context
@@ -101,16 +101,22 @@ follows these rules:
 
 - Commits are `refactor(test):` and carry
   `Test-Change-Approved: <link to the refactor issue>`.
-- Every assertion stays verbatim. A test only moves: it gets the
+- Every assertion stays verbatim. A test only moves (or, if it is an
+  exact duplicate, is deleted, see below): it gets the
   `@structure` tag, a preset instead of `setViewportSize`, a `describe` per
   preset, a new import of `test`, or a new file. Titles may gain the
   preset's name. Unrolling a loop over widths into one `describe` per
   preset, with the loop body verbatim, counts as a move. The preset's
   height replaces the loop's height; where an assertion depends on the
   height, the test keeps that height with `setViewportSize` and a comment.
+- Only necessary tests are kept (maintainer, 16 Dec 2026). A test that
+  checks exactly what another test already checks, at the same level,
+  preset and engine, is deleted instead of moved. The deletion is its own
+  `refactor(test):` commit with the same trailer.
 - Each refactor PR lists every old test with where it runs now (level,
-  presets, engines). The reviewer checks that list against the diff and
-  treats a missing or changed assertion as BLOCKING.
+  presets, engines), or, for a deleted duplicate, which test still covers
+  it. The reviewer checks that list against the diff and treats a missing
+  or changed assertion without such an entry as BLOCKING.
 
 ## Inventory
 
