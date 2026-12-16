@@ -24,8 +24,6 @@ function hero() {
   };
 }
 
-// ADR 0009: structure checks run once at mobile; rendering checks at both
-// presets. The check of built image sizes reads files: hero-dist.spec.ts.
 test.describe("mobile", () => {
   test.use(mobile);
 
@@ -127,10 +125,7 @@ for (const preset of [mobile, desktop]) {
 
     test("hero layout and tokens (AC6)", async ({ page }) => {
       if (preset.viewportPreset === "mobile") {
-        // A height the presets do not cover (ADR 0009): below about 686 px
-        // of height, 70vh falls under the hero's 480 px floor. This keeps
-        // the 659 px height of the iPhone 15 project this test ran in
-        // before #98.
+        // iPhone 15 height before #98: below ~686 px, 70vh is under the 480 px floor.
         await page.setViewportSize({ width: 390, height: 659 });
       }
       await page.goto("/", { waitUntil: "networkidle" });

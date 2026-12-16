@@ -13,7 +13,6 @@ const TOKENS: Record<string, string> = {
   "--color-ivory": "#f0e7da",
 };
 
-// ADR 0009: structure checks run once at mobile; rendering checks at both presets.
 test.describe("mobile", () => {
   test.use(mobile);
 

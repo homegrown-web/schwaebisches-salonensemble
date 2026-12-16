@@ -77,6 +77,9 @@ page, and fails only when the promised behaviour breaks. Read by the `tester`
 
 ## Hygiene
 
+- Only necessary tests (maintainer, 16 Dec 2026): one test per criterion
+  where one is enough. No test that repeats a check another test or the
+  page gate already makes. Keep the codebase small.
 - Name tests after the criterion and cite it: `… (AC3)`.
 - Deterministic: `TZ=Europe/Berlin`, injected clock, mail, fetch and R2;
   web-first assertions, never `waitForTimeout`.

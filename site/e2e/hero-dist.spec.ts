@@ -3,10 +3,7 @@ import { expect, test } from "@playwright/test";
 import { imageMetadata } from "astro/assets/utils";
 import { readEntry, text } from "../tests/content";
 
-// The hero's check of built image sizes (issue #19, AC3), moved from
-// hero.spec.ts to the Files level of ADR 0009 (issue #98): it reads the built
-// home page and its images instead of fetching them in a browser. Files are
-// read inside the test, so a missing `dist` fails this spec only.
+// Files are read inside the test, so a missing `dist` fails this spec only.
 const ENTRY_URL = new URL("../src/content/hero/de/hero.yaml", import.meta.url);
 const DIST = new URL("../dist/", import.meta.url);
 
@@ -37,8 +34,7 @@ test("built images are smaller than the original and at most 2400 px wide (AC3)"
 
 /** Byte size and pixel width of a built image, given its URL on the page. */
 async function measure(url: string) {
-  // The page is served from the root of `dist`; resolve the URL as the
-  // browser did, then read the file it names.
+  // Resolve the URL as the browser did; the page is served from `dist`.
   const path = decodeURIComponent(new URL(url, "http://localhost/").pathname);
   const bytes = readFileSync(new URL(`.${path}`, DIST));
   const { width } = await imageMetadata(new Uint8Array(bytes), url);

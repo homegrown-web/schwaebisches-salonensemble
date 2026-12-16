@@ -48,8 +48,7 @@ for (const path of PAGES) {
       );
     });
 
-    // Rendering (ADR 0009): the header links it compares against are the
-    // visible ones, four fewer at 390 px than at 1280 px.
+    // Both presets: the visible header links are four fewer at 390 px.
     for (const preset of [mobile, desktop]) {
       test.describe(preset.viewportPreset, () => {
         test.use(preset);
@@ -117,7 +116,6 @@ test.describe("legal pages (AC2)", () => {
   );
 });
 
-// Unrolled from a loop over 390 and 1280 px: each width is its preset.
 for (const preset of [mobile, desktop]) {
   const width = preset.viewport.width;
   test.describe(`${width} px layout (AC5), ${preset.viewportPreset}`, () => {
