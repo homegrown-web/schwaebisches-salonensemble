@@ -30,6 +30,10 @@ const filesSpecs = /(-dist|-source)\.spec\.ts$|\/axe-source\.spec\.ts$/;
  */
 export const movedSpecs: readonly string[] = [
   "viewport-guard.spec.ts",
+  "listen.spec.ts",
+  "listen-programmes.spec.ts",
+  "references.spec.ts",
+  "frame.spec.ts",
   "home.spec.ts",
   "hero.spec.ts",
   "fact-band.spec.ts",
