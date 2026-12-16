@@ -32,6 +32,7 @@ export const movedSpecs: readonly string[] = [
   "viewport-guard.spec.ts",
   "header.spec.ts",
   "footer.spec.ts",
+  "not-found.spec.ts",
   "enquiry-bar.spec.ts",
   "enquiry-bar-states.spec.ts",
 ];
