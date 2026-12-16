@@ -101,38 +101,36 @@ test(
   },
 );
 
-test(
-  "one item per programme in entry order, each with heading, description, works and closing (AC1)",
-  { tag: "@structure" },
-  async ({ page }) => {
-    await goto(page);
-    const e = entry();
-    const info = await itemsInfo(page);
-    expect(info).toHaveLength(e.items.length);
-    info.forEach((it, i) => {
-      const want = e.items[i]!;
-      expect(it, `programme ${i + 1} found by its heading`).not.toBeNull();
-      expect(it!.level).toBeGreaterThan(3);
-      expect(it!.text).toContain(want.description);
-      expect(it!.text).toContain(want.closing);
-      const list = it!.lists.find((l) => l.length === want.works.length);
-      expect(list, "a list with one entry per work").toBeDefined();
-      want.works.forEach((w, k) => {
-        expect(list![k]).toContain(w.title);
-        expect(list![k]).toContain(w.composer);
-      });
-      // description, works, closing in this order inside the item
-      const pos = [want.description, want.works[0]!.title, want.closing].map((t) =>
-        it!.text.indexOf(t),
-      );
-      expect(pos[0]).toBeLessThan(pos[1]!);
-      expect(pos[1]).toBeLessThan(pos[2]!);
+test("one item per programme in entry order, each with heading, description, works and closing (AC1)", async ({
+  page,
+}) => {
+  await goto(page);
+  const e = entry();
+  const info = await itemsInfo(page);
+  expect(info).toHaveLength(e.items.length);
+  info.forEach((it, i) => {
+    const want = e.items[i]!;
+    expect(it, `programme ${i + 1} found by its heading`).not.toBeNull();
+    expect(it!.level).toBeGreaterThan(3);
+    expect(it!.text).toContain(want.description);
+    expect(it!.text).toContain(want.closing);
+    const list = it!.lists.find((l) => l.length === want.works.length);
+    expect(list, "a list with one entry per work").toBeDefined();
+    want.works.forEach((w, k) => {
+      expect(list![k]).toContain(w.title);
+      expect(list![k]).toContain(w.composer);
     });
-    for (let i = 1; i < info.length; i++) {
-      expect(info[i]!.top).toBeGreaterThan(info[i - 1]!.top - 1);
-    }
-  },
-);
+    // description, works, closing in this order inside the item
+    const pos = [want.description, want.works[0]!.title, want.closing].map((t) =>
+      it!.text.indexOf(t),
+    );
+    expect(pos[0]).toBeLessThan(pos[1]!);
+    expect(pos[1]).toBeLessThan(pos[2]!);
+  });
+  for (let i = 1; i < info.length; i++) {
+    expect(info[i]!.top).toBeGreaterThan(info[i - 1]!.top - 1);
+  }
+});
 
 test(
   "programme block loads no client JavaScript (AC4)",
