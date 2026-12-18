@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "salonensemble",
+  "name": "schwaebisches-salonensemble",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
   "send_metrics": false,
@@ -24,7 +24,7 @@
   "vars": { "SUBJECT_PREFIX": "" },
   "env": {
     "dev": {
-      "name": "salonensemble-dev",
+      "name": "schwaebisches-salonensemble-dev",
       "workers_dev": true,
       "send_email": [{ "name": "MAIL" }],
       "ratelimits": [

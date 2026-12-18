@@ -114,8 +114,8 @@ Für dieses Projekt nicht nötig, solange gitleaks grün ist.
 1. API-Token mit der Vorlage „Edit Cloudflare Workers“, nur dieses Konto,
    mit Ablaufdatum. In beide GitHub-Environments eintragen.
 2. Zero Trust aktivieren (Free). One-time PIN als Login-Methode.
-3. Worker `salonensemble-dev` einmal deployen lassen (CI), dann unter
-   Workers → `salonensemble-dev` → Settings → Domains & Routes → workers.dev
+3. Worker `schwaebisches-salonensemble-dev` einmal deployen lassen (CI), dann unter
+   Workers → `schwaebisches-salonensemble-dev` → Settings → Domains & Routes → workers.dev
    „Enable Cloudflare Access“. Policy: deine Adresse plus die Adressen fürs
    Abnahme-Team.
 4. Service Token anlegen (Zero Trust → Access → Service Auth) und in derselben
@@ -126,8 +126,8 @@ Für dieses Projekt nicht nötig, solange gitleaks grün ist.
 7. Worker-Secrets für das Anfrageformular (#54), je Worker einmal setzen,
    sobald CI ihn zum ersten Mal deployt hat:
    - `ENQUIRY_TO`: Empfänger der Anfragen. Muss als Zieladresse in Email
-     Routing verifiziert sein (Schritt 6). Für `salonensemble-dev` deine
-     eigene Adresse, für `salonensemble` die Ensemble-Gmail.
+     Routing verifiziert sein (Schritt 6). Für `schwaebisches-salonensemble-dev` deine
+     eigene Adresse, für `schwaebisches-salonensemble` die Ensemble-Gmail.
    - `ENQUIRY_FROM`: Absender auf der eigenen Domain, z. B.
      `anfrage@schwaebisches-salonensemble.com`. Erst nach dem DNS-Umzug
      möglich, weil Email Routing für diese Domain aktiv sein muss.
