@@ -247,7 +247,9 @@ jobs:
   deploy-dev:
     needs: ci-ok
     # DEPLOYS_ENABLED stays false while the repo is private (stage A, docs/einrichtung.md)
-    if: vars.DEPLOYS_ENABLED == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/dev'
+    # !cancelled() + explicit result: jobs skipped by design earlier in the chain
+    # would make the implicit success() false (#112).
+    if: ${{ !cancelled() && needs.ci-ok.result == 'success' && vars.DEPLOYS_ENABLED == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/dev' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: dev
@@ -282,6 +284,7 @@ jobs:
 
   verify-dev:
     needs: deploy-dev
+    if: ${{ !cancelled() && needs.deploy-dev.result == 'success' }}
     runs-on: ubuntu-latest
     environment: dev
     timeout-minutes: 15
