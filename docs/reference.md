@@ -388,6 +388,10 @@ the Worker runs first and no redirect rule applies.
   Renovate updates both in one PR.
 - No `gh` CLI inside that container: GitHub API calls there use
   `actions/github-script`.
+- A job whose `needs` chain contains a job that can be skipped by design
+  states its condition as `!cancelled() && needs.<job>.result == 'success'`
+  (plus its own guards). A bare `if` gets GitHub's implicit `success()`,
+  which is false as soon as any earlier job in the chain was skipped (#112).
 - Projects (ADR 0009): `chromium`, and in CI also `webkit` (Safari on
   iPhone and macOS matters for this audience; locally `PW_WEBKIT=1`). They
   name the engine only. Each browser test declares its viewport with a
