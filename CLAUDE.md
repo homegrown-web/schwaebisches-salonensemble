@@ -18,24 +18,30 @@ default locale at `/`; other locales live under `/<locale>/` (e.g. `/en/`).
 Never hard-code visitor text in components: it comes from content or the
 site's UI strings.
 
-## Workflow (every change)
+## Workflow (every change, ADR 0010)
 
-Every change starts as a GitHub issue with acceptance criteria; no code
-before they exist. `/feature` runs the whole chain and stops only at my
-decisions; `/feature auto <idea>` is the autopilot, the PR is my gate;
-`/small` is the short path with one combined issue-and-plan. Each skill holds
-its steps. These rules hold for all of them, and when you run a step by hand:
+I pick the path by the kind of change; you may propose `/chore`, never
+downgrade one, and switch up once visitors would see a difference.
+`/feature` (new behaviour; `/feature auto <idea>` is the autopilot, the PR
+my gate): issue, plan, tester, review. `/small` (small behaviour change or
+fix): short issue (What, Why, Done when), tester only for criteria with a
+behavioural seam, review. `/chore` (config, dependencies, CI, docs, agent
+prompts): What, Why and Done when go in the commit message and PR body (a
+short issue only for guardrail files), no tester, review; the proof is the
+real run.
+
+These rules hold for all paths, and when you run a step by hand:
 
 - Claude Design only for issues labelled `needs-design` (new page, section,
   component, layout or token); I can override either way. Map handoff
   bundles to existing tokens and components; never copy their HTML/CSS.
 - `/architect` plans in plan mode, in this session; ADR only for a real
   trade-off; I approve the plan.
-- `tester` agent: brief it with the issue number and the plan's "Seams for
-  the tester" only. After its `test(...)` commit, test files are locked.
-- `reviewer` agent: brief it with the issue number and branch name ONLY.
-  Never pass your own summary or reasoning: the review must start fresh.
-  Resolve every BLOCKING finding.
+- `tester` agent: brief it with the issue number and the "Seams for the
+  tester" only. After its `test(...)` commit, test files are locked.
+- `reviewer` agent, on every path: brief it with the issue number (none for
+  a chore) and branch name ONLY. Never pass your own summary or reasoning:
+  the review must start fresh. Resolve every BLOCKING finding.
 - `/ship` opens the PR into `dev`; `/release` the PR `dev` → `main` after I
   accepted the dev site.
 - The repo is the source of the design system. After a merged change to
@@ -46,7 +52,7 @@ its steps. These rules hold for all of them, and when you run a step by hand:
 - Never push to `dev` or `main`, never deploy, never publish. Only CI does.
 - Never delete, skip or weaken a test or assertion to get green. If a test
   looks wrong, use `/flag-test` and stop.
-- Tests only for new and changed code, at public seams (exported functions,
+- Tests only for new and changed behaviour, at public seams (exported functions,
   HTTP routes, rendered HTML). Inject side effects (mail, R2, clock).
 - Snapshots only for generated Sveltia config, where a site has a CMS
   (ADR 0008). `TZ=Europe/Berlin`.

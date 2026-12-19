@@ -13,6 +13,16 @@ stays true when editors change content and when later features add to the
 page, and fails only when the promised behaviour breaks. Read by the `tester`
 (before writing) and the `reviewer` (when judging tests).
 
+## Does the test earn its place? (ADR 0010)
+
+Write a test only if it can fail for a reason the file under test does not
+already state: behaviour, a limit a criterion names, agreement with a second
+source (e.g. `.nvmrc`), or a failure that would otherwise stay silent (a
+secret in config, the Worker running for every path). Configuration, CI
+workflows and docs get no test of their own otherwise; their proof is the
+real run. Never re-implement a tool's semantics in a test (GitHub
+expressions, semver ranges, Renovate rules).
+
 ## Assert behaviour, not today's values
 
 - Editorial content is input, not expectation. Texts and flags in
