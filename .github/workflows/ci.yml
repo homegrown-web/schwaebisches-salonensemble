@@ -33,7 +33,7 @@ jobs:
       site: ${{ steps.filter.outputs.site }}
       workflows: ${{ steps.filter.outputs.workflows }}
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - id: filter
         uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3.0.4
@@ -55,7 +55,7 @@ jobs:
     timeout-minutes: 15
     permissions: { contents: read }
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - name: actionlint
         run: pipx run --spec actionlint-py==1.7.12.25 actionlint -color
@@ -71,7 +71,7 @@ jobs:
     timeout-minutes: 10
     permissions: { contents: read }
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { fetch-depth: 0, persist-credentials: false, ref: "${{ github.event.pull_request.head.sha }}" }
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with: { node-version-file: .nvmrc }
@@ -98,7 +98,7 @@ jobs:
     timeout-minutes: 10
     permissions: { contents: read }
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { fetch-depth: 0, persist-credentials: false }
       - name: REUSE lint (every file has licence and copyright)
         run: pipx run --spec reuse==6.3.0 reuse lint # Renovate updates the pin (customManagers)
@@ -113,7 +113,7 @@ jobs:
     timeout-minutes: 10
     permissions: { contents: read }
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - uses: ./.github/actions/setup
       - run: pnpm lint
@@ -125,7 +125,7 @@ jobs:
     timeout-minutes: 10
     permissions: { contents: read }
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { fetch-depth: 0, persist-credentials: false }
       - uses: ./.github/actions/setup
       - name: Unit tests with coverage (summary in the run page)
@@ -156,7 +156,7 @@ jobs:
     timeout-minutes: 10
     permissions: { contents: read }
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - uses: ./.github/actions/setup
       - run: pnpm test:worker # @cloudflare/vitest-plugin, real workerd runtime
@@ -169,7 +169,7 @@ jobs:
     timeout-minutes: 30
     permissions: { contents: read }
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { fetch-depth: 0, persist-credentials: false }
       - uses: ./.github/actions/setup
       - env: { BASE_REF: "${{ github.base_ref }}" }
@@ -184,7 +184,7 @@ jobs:
     timeout-minutes: 10
     permissions: { contents: read }
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - uses: ./.github/actions/setup
       - run: pnpm build
@@ -210,7 +210,7 @@ jobs:
       image: mcr.microsoft.com/playwright:v1.66.0-noble
       options: --user 1001
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - uses: ./.github/actions/setup
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
@@ -256,7 +256,7 @@ jobs:
     permissions: { contents: read }
     concurrency: { group: deploy-dev, cancel-in-progress: false }
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - uses: ./.github/actions/setup
       - run: pnpm build
@@ -296,7 +296,7 @@ jobs:
       image: mcr.microsoft.com/playwright:v1.66.0-noble
       options: --user 1001
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - uses: ./.github/actions/setup
       - name: Playwright + header checks against the protected dev site
