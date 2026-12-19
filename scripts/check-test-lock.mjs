@@ -7,7 +7,10 @@
 // - After the tester's `test(...)` commit, existing test files stay locked:
 //   a later commit that modifies, deletes or renames one fails the check,
 //   unless its message carries `Test-Change-Approved: <link>` (the approved
-//   /flag-test dispute). New test files are allowed.
+//   /flag-test dispute). New test files are allowed. Only a link to a dispute
+//   comment covers every file; any other value, such as an issue link (ADR
+//   0010, rule 3; #125), covers only older test files: the ones the test
+//   commit added or changed still need a dispute.
 // - Changes to guardrails (agent settings, workflows, the command guard,
 //   this check and the modules both import, a11y exceptions) are listed as
 //   warnings for the human merge.
@@ -66,6 +69,9 @@ const TEST_SUBJECT = /^test(\([^)]*\))?!?:/;
 /** A trailer line with a non-empty value. */
 const APPROVED = /^Test-Change-Approved:[ \t]*\S/m;
 
+/** A trailer linking to a dispute comment: the only value that unlocks every test file. */
+const DISPUTE_APPROVAL = /^Test-Change-Approved:[ \t]*\S*\/issues\/\d+#issuecomment-\d+[ \t]*$/m;
+
 /**
  * @typedef {{ status: "A" | "M" | "D" | "R", path: string, oldPath?: string }} FileChange
  * @typedef {{ sha: string, subject: string, body: string, files: FileChange[] }} Commit
@@ -86,6 +92,12 @@ export function checkCommits(commits, guardrailPaths = guardrailFiles()) {
   /** @type {Set<string>} */
   const guardrails = new Set();
   const lockIndex = commits.findIndex((c) => TEST_SUBJECT.test(c.subject));
+  /** Test files any test commit added or changed: an issue link cannot unlock them. */
+  const testerFiles = new Set(
+    commits
+      .filter((c) => TEST_SUBJECT.test(c.subject))
+      .flatMap((c) => c.files.filter((f) => f.status !== "D").map((f) => f.path)),
+  );
 
   commits.forEach((commit, index) => {
     for (const file of commit.files) {
@@ -93,10 +105,14 @@ export function checkCommits(commits, guardrailPaths = guardrailFiles()) {
         if (path !== undefined && isGuardrail(path)) guardrails.add(path);
       }
     }
-    if (lockIndex === -1 || index <= lockIndex || APPROVED.test(commit.body)) return;
+    if (lockIndex === -1 || index <= lockIndex) return;
+    const approved = APPROVED.test(commit.body);
+    // Any other value (an issue link, however written) covers older files only.
+    if (DISPUTE_APPROVAL.test(commit.body)) return;
     for (const file of commit.files) {
       if (file.status === "A") continue;
       const lockedPath = file.status === "R" ? (file.oldPath ?? file.path) : file.path;
+      if (approved && !testerFiles.has(lockedPath)) continue;
       if (TEST_FILE.test(lockedPath)) {
         violations.push({ sha: commit.sha, subject: commit.subject, path: lockedPath });
       }

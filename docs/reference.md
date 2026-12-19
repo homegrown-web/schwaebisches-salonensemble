@@ -477,7 +477,8 @@ that touch `.github/**`, test lock on PRs into `dev`
 (`scripts/check-test-lock.mjs`: no change to an existing test file after the
 `test(...)` commit without a `Test-Change-Approved: <link>` trailer, the
 link being a dispute or, for an older test the issue names, the issue (ADR
-0010); changed
+0010; an issue link never covers files the `test(...)` commit added or
+changed, #125); changed
 guardrails are listed as warnings in the run summary). Job `compliance`:
 `reuse lint`, dependency licences against the allow-list, gitleaks over the
 full history. Deploy jobs run only when the repo variable

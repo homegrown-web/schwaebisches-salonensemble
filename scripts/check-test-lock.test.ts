@@ -139,6 +139,35 @@ describe("checkCommits: test lock", () => {
   });
 });
 
+describe("checkCommits: approvals scoped by link (#125)", () => {
+  const ISSUE = "https://github.com/homegrown-web/schwaebisches-salonensemble/issues/125";
+  const COMMENT = `${ISSUE}#issuecomment-987654321`;
+  const tester = commit("t1", "test(form): lock", [
+    { status: "A", path: "site/e2e/form.spec.ts" },
+    { status: "M", path: "scripts/older.test.ts" },
+  ]);
+  const approved = (path: string, link: string) =>
+    commit("c2", "fix: adjust", [{ status: "M", path }], `Why.\n\nTest-Change-Approved: ${link}\n`);
+
+  it.each(["site/e2e/form.spec.ts", "scripts/older.test.ts"])(
+    "an issue link does not unlock %s, which the test commit added or changed (#125 AC1)",
+    (path) => {
+      const r = checkCommits([tester, approved(path, ISSUE)]);
+      expect(r.violations).toEqual([{ sha: "c2", subject: "fix: adjust", path }]);
+    },
+  );
+
+  it("a dispute-comment link unlocks a file the test commit added (#125 AC1)", () => {
+    const r = checkCommits([tester, approved("site/e2e/form.spec.ts", COMMENT)]);
+    expect(r.violations).toEqual([]);
+  });
+
+  it("an issue link unlocks an older test file the test commit did not touch (#125 AC2)", () => {
+    const r = checkCommits([tester, approved("site/e2e/header.spec.ts", ISSUE)]);
+    expect(r.violations).toEqual([]);
+  });
+});
+
 describe("checkCommits: guardrails", () => {
   it("lists guardrail paths sorted and unique, both paths for renames, without violations (AC3)", () => {
     const r = checkCommits([

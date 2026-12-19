@@ -8,6 +8,7 @@ import { approve, release } from "./test-change-approval.mjs";
 
 const cli = join(dirname(fileURLToPath(import.meta.url)), "test-change-approval.mjs");
 const ISSUE = "https://github.com/homegrown-web/schwaebisches-salonensemble/issues/35";
+const DISPUTE = `${ISSUE}#issuecomment-1`;
 const OTHER_REPO = "https://github.com/homegrown-web/core/issues/35";
 
 const dirs: string[] = [];
@@ -25,8 +26,8 @@ const firstLine = (dir: string) => readFileSync(token(dir), "utf8").split("\n")[
 describe("approve / release (#35 AC6)", () => {
   it("approve writes the URL as the token's first line, creating the state dir (#35 AC6)", () => {
     const dir = root();
-    approve(ISSUE, dir);
-    expect(firstLine(dir)).toBe(ISSUE);
+    approve(DISPUTE, dir);
+    expect(firstLine(dir)).toBe(DISPUTE);
   });
 
   it("approve throws for an invalid URL and writes nothing (#35 AC6)", () => {
@@ -37,7 +38,7 @@ describe("approve / release (#35 AC6)", () => {
 
   it("release removes the token and tolerates a missing one (#35 AC6)", () => {
     const dir = root();
-    approve(ISSUE, dir);
+    approve(DISPUTE, dir);
     release(dir);
     expect(existsSync(token(dir))).toBe(false);
     expect(() => release(dir)).not.toThrow();
@@ -51,9 +52,28 @@ describe("approve / release (#35 AC6)", () => {
     expect(rejected.status).toBe(1);
     expect(rejected.stderr.trim()).not.toBe("");
     expect(existsSync(token(dir))).toBe(false);
-    expect(run("approve", ISSUE).status).toBe(0);
-    expect(firstLine(dir)).toBe(ISSUE);
+    expect(run("approve", DISPUTE).status).toBe(0);
+    expect(firstLine(dir)).toBe(DISPUTE);
     expect(run("release").status).toBe(0);
     expect(existsSync(token(dir))).toBe(false);
+  });
+});
+
+describe("approve needs files for an issue link (#125 AC4)", () => {
+  const run = (dir: string, ...args: string[]) =>
+    spawnSync(process.execPath, [cli, ...args], { cwd: dir, encoding: "utf8" });
+
+  it("refuses an issue link without files and writes no token (#125 AC4)", () => {
+    const dir = root();
+    const r = run(dir, "approve", ISSUE);
+    expect(r.status).not.toBe(0);
+    expect(r.stderr.trim()).not.toBe("");
+    expect(existsSync(token(dir))).toBe(false);
+  });
+
+  it("accepts a dispute-comment link without files (#125 AC4)", () => {
+    const dir = root();
+    expect(run(dir, "approve", `${ISSUE}#issuecomment-123456789`).status).toBe(0);
+    expect(existsSync(token(dir))).toBe(true);
   });
 });
