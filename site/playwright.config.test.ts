@@ -69,6 +69,10 @@ function localSpecs(dir = e2eDir, prefix = ""): string[] {
   });
 }
 
+// a11y.spec.ts makes one test per built page, so without a build (the unit
+// job) it lists none; a11y-dist.spec.ts guards that case.
+const needsBuild = (spec: string) => spec === "a11y.spec.ts";
+
 const isFilesSpec = (spec: string) =>
   /(-dist|-source)\.spec\.ts$|(^|\/)axe-source\.spec\.ts$/.test(spec);
 
@@ -83,14 +87,14 @@ describe("engine projects (#97 AC3, #101 AC8)", () => {
 
   it("chromium runs every local spec", () => {
     const files = project(ci, "chromium").files;
-    const specs = localSpecs();
+    const specs = localSpecs().filter((spec) => !needsBuild(spec));
     expect(specs.length).toBeGreaterThan(0);
     for (const spec of specs) expect(files.has(spec), spec).toBe(true);
   });
 
   it("webkit runs every local browser spec, but no Files spec", () => {
     const files = project(ci, "webkit").files;
-    for (const spec of localSpecs()) {
+    for (const spec of localSpecs().filter((spec) => !needsBuild(spec))) {
       expect(files.has(spec), spec).toBe(!isFilesSpec(spec));
     }
   });
