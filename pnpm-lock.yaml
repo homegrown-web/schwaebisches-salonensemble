@@ -237,7 +237,7 @@ importers:
         version: link:../packages/core
     devDependencies:
       '@astrojs/check':
-        specifier: ^0.9.12
+        specifier: 0.9.12
         version: 0.9.12(prettier-plugin-astro@1.1.2(prettier@3.10.2))(prettier@3.10.2)(typescript@6.0.3)
       '@axe-core/playwright':
         specifier: ^4.14.1
@@ -252,7 +252,7 @@ importers:
         specifier: 24.19.5
         version: 24.19.5
       astro:
-        specifier: ^7.5.0
+        specifier: 7.5.0
         version: 7.5.0(@types/node@24.19.5)(@typescript-eslint/types@8.75.0)(esbuild@0.28.2)(yaml@2.9.1)
       typescript:
         specifier: 6.0.3
