@@ -308,7 +308,7 @@ jobs:
       - name: Mark commit as dev-verified
         env:
           DEV_URL: ${{ vars.DEV_URL }}
-        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0 JS action: runs inside the Playwright container, no gh CLI needed
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0 JS action: runs inside the Playwright container, no gh CLI needed
         with:
           script: |
             await github.rest.repos.createCommitStatus({
