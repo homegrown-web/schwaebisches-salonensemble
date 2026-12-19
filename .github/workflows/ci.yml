@@ -205,7 +205,7 @@ jobs:
     permissions: { contents: read }
     # Browsers and their system packages ship in the image; `playwright install
     # --with-deps` tends to hang on package downloads. Keep the tag equal to
-    # @playwright/test in package.json (Renovate groups both).
+    # @playwright/test in package.json (Renovate updates the tag as that package).
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble
       options: --user 1001
@@ -291,7 +291,7 @@ jobs:
     permissions: { contents: read, statuses: write }
     # Browsers and their system packages ship in the image; `playwright install
     # --with-deps` tends to hang on package downloads. Keep the tag equal to
-    # @playwright/test in package.json (Renovate groups both).
+    # @playwright/test in package.json (Renovate updates the tag as that package).
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble
       options: --user 1001

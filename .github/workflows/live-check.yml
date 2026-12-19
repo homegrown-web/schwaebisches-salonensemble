@@ -16,7 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions: { contents: read }
-    # Playwright image: browsers preinstalled. Tag must equal @playwright/test.
+    # Playwright image: browsers preinstalled. Tag must equal @playwright/test;
+    # Renovate updates it as that package.
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble
       options: --user 1001

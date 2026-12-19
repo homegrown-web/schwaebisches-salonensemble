@@ -385,7 +385,11 @@ the Worker runs first and no redirect rule applies.
 - Browser jobs run in `mcr.microsoft.com/playwright:v<version>-noble` (user
   1001). Never `playwright install --with-deps` in CI: it hangs on package
   downloads. `@playwright/test` is pinned exactly (no `^`) to the image tag;
-  Renovate updates both in one PR.
+  Renovate updates both in one PR. The image gets no Docker updates (MCR
+  gives no release dates, so `minimumReleaseAge` cannot hold it): a regex
+  custom manager reads its tag as npm `@playwright/test`, so both get the
+  same version and release age (#124). `scripts/playwright-image-sync.test.ts`
+  fails when they differ.
 - No `gh` CLI inside that container: GitHub API calls there use
   `actions/github-script`.
 - A job whose `needs` chain contains a job that can be skipped by design
