@@ -92,13 +92,11 @@ export function checkCommits(commits, guardrailPaths = guardrailFiles()) {
   /** @type {Set<string>} */
   const guardrails = new Set();
   const lockIndex = commits.findIndex((c) => TEST_SUBJECT.test(c.subject));
-  /** Test files the test commit added or changed: an issue link cannot unlock them. */
+  /** Test files any test commit added or changed: an issue link cannot unlock them. */
   const testerFiles = new Set(
-    lockIndex === -1
-      ? []
-      : /** @type {Commit} */ (commits[lockIndex]).files
-          .filter((f) => f.status !== "D")
-          .map((f) => f.path),
+    commits
+      .filter((c) => TEST_SUBJECT.test(c.subject))
+      .flatMap((c) => c.files.filter((f) => f.status !== "D").map((f) => f.path)),
   );
 
   commits.forEach((commit, index) => {

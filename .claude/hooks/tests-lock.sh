@@ -6,6 +6,8 @@
 # .claude/state/test-change-approved holds the dispute link on its first
 # line (scripts/test-change-approval.mjs), test edits pass. An issue link
 # followed by file lines (ADR 0010, rule 3; #125) lets only those files pass.
+# A token without file lines passes everything, as before #125; approve()
+# never writes one for an issue link, and CI still guards the tester's tests.
 set -uo pipefail
 
 project="${CLAUDE_PROJECT_DIR:-$(pwd)}"
