@@ -21,14 +21,14 @@
     "@homegrown-web/core": "workspace:*"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.12",
+    "@astrojs/check": "0.9.12",
     "@axe-core/playwright": "^4.14.1",
-    "@cloudflare/vitest-plugin": "^1.11.3",
+    "@cloudflare/vitest-plugin": "1.11.3",
     "@playwright/test": "1.63.0",
     "@types/node": "24.19.5",
-    "astro": "^7.5.0",
+    "astro": "7.5.0",
     "typescript": "6.0.3",
-    "vitest": "^5.1.2",
+    "vitest": "5.1.2",
     "wrangler": "4.173.1",
     "yaml": "2.9.1"
   }
