@@ -50,3 +50,39 @@ describe("tests-lock hook with an approval token (#35 AC6)", () => {
     expect(runHook("site/src/components/SiteHeader.astro")).toBe(0);
   });
 });
+
+describe("tests-lock hook with an issue link scoped to files (#125 AC3)", () => {
+  const approval = join(repoRoot, "scripts/test-change-approval.mjs");
+  const NAMED = "site/e2e/header.spec.ts";
+  const OTHER = "site/e2e/footer.spec.ts";
+
+  /** Locks a project, runs `approve <issue link> <NAMED>` there, then the hook on `rel`. */
+  function hookAfterApprove(rel: string) {
+    const dir = mkdtempSync(join(tmpdir(), "tests-lock-"));
+    dirs.push(dir);
+    mkdirSync(join(dir, ".claude/state"), { recursive: true });
+    writeFileSync(join(dir, ".claude/state/tests-locked"), "");
+    for (const f of [NAMED, OTHER]) {
+      mkdirSync(dirname(join(dir, f)), { recursive: true });
+      writeFileSync(join(dir, f), "");
+    }
+    const approved = spawnSync(process.execPath, [approval, "approve", ISSUE, NAMED], {
+      cwd: dir,
+      encoding: "utf8",
+    });
+    expect(approved.status, approved.stderr).toBe(0);
+    return spawnSync("bash", [hook], {
+      encoding: "utf8",
+      input: JSON.stringify({ tool_name: "Edit", tool_input: { file_path: join(dir, rel) } }),
+      env: { ...process.env, CLAUDE_PROJECT_DIR: dir },
+    }).status;
+  }
+
+  it("allows the named test file (#125 AC3)", () => {
+    expect(hookAfterApprove(NAMED)).toBe(0);
+  });
+
+  it("blocks a test file that is not named (#125 AC3)", () => {
+    expect(hookAfterApprove(OTHER)).toBe(2);
+  });
+});

@@ -75,9 +75,9 @@ behaviour is involved.
 - Risk: a chore that does change behaviour gets no independent tests.
   Mitigation: the owner picks the path, every path keeps the fresh
   reviewer, guardrail files keep an issue, CI stays blocking.
-- The lock tools accept an issue link today but cannot limit it to the
-  files the issue names; until #125 scopes them, that limit is enforced by
-  review only.
+- An issue link unlocks only the files given to `approve` locally, and CI
+  refuses it for tests the `test(...)` commit wrote (#125). CI cannot read
+  the issue, so whether the files match it stays a review check.
 - Review after four weeks: `Test-Change-Approved` commits and disputes,
   test-to-code ratio, defects found on the dev site or after merge.
 
