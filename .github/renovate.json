@@ -72,10 +72,9 @@
       "matchPackageNames": [
         "@playwright/test",
         "playwright",
-        "@axe-core/playwright",
-        "mcr.microsoft.com/playwright"
+        "@axe-core/playwright"
       ],
-      "description": "Playwright npm package and container image move together (versions must match)"
+      "description": "Playwright npm packages and the container image move together; the image arrives as @playwright/test through the custom manager (#124)"
     },
     {
       "groupName": "python ci tools",
@@ -97,6 +96,16 @@
         "@types/node"
       ],
       "allowedVersions": "<25.0.0"
+    },
+    {
+      "description": "Playwright container image: no Docker updates; it follows @playwright/test through the custom manager, so release age and group are the same (#124)",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "mcr.microsoft.com/playwright"
+      ],
+      "enabled": false
     }
   ],
   "customManagers": [
@@ -110,6 +119,18 @@
         "pipx run --spec (?<depName>[A-Za-z0-9._-]+)==(?<currentValue>[^\\s]+)"
       ],
       "datasourceTemplate": "pypi"
+    },
+    {
+      "customType": "regex",
+      "description": "Playwright container image in workflows, versioned as npm @playwright/test (tag must equal it, #124)",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/[^/]+\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "mcr\\.microsoft\\.com/playwright:v(?<currentValue>\\d+\\.\\d+\\.\\d+)-noble"
+      ],
+      "datasourceTemplate": "npm",
+      "depNameTemplate": "@playwright/test"
     }
   ]
 }
