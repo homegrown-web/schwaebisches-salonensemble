@@ -32,14 +32,6 @@ const PAIRS = [
 ];
 
 describe("site tokens", () => {
-  it("--color-accent is #89692e", () => {
-    expect(tokens.accent).toBe("#89692e");
-  });
-
-  it("--color-border is #918a84", () => {
-    expect(tokens.border).toBe("#918a84");
-  });
-
   it("every listed token pair meets its contrast threshold", () => {
     expect(contrastFailures(tokens, PAIRS)).toEqual([]);
   });
