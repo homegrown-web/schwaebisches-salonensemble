@@ -3,9 +3,11 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-// Issue #118: Renovate holds for TypeScript and Node. Reads the config at its
-// public seam (the JSON file) and checks what each hold allows, not how the
-// range is spelled. How Renovate itself interprets the rules is not covered.
+// Issue #118: Renovate holds for Node. Reads the config at its public seam (the
+// JSON file) and checks what each hold allows against .nvmrc, not how the range
+// is spelled. How Renovate itself interprets the rules is not covered. The
+// TypeScript hold (AC1) is not tested: it would only restate the config
+// (test dispute, #118 comment 7858824408).
 
 const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -49,13 +51,11 @@ function compare(a: Version, b: Version): number {
   return 0;
 }
 
-// Small evaluator for the range forms Renovate accepts in allowedVersions for
-// npm and node: a regex (/.../), or a space-separated set of semver
-// comparators, x-ranges (6.0.x, 24) and tilde ranges (~6.0.0). An unknown form
-// fails the test instead of passing silently.
+// Small evaluator for the range forms a major hold is written in for npm and
+// node: a space-separated set of semver comparators (<25.0.0, >=24) and
+// x-ranges (24, 24.x). An unknown form fails the test instead of passing
+// silently.
 function allows(range: string, version: string): boolean {
-  const regex = /^\/(.*)\/([a-z]*)$/.exec(range.trim());
-  if (regex) return new RegExp(regex[1]!, regex[2]).test(version);
   const v = parse(version);
   return range
     .trim()
@@ -75,19 +75,14 @@ function allows(range: string, version: string): boolean {
           case ">=":
             return c >= 0;
           default: {
-            // bare "24" or "6.0" behaves like an x-range
+            // bare "24" or "24.1" behaves like an x-range
             const given = cmp[2]!.split(".").length;
             return v.slice(0, given).every((n, i) => n === target[i]);
           }
         }
       }
-      const xr = /^v?(\d+)(?:\.(\d+|x|\*))?(?:\.(x|\*))?$/.exec(part);
-      if (xr) {
-        if (v[0] !== Number(xr[1])) return false;
-        return xr[2] === undefined || xr[2] === "x" || xr[2] === "*" || v[1] === Number(xr[2]);
-      }
-      const tilde = /^~v?(\d+)\.(\d+)(?:\.\d+)?$/.exec(part);
-      if (tilde) return v[0] === Number(tilde[1]) && v[1] === Number(tilde[2]);
+      const xr = /^v?(\d+)\.(x|\*)(?:\.(x|\*))?$/.exec(part);
+      if (xr) return v[0] === Number(xr[1]);
       throw new Error(`Unsupported allowedVersions form in test: ${range}`);
     });
 }
@@ -97,15 +92,6 @@ function descriptionOf(rule: PackageRule): string {
 }
 
 describe("Renovate holds (#118)", () => {
-  it("typescript rule allows only versions within 6.0.x (AC1)", () => {
-    const range = holdFor("typescript").allowedVersions!;
-    expect(allows(range, "6.0.0")).toBe(true);
-    expect(allows(range, "6.0.3")).toBe(true);
-    expect(allows(range, "6.0.99")).toBe(true);
-    expect(allows(range, "6.1.0")).toBe(false);
-    expect(allows(range, "7.0.0")).toBe(false);
-  });
-
   it.each(["node", "@types/node"])(
     "%s rule allows only versions below the next major after .nvmrc (AC2)",
     (name) => {
@@ -120,7 +106,7 @@ describe("Renovate holds (#118)", () => {
 
   it("each hold carries a description of why and when to lift it (AC3)", () => {
     // Wording is checked in review; the test proves a description exists.
-    for (const name of ["typescript", "node", "@types/node"]) {
+    for (const name of ["node", "@types/node"]) {
       expect(descriptionOf(holdFor(name)), name).not.toBe("");
     }
   });
