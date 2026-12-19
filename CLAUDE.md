@@ -20,17 +20,11 @@ site's UI strings.
 
 ## Workflow (every change, ADR 0010)
 
-I pick the path by the kind of change; you may propose `/chore`, never
-downgrade one, and switch up once visitors would see a difference.
-`/feature` (new behaviour; `/feature auto <idea>` is the autopilot, the PR
-my gate): issue, plan, tester, review. `/small` (small behaviour change or
-fix): short issue (What, Why, Done when), tester only for criteria with a
-behavioural seam, review. `/chore` (config, dependencies, CI, docs, agent
-prompts): What, Why and Done when go in the commit message and PR body (a
-short issue only for guardrail files), no tester, review; the proof is the
-real run.
-
-These rules hold for all paths, and when you run a step by hand:
+I pick the path by the kind of change: `/feature` (new behaviour;
+`/feature auto <idea>` is the autopilot), `/small` (small behaviour change
+or fix), `/chore` (no difference for visitors: config, CI, docs, prompts);
+you may propose `/chore`, never downgrade. Each skill holds its steps; the
+rules below hold for all paths and for steps run by hand.
 
 - Claude Design only for issues labelled `needs-design` (new page, section,
   component, layout or token); I can override either way. Map handoff
@@ -40,7 +34,7 @@ These rules hold for all paths, and when you run a step by hand:
 - `tester` agent: brief it with the issue number and the "Seams for the
   tester" only. After its `test(...)` commit, test files are locked.
 - `reviewer` agent, on every path: brief it with the issue number (none for
-  a chore) and branch name ONLY. Never pass your own summary or reasoning:
+  a non-guardrail chore) and branch name ONLY. Never pass your own summary or reasoning:
   the review must start fresh. Resolve every BLOCKING finding.
 - `/ship` opens the PR into `dev`; `/release` the PR `dev` → `main` after I
   accepted the dev site.
