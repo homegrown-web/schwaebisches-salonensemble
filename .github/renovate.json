@@ -122,7 +122,7 @@
     },
     {
       "customType": "regex",
-      "description": "Playwright container image in workflows, versioned as npm @playwright/test (tag must equal it, #124)",
+      "description": "Playwright container image in workflows, versioned as npm @playwright/test (tag must equal it, #124); depType keeps the devDependencies automerge rule",
       "managerFilePatterns": [
         "/^\\.github/workflows/[^/]+\\.ya?ml$/"
       ],
@@ -130,7 +130,8 @@
         "mcr\\.microsoft\\.com/playwright:v(?<currentValue>\\d+\\.\\d+\\.\\d+)-noble"
       ],
       "datasourceTemplate": "npm",
-      "depNameTemplate": "@playwright/test"
+      "depNameTemplate": "@playwright/test",
+      "depTypeTemplate": "devDependencies"
     }
   ]
 }
