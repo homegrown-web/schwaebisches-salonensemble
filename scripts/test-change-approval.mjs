@@ -14,7 +14,7 @@
 //      node scripts/test-change-approval.mjs release
 
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { argv, cwd, exit, stderr } from "node:process";
 import { isMain } from "./is-main.mjs";
 
@@ -43,7 +43,9 @@ export function approve(url, root, files = []) {
     throw new Error("an issue link needs the test files the issue names (ADR 0010, rule 3)");
   }
   mkdirSync(join(root, ".claude/state"), { recursive: true });
-  writeFileSync(tokenPath(root), [url, ...files].join("\n") + "\n");
+  // Repo-relative, as the hook compares them with the edited path.
+  const named = files.map((file) => relative(root, resolve(root, file)));
+  writeFileSync(tokenPath(root), [url, ...named].join("\n") + "\n");
 }
 
 /**

@@ -7,9 +7,10 @@
 // - After the tester's `test(...)` commit, existing test files stay locked:
 //   a later commit that modifies, deletes or renames one fails the check,
 //   unless its message carries `Test-Change-Approved: <link>` (the approved
-//   /flag-test dispute). New test files are allowed. A link to an issue
-//   itself, not a comment (ADR 0010, rule 3; #125), covers only older test
-//   files: the ones the test commit added or changed still need a dispute.
+//   /flag-test dispute). New test files are allowed. Only a link to a dispute
+//   comment covers every file; any other value, such as an issue link (ADR
+//   0010, rule 3; #125), covers only older test files: the ones the test
+//   commit added or changed still need a dispute.
 // - Changes to guardrails (agent settings, workflows, the command guard,
 //   this check and the modules both import, a11y exceptions) are listed as
 //   warnings for the human merge.
@@ -68,8 +69,8 @@ const TEST_SUBJECT = /^test(\([^)]*\))?!?:/;
 /** A trailer line with a non-empty value. */
 const APPROVED = /^Test-Change-Approved:[ \t]*\S/m;
 
-/** A trailer whose value links to an issue itself, not to a comment. */
-const ISSUE_APPROVAL = /^Test-Change-Approved:[ \t]*\S*\/issues\/\d+[ \t]*$/m;
+/** A trailer linking to a dispute comment: the only value that unlocks every test file. */
+const DISPUTE_APPROVAL = /^Test-Change-Approved:[ \t]*\S*\/issues\/\d+#issuecomment-\d+[ \t]*$/m;
 
 /**
  * @typedef {{ status: "A" | "M" | "D" | "R", path: string, oldPath?: string }} FileChange
@@ -108,8 +109,8 @@ export function checkCommits(commits, guardrailPaths = guardrailFiles()) {
     }
     if (lockIndex === -1 || index <= lockIndex) return;
     const approved = APPROVED.test(commit.body);
-    const issueOnly = ISSUE_APPROVAL.test(commit.body);
-    if (approved && !issueOnly) return;
+    // Any other value (an issue link, however written) covers older files only.
+    if (DISPUTE_APPROVAL.test(commit.body)) return;
     for (const file of commit.files) {
       if (file.status === "A") continue;
       const lockedPath = file.status === "R" ? (file.oldPath ?? file.path) : file.path;
