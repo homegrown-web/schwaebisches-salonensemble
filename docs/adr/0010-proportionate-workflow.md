@@ -75,8 +75,9 @@ behaviour is involved.
 - Risk: a chore that does change behaviour gets no independent tests.
   Mitigation: the owner picks the path, every path keeps the fresh
   reviewer, guardrail files keep an issue, CI stays blocking.
-- No change to `scripts/check-test-lock.mjs` is needed: it already accepts
-  any link in the trailer, and the approval token accepts issue links.
+- The lock tools accept an issue link today but cannot limit it to the
+  files the issue names; until #125 scopes them, that limit is enforced by
+  review only.
 - Review after four weeks: `Test-Change-Approved` commits and disputes,
   test-to-code ratio, defects found on the dev site or after merge.
 
