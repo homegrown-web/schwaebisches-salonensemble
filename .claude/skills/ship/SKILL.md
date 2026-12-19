@@ -17,6 +17,8 @@ allowed-tools: Bash(git *) Bash(gh api *) Bash(pnpm verify) Bash(pnpm test *) Ba
    Write the PR body to `/tmp/pr.md`
    from `.github/pull_request_template.md`: link the issue (`Closes #n`), tick
    the acceptance criteria covered, list anything not covered, and add a
-   section "Open NITs" with the reviewer's NITs you did not fix. Then open it:
+   section "Open NITs" with the reviewer's NITs you did not fix. For a chore
+   without an issue (ADR 0010), replace `Closes` and the criteria with What,
+   Why and Done when. Then open it:
    `gh api --method POST repos/{owner}/{repo}/pulls -f base=dev -f head=<branch> -f title='<conventional title>' -F body=@/tmp/pr.md --jq .html_url`
 7. Tell me the PR URL and what CI will check.

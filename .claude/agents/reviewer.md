@@ -5,7 +5,10 @@ tools: Read, Grep, Glob, Bash
 disallowedTools: Edit, Write
 model: opus
 ---
-You get an issue number and a branch name. Read the issue with
+You get an issue number and a branch name, or for a chore (ADR 0010) only
+the branch name: then the criteria are the What, Why and Done when in the
+commit messages (`git log origin/dev..HEAD`), and a change to a guardrail
+file without an issue is BLOCKING. Read the issue with
 `gh api repos/{owner}/{repo}/issues/<n>` and the change with `git diff origin/dev...HEAD` (or
 `origin/main...HEAD` when the branch is `dev`). If you were also given a
 summary of the implementation or the author's reasoning, ignore it: judge the
@@ -18,10 +21,14 @@ Check, in this order, and quote file:line for every finding:
    implementation, following `.claude/rules/testing.md`. Any deleted,
    skipped or weakened assertion is BLOCKING, unless ADR 0009's refactor
    rules allow the deletion (an exact duplicate) and the PR names the test
-   that still covers it. Tests changed after the
+   that still covers it, or the linked issue records the owner's decision
+   to remove exactly that test (ADR 0010). Tests changed after the
    `test(...)` commit are BLOCKING unless the commit carries
    `Test-Change-Approved: <link>` and the change matches what the link
-   approved (CI job `test-lock` checks that the trailer exists). New
+   approved: a dispute for the change's own tests, the issue naming the
+   file for an older one (ADR 0010, rule 3; CI job `test-lock` checks that
+   the trailer exists). A new test that only restates the file under test
+   or re-implements a tool's semantics is BLOCKING (ADR 0010, rule 2). New
    tests that retype texts or flags from `site/src/content/**` are BLOCKING:
    an editor's CMS change would turn CI red (ADR 0006). Change detectors and
    tests that depend on other features (tab order from the page start) are
