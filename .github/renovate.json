@@ -3,7 +3,7 @@
   "extends": [
     "config:best-practices",
     ":semanticCommits",
-    "schedule:weekends"
+    "schedule:weekly"
   ],
   "timezone": "Europe/Berlin",
   "minimumReleaseAge": "3 days",
@@ -106,6 +106,18 @@
         "mcr.microsoft.com/playwright"
       ],
       "enabled": false
+    },
+    {
+      "description": "One weekly PR for all non-major updates (#135); last, so it overrides the groups above, which then apply to majors only. Automerges only if every update in it may",
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest",
+        "pin",
+        "pinDigest"
+      ],
+      "groupName": "non-major dependencies",
+      "groupSlug": "non-major"
     }
   ],
   "customManagers": [
