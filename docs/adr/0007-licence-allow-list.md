@@ -74,7 +74,7 @@ Alternatives).
    bundled, and then it must move to `dependencies` (reference, Licensing).
 9. **Vulnerabilities.** Renovate opens security PRs from OSV data
    (`osvVulnerabilityAlerts`) and from GitHub's alerts, labelled `security`,
-   outside the weekend schedule and without Renovate's release-age wait.
+   outside the regular schedule and without Renovate's release-age wait.
    pnpm's own `minimumReleaseAge` (3 days, `pnpm-workspace.yaml`) still
    applies when Renovate updates the lockfile, so a fix younger than 3 days
    arrives up to 3 days late. We accept that: the site ships almost no
