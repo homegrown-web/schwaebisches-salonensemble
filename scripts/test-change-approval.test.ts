@@ -57,3 +57,22 @@ describe("approve / release (#35 AC6)", () => {
     expect(existsSync(token(dir))).toBe(false);
   });
 });
+
+describe("approve needs files for an issue link (#125 AC4)", () => {
+  const run = (dir: string, ...args: string[]) =>
+    spawnSync(process.execPath, [cli, ...args], { cwd: dir, encoding: "utf8" });
+
+  it("refuses an issue link without files and writes no token (#125 AC4)", () => {
+    const dir = root();
+    const r = run(dir, "approve", ISSUE);
+    expect(r.status).not.toBe(0);
+    expect(r.stderr.trim()).not.toBe("");
+    expect(existsSync(token(dir))).toBe(false);
+  });
+
+  it("accepts a dispute-comment link without files (#125 AC4)", () => {
+    const dir = root();
+    expect(run(dir, "approve", `${ISSUE}#issuecomment-123456789`).status).toBe(0);
+    expect(existsSync(token(dir))).toBe(true);
+  });
+});
