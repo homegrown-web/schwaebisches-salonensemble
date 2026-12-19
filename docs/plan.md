@@ -373,6 +373,8 @@ Nur Tester und Reviewer laufen als eigene Agenten, weil ihre Unabhängigkeit den
 
 **Ablauf je Änderung**
 
+Die Art der Änderung wählt den Weg (ADR 0010): `/feature` für neues Verhalten (Ablauf unten), `/small` für kleine Änderungen und Fehler (ein kurzes Issue, Tester nur bei benannten Prüfstellen), `/chore` für alles, was Besucher nicht sehen (kein Issue außer bei Guardrail-Dateien). Der Reviewer läuft auf jedem Weg. Ablauf für `/feature`:
+
 1. `/po` fragt nach und schreibt ein Issue mit Akzeptanzkriterien.
 2. Nur bei `needs-design` (neue Seite, neuer Abschnitt, neuer Baustein, neues Layout oder Token): Entwurf in Claude Design aus dem synchronisierten Designsystem, Export „Hand off to Claude Code“, `/handoff` legt das Paket unter `design/<seite>/<issue>-<slug>/` mit `HANDOFF.md` ab. Kleine Anpassungen überspringen diesen Schritt; ein Screenshot im Issue reicht.
 3. `/architect` plant im Planungsmodus; du gibst den Plan frei.

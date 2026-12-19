@@ -1,6 +1,6 @@
 # 0002 — Agent structure: one main session, two isolated checkers
 
-- Status: accepted
+- Status: accepted (paths and test rule refined by 0010)
 - Date: 2026-12-11
 
 ## Context

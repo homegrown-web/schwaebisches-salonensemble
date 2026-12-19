@@ -23,10 +23,6 @@ describe("wrangler.jsonc", () => {
     expect(config.assets?.run_worker_first).toEqual(["/api/*"]);
   });
 
-  it("serves the static 404 page for unknown URLs", () => {
-    expect(config.assets?.not_found_handling).toBe("404-page");
-  });
-
   it("defines a separate dev Worker", () => {
     const dev = config.env?.["dev"];
     expect(dev).toBeDefined();

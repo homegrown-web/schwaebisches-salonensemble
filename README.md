@@ -54,9 +54,11 @@ scripts/         CI helpers (licences, budgets) and the Claude Code command guar
 ## How changes are made
 
 `dev` is the default branch and feeds the protected dev site; `main` is
-production and only receives merges from `dev` (ADR 0001). Every change
-starts as a GitHub issue with acceptance criteria, gets failing tests first,
-a review, and a pull request into `dev` that must pass the `ci-ok` check.
+production and only receives merges from `dev` (ADR 0001). The kind of
+change picks the path (ADR 0010): `/feature` for new behaviour (issue,
+failing tests first), `/small` for a small change or fix (one short issue),
+`/chore` for changes visitors do not see (no issue). Every path gets a
+review and a pull request into `dev` that must pass the `ci-ok` check.
 Most of this runs with Claude Code; the rules are in [CLAUDE.md](CLAUDE.md)
 and the steps in `.claude/skills/`.
 

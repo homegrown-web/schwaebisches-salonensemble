@@ -6,6 +6,14 @@ allowed-tools: Bash(gh api *) Read
 A test is the agreed specification. If it looks wrong, do not edit it, do not
 special-case the implementation to satisfy it, and do not keep trying.
 
+Not needed for an older test file that the issue names for a refactor or for
+a removal I decided (ADR 0010, rule 3): approve with the issue link
+(`node scripts/test-change-approval.mjs approve <issue link>`), change it,
+commit with `Test-Change-Approved: <issue link>`, then `release`. Change
+only the files the issue names: until #125 the tools do not enforce this,
+the reviewer does. Tests the tester wrote for the current change always
+need a dispute.
+
 1. Name the test (file and test name) and the acceptance criterion it claims
    to cover.
 2. Explain in two or three sentences why test and criterion contradict each

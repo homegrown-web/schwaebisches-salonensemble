@@ -475,7 +475,9 @@ changed core files (non-blocking at first), build with size budget (mobile LCP
 Playwright, axe (`test:a11y`, WCAG 2.2 AA, see Accessibility), link check, release-source check, workflow lint (actionlint, zizmor) on PRs
 that touch `.github/**`, test lock on PRs into `dev`
 (`scripts/check-test-lock.mjs`: no change to an existing test file after the
-`test(...)` commit without a `Test-Change-Approved: <link>` trailer; changed
+`test(...)` commit without a `Test-Change-Approved: <link>` trailer, the
+link being a dispute or, for an older test the issue names, the issue (ADR
+0010); changed
 guardrails are listed as warnings in the run summary). Job `compliance`:
 `reuse lint`, dependency licences against the allow-list, gitleaks over the
 full history. Deploy jobs run only when the repo variable
