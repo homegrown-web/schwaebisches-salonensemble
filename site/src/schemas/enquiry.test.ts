@@ -77,6 +77,11 @@ describe("enquiry content schema (AC2)", () => {
     expect(prod.safeParse({ ...entry(), contactEmail: PLACEHOLDER }).success).toBe(false);
   });
 
+  it("accepts the de entry's contactEmail in production, so it is no placeholder (#158 AC3)", () => {
+    const result = prod.safeParse(entry());
+    expect(result.error?.issues.filter((i) => i.path[0] === "contactEmail") ?? []).toEqual([]);
+  });
+
   it("accepts a real contact email in production", () => {
     const result = prod.safeParse({ ...entry(), contactEmail: "kontakt@example.org" });
     expect(result.error?.issues ?? []).toEqual([]);
