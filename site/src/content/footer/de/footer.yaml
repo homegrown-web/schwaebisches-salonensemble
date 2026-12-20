@@ -1,8 +1,9 @@
 # Copied verbatim from the binding design; draft until an ensemble author confirms.
 # The claim's line break becomes two lines. The credits drop the design's
-# "Prototyp —"; the `*` marker stays (issue #57).
+# "Prototyp —" (issue #57). The `*` marker and its note went after the
+# photographers' consent arrived by e-mail (issue #158).
 draft: true
 claim:
   - "Salonmusik, Tanzmusik und Jazz"
   - "Stuttgart · Auftritte in ganz Süddeutschland"
-credits: "Ensemblefotos © michaelsetz.com, Ballfotos © Musikverein Gomaringen e. V.*, weitere Fotos © Schwäbisches Salonensemble. Mit * markierte Angaben sind noch zu bestätigen."
+credits: "Ensemblefotos © michaelsetz.com, Ballfotos © Musikverein Gomaringen e. V., weitere Fotos © Schwäbisches Salonensemble."

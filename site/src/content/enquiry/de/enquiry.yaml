@@ -4,8 +4,7 @@
 # lost „Die Datenschutzseite wird noch entworfen.“; the page shows a link
 # to the privacy page after it. The heading „Ihre Terminreservierung“ is the
 # authors' wording from feedback (issue #153; before: „Angebot“, owner, 15 Dec 2026).
-# contactEmail stays [PLACEHOLDER] until the owner names the address; the
-# production build fails until then (decision on #55, 1B). The intro and the
+# The privacy note and contactEmail are the owner's wording (issue #158). The intro and the
 # budget ranges are the author's wording without a fixed price (#157).
 draft: true
 eyebrow: "Anfrage"
@@ -53,5 +52,5 @@ lineUpLabels:
   quintett: "Quintett"
   sextett: "Sextett"
 submit: "Anfrage senden"
-privacy: "Ihre Angaben nutzen wir nur zur Beantwortung dieser Anfrage."
-contactEmail: "[PLACEHOLDER]"
+privacy: "Ihre Anfrage ist unverbindlich. Wir leiten sie an die Person weiter, die den Auftritt koordiniert, und nutzen Ihre Angaben nur zur Beantwortung dieser Anfrage."
+contactEmail: "info@schwaebisches-salonensemble.com"
