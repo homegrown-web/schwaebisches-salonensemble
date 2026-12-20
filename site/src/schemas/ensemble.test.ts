@@ -66,3 +66,20 @@ describe("ensemble schema (AC5)", () => {
     });
   }
 });
+
+// A member without focus is accepted by "accepts a member without website".
+describe("member focus (#163 AC1)", () => {
+  it("accepts a member with a focus and keeps it (#163 AC1)", () => {
+    const members = [{ name: "X", role: "Y", focus: "Z" }];
+    const result = schema.safeParse({ ...valid, members });
+    expect(result.success).toBe(true);
+    expect(result.data?.members[0]).toMatchObject({ focus: "Z" });
+  });
+
+  for (const focus of ["", "   "]) {
+    it(`rejects focus ${JSON.stringify(focus)} (#163 AC1)`, () => {
+      const members = [{ name: "X", role: "Y", focus }];
+      expect(schema.safeParse({ ...valid, members }).success).toBe(false);
+    });
+  }
+});
