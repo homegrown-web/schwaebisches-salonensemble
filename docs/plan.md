@@ -376,7 +376,7 @@ Nur Tester und Reviewer laufen als eigene Agenten, weil ihre Unabhängigkeit den
 Die Art der Änderung wählt den Weg (ADR 0010): `/feature` für neues Verhalten (Ablauf unten), `/small` für kleine Änderungen und Fehler (ein kurzes Issue, Tester nur bei benannten Prüfstellen), `/chore` für alles, was Besucher nicht sehen (kein Issue außer bei Guardrail-Dateien). Der Reviewer läuft auf jedem Weg. Ablauf für `/feature`:
 
 1. `/po` fragt nach und schreibt ein Issue mit Akzeptanzkriterien.
-2. Nur bei `needs-design` (neue Seite, neuer Abschnitt, neuer Baustein, neues Layout oder Token): Entwurf in Claude Design aus dem synchronisierten Designsystem, Export „Hand off to Claude Code“, `/handoff` legt das Paket unter `design/<seite>/<issue>-<slug>/` mit `HANDOFF.md` ab. Kleine Anpassungen überspringen diesen Schritt; ein Screenshot im Issue reicht.
+2. Nur bei `needs-design` (neue Seite, neuer Abschnitt, neuer Baustein, neues Layout oder Token): Entwurf in Claude Design (in der Claude-App, auch mobil) auf Grundlage des Designsystems der Seite, Export „Hand off to Claude Code“, `/handoff` legt das Paket unter `design/<seite>/<issue>-<slug>/` mit `HANDOFF.md` ab. Kleine Anpassungen überspringen diesen Schritt; ein Screenshot im Issue reicht.
 3. `/architect` plant im Planungsmodus; du gibst den Plan frei.
 4. Der Tester schreibt Tests, die fehlschlagen; danach sperrt ein Hook die Testdateien.
 5. Die Hauptsitzung setzt um, bis `pnpm verify` grün ist; ein Stop-Hook verhindert ein vorzeitiges „fertig“.
@@ -384,7 +384,7 @@ Die Art der Änderung wählt den Weg (ADR 0010): `/feature` für neues Verhalten
 7. `/ship` öffnet den PR nach `dev`; nach `ci-ok` folgt der Squash-Merge.
 8. `/release` öffnet den PR `dev` → `main`, sobald die Dev-Site geprüft ist.
 
-Das Repo ist die Quelle des Designsystems. Nach jeder Änderung an Tokens oder gemeinsamen Bausteinen holt `/design-sync` den Stand nach Claude Design. Code aus Handoff-Paketen wird nie kopiert, sondern auf vorhandene Tokens und Bausteine abgebildet. Abnahmen durch Autor:innen laufen über einen Share-Link in Claude Design.
+Das Repo ist die Quelle des Designsystems. Claude Design arbeitet mit einer Kopie davon, dem Design-System-Artefakt der Seite (für das Ensemble seit #145). Nach jeder Änderung an Tokens oder gemeinsamen Bausteinen wird es aus dem Code erneuert, bis `/design-sync` steht (#146) von Hand. Code aus Handoff-Paketen wird nie kopiert, sondern auf vorhandene Tokens und Bausteine abgebildet. Abnahmen durch Autor:innen laufen über einen Share-Link in Claude Design.
 
 **Tests nur für neuen Code**
 
@@ -485,10 +485,13 @@ Julias Seite bekommt ein eigenes Design und nutzt vom Core vor allem Kalender, M
 
 **Vorgehen**
 
-1. Claude Code liest die heutige Wix-Seite mit einem echten Browser aus: Texte, Termine, Bildliste, Screenshots bei 390 und 1280 px. Bilder in Originalauflösung kommen aus Julias Wix-Medien oder von ihr selbst.
-2. Aus den Screenshots entsteht in Claude Design ihr Designsystem: Tokens, Schriften, Bausteine. Vorher wird geklärt, ob die Seite auf einer Wix-Vorlage beruht; deren Gestaltung wird nicht 1:1 kopiert.
-3. Julia nimmt den Entwurf per Share-Link ab.
-4. Danach der normale Ablauf ab `/handoff`; der Screenshot-Vergleich ist ein Abnahmekriterium, nicht das einzige Ziel.
+Julias Design entsteht neu; die Wix-Seite liefert nur Inhalte, nicht die Gestaltung.
+
+1. Claude Code liest die heutige Wix-Seite mit einem echten Browser aus: Texte, Termine, Bildliste, Screenshots bei 390 und 1280 px als Bestandsaufnahme. Bilder in Originalauflösung kommen aus Julias Wix-Medien oder von ihr selbst.
+2. Briefing mit Julia: Ziele, Publikum (Veranstalter, Presse, Konzertpublikum), was bleibt, was stört, Vorbilder. Fest vorgegeben sind WCAG 2.2 AA, Nutzbarkeit ohne JavaScript, 390 und 1280 px.
+3. In Claude Design entstehen aus Briefing, Inhalten und Fotos zwei bis drei Richtungen; Julia wählt per Share-Link eine aus, die dann ausgearbeitet wird.
+4. Erst aus der gewählten Richtung entsteht ihr Designsystem (Tokens, Schriften, Bausteine) als Design-System-Artefakt.
+5. Danach der normale Ablauf ab `/handoff`.
 
 **Kalender**
 
@@ -584,7 +587,7 @@ flowchart LR
    - Salonensemble auf die Git-Abhängigkeit umstellen.
    - Abnahme: Die Salonensemble-Seite baut gegen Core 1.0 ohne sichtbaren Unterschied (Screenshot-Vergleich).
 6. **Julia Werner**
-   - Vorgehen wie im Abschnitt Julia Werner: Wix-Seite auslesen, Designsystem in Claude Design, Abnahme durch Julia, Umsetzung, Pressebereich, nächtlicher Neubau, Domain-Umzug nach dem Muster aus Phase 4.
+   - Vorgehen wie im Abschnitt Julia Werner: Wix-Seite auslesen, Briefing, Richtungen in Claude Design, Auswahl und Abnahme durch Julia, ihr Designsystem, Umsetzung, Pressebereich, nächtlicher Neubau, Domain-Umzug nach dem Muster aus Phase 4.
    - CMS (ADR 0008): Sveltia für Termine, Repertoire, Galerie und Texte, Anmeldung über OAuth, Team `redaktion`, Inhaltswächter und automatische Veröffentlichung; Redaktionshandbuch und 30 Minuten Einweisung.
    - Abnahme: wie Phase 2 bis 4; zusätzlich erscheinen Termine im Rich-Results-Test als `MusicEvent`, und Julia legt einen Termin vom Handy aus an.
 
