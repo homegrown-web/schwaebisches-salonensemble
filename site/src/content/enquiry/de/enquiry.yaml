@@ -5,11 +5,12 @@
 # to the privacy page after it. The heading „Ihre Terminreservierung“ is the
 # authors' wording from feedback (issue #153; before: „Angebot“, owner, 15 Dec 2026).
 # contactEmail stays [PLACEHOLDER] until the owner names the address; the
-# production build fails until then (decision on #55, 1B).
+# production build fails until then (decision on #55, 1B). The intro and the
+# budget ranges are the author's wording without a fixed price (#157).
 draft: true
 eyebrow: "Anfrage"
 heading: "Ihre Terminreservierung"
-intro: "Sie bekommen einen konkreten Vorschlag für Besetzung, Programm und Honorar als Festpreis."
+intro: "Sie bekommen einen konkreten Vorschlag für Besetzung, Programm und Honorar."
 reassurances:
   - "Unverbindlich — Sie bekommen ein Angebot, keine Rechnung."
   - "Wir antworten persönlich, auch wenn der Termin schon belegt ist."
@@ -42,9 +43,9 @@ fields:
     hint: "— optional"
     placeholder: "Ablauf, Wünsche, Besonderheiten der Location …"
 budgetLabels:
-  bis-1400: "bis 1.400 €"
-  1400-2200: "1.400–2.200 €"
-  2200-3600: "2.200–3.600 €"
+  900-1800: "900–1.800 €"
+  1800-2700: "1.800–2.700 €"
+  ueber-2700: "mehr als 2.700 €"
   offen: "noch offen"
 lineUpLabels:
   duo: "Duo"
