@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { fillProviderTokens, providerFrom } from "../src/build/provider";
 import { readEntry, text, type ContentEntry } from "../tests/content";
 import { ui } from "../src/i18n/ui";
 import { lowContrastText } from "./support/contrast";
@@ -96,6 +97,7 @@ test.describe("legal pages (AC2)", () => {
     { tag: "@structure" },
     async ({ page }) => {
       const titles: string[] = [];
+      const sample = providerFrom({}, "development");
       for (const { path, file } of LEGAL) {
         await page.goto(path);
         const entry = legalEntry(file);
@@ -103,9 +105,11 @@ test.describe("legal pages (AC2)", () => {
         await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
         await expect(page.getByRole("heading", { level: 1 })).toHaveText(text(entry, "title"));
         const main = norm((await page.locator("main").textContent()) ?? "");
+        // Outside production the page fills provider tokens with the sample values (#160 AC3).
+        const shown = (s: string) => norm(fillProviderTokens(s, sample));
         for (const s of sections(entry)) {
-          if (s.heading) expect(main).toContain(norm(s.heading));
-          for (const p of s.paragraphs) expect(main).toContain(norm(p));
+          if (s.heading) expect(main).toContain(shown(s.heading));
+          for (const p of s.paragraphs) expect(main).toContain(shown(p));
         }
       }
       expect(titles.every((x) => x.trim() !== "")).toBe(true);
