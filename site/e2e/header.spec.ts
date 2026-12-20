@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { siteConfig } from "../src/site.config";
 import { ui } from "../src/i18n/ui";
-import { contrastOf } from "./support/contrast";
+import { contrastOf, lowContrastText } from "./support/contrast";
 import { tabTo } from "./support/keyboard";
 import { colorToken, fontToken } from "./support/tokens";
 import { expectNoScriptIn } from "./support/no-script";
@@ -131,28 +131,35 @@ for (const path of PAGES) {
       test.describe(preset.viewportPreset, () => {
         test.use(preset);
 
-        test("wordmark: every text part in text colour and display font (AC3)", async ({
+        test("wordmark: every text part in body font, uppercase, accent colour, contrast >= 4.5 (#178 AC1)", async ({
           page,
         }) => {
           await page.goto(path);
-          const text = await colorToken(page, "--color-text");
-          const display = await fontToken(page, "--font-display");
+          const accent = await colorToken(page, "--color-accent");
+          const body = await fontToken(page, "--font-body");
           const mark = header(page).getByRole("link", { name: siteConfig.name, exact: true });
           const parts = await mark.evaluate((el) => {
             const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-            const out: { text: string; color: string; font: string }[] = [];
+            const out: { text: string; color: string; font: string; transform: string }[] = [];
             for (let n = walker.nextNode(); n; n = walker.nextNode()) {
               const s = getComputedStyle(n.parentElement!);
-              out.push({ text: n.textContent ?? "", color: s.color, font: s.fontFamily });
+              out.push({
+                text: n.textContent ?? "",
+                color: s.color,
+                font: s.fontFamily,
+                transform: s.textTransform,
+              });
             }
             return out;
           });
           const nonEmpty = parts.filter((p) => p.text.trim() !== "");
           expect(nonEmpty.length).toBeGreaterThan(0);
           for (const p of nonEmpty) {
-            expect(p.color).toBe(text);
-            expect(p.font).toBe(display);
+            expect(p.color, p.text).toBe(accent);
+            expect(p.font, p.text).toBe(body);
+            expect(p.transform, p.text).toBe("uppercase");
           }
+          expect(await lowContrastText(mark)).toEqual([]);
         });
 
         test("skip link is first Tab stop, hidden until focus, moves focus into main (AC5)", async ({

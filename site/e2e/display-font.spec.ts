@@ -5,7 +5,6 @@ import { expect, test } from "./support/test";
 import { fontToken } from "./support/tokens";
 import { desktop, mobile } from "./support/viewport";
 import { readEntry, text } from "../tests/content";
-import { siteConfig } from "../src/site.config";
 import { ui } from "../src/i18n/ui";
 
 // Issue #151: Playfair Display replaces Bodoni Moda as the display font.
@@ -47,7 +46,7 @@ for (const preset of [mobile, desktop]) {
         expect(display).toMatch(/,\s*serif$/);
       });
 
-      test(`${path}: every visible text in the display font, the header wordmark included, uses --font-weight-display (AC3)`, async ({
+      test(`${path}: every visible text in the display font uses --font-weight-display (AC3)`, async ({
         page,
       }) => {
         await page.goto(path);
@@ -78,22 +77,6 @@ for (const preset of [mobile, desktop]) {
 
         expect(found.length).toBeGreaterThan(0);
         expect(found.filter((f) => f.weight !== weight)).toEqual([]);
-
-        const mark = page
-          .getByRole("banner")
-          .getByRole("link", { name: siteConfig.name, exact: true });
-        const markParts = await mark.evaluate((el) => {
-          const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-          const out: { font: string; weight: string }[] = [];
-          for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-            if ((n.textContent ?? "").trim() === "") continue;
-            const s = getComputedStyle(n.parentElement!);
-            out.push({ font: s.fontFamily, weight: s.fontWeight });
-          }
-          return out;
-        });
-        expect(markParts.length).toBeGreaterThan(0);
-        for (const p of markParts) expect(p).toEqual({ font: display, weight });
       });
     }
 
