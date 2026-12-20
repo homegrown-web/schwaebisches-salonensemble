@@ -1,6 +1,6 @@
 import { z } from "astro/zod";
 import { guardPlaceholders, type BuildEnv } from "../build/placeholders";
-import { findUnknownTokens } from "../build/provider";
+import { findUnknownTokens, PROVIDER_VARIABLES } from "../build/provider";
 
 /**
  * Builds the schema of a legal page entry (imprint, privacy policy). The text
@@ -33,8 +33,7 @@ export function createLegalSchema(buildEnv: BuildEnv) {
           ctx.addIssue({
             code: "custom",
             path: path.split(".").map((p) => (/^\d+$/.test(p) ? Number(p) : p)),
-            message:
-              "Unknown token; known are {{PROVIDER_NAME}}, {{PROVIDER_STREET}}, {{PROVIDER_CITY}}",
+            message: `Unknown or mistyped token; known are ${PROVIDER_VARIABLES.map((name) => `{{${name}}}`).join(", ")}`,
           });
         }
       }),

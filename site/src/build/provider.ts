@@ -57,14 +57,20 @@ export function fillProviderTokens(text: string, provider: Provider): string {
   );
 }
 
-/** Paths (`sections.0.paragraphs.1`) of every string with a `{{…}}` token that is not known. */
+/**
+ * Paths (`sections.0.paragraphs.1`) of every string with a `{{…}}` token that is
+ * not known, or with a stray `{{` or `}}` (a mistyped token).
+ */
 export function findUnknownTokens(
   value: unknown,
   path: readonly (string | number)[] = [],
 ): string[] {
   if (typeof value === "string") {
-    const unknown = [...value.matchAll(TOKEN)].some(([, name]) => !isProviderVariable(name ?? ""));
-    return unknown ? [path.join(".")] : [];
+    // Unknown tokens and stray braces (`{{PROVIDER_NAME}`) both remain after known tokens go.
+    const rest = value.replace(TOKEN, (token, name: string) =>
+      isProviderVariable(name) ? "" : token,
+    );
+    return /\{\{|\}\}/.test(rest) ? [path.join(".")] : [];
   }
   if (Array.isArray(value))
     return value.flatMap((item, i) => findUnknownTokens(item, [...path, i]));
