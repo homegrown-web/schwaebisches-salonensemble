@@ -13,8 +13,13 @@ const occasion = {
   description: "description",
   lineUp: "line-up",
   duration: "duration",
-  fee: "fee",
   action: "action",
+};
+const anyOccasion = {
+  kind: "any kind",
+  title: "any title",
+  description: "any description",
+  action: "any action",
 };
 const valid = {
   draft: true,
@@ -23,6 +28,7 @@ const valid = {
   intro: "intro",
   footnote: "footnote",
   occasions: [occasion, { ...occasion, slug: "second-2" }],
+  anyOccasion,
 };
 
 const entryUrl = new URL("../content/occasions/de/occasions.yaml", import.meta.url);
@@ -92,6 +98,26 @@ describe("occasions schema (AC4)", () => {
   });
 });
 
+describe("occasions schema: examples without fee, one card for any occasion (#157)", () => {
+  it("rejects an occasion with a fee field (#157 AC1)", () => {
+    expect(ok(withOccasions([{ ...occasion, fee: "900 €" }]))).toBe(false);
+  });
+
+  it("rejects an entry without anyOccasion (#157 AC2)", () => {
+    const { anyOccasion: _omitted, ...rest } = valid;
+    expect(ok(rest)).toBe(false);
+  });
+
+  for (const field of Object.keys(anyOccasion) as (keyof typeof anyOccasion)[]) {
+    it(`rejects anyOccasion with a missing, empty or blank ${field} (#157 AC2)`, () => {
+      const { [field]: _omitted, ...rest } = anyOccasion;
+      expect(ok({ ...valid, anyOccasion: rest })).toBe(false);
+      expect(ok({ ...valid, anyOccasion: { ...anyOccasion, [field]: "" } })).toBe(false);
+      expect(ok({ ...valid, anyOccasion: { ...anyOccasion, [field]: "   " } })).toBe(false);
+    });
+  }
+});
+
 describe("occasions source holds no visitor text (AC5)", () => {
   const terms = () => {
     const t = (ui.de as unknown as { occasions?: Record<string, unknown> }).occasions;
@@ -100,7 +126,7 @@ describe("occasions source holds no visitor text (AC5)", () => {
   };
 
   it("the description list terms are non-empty UI strings (AC5)", () => {
-    for (const key of ["lineUp", "duration", "fee"]) {
+    for (const key of ["lineUp", "duration"]) {
       const value = terms()[key];
       expect(typeof value).toBe("string");
       expect((value as string).trim().length).toBeGreaterThan(0);
@@ -111,17 +137,20 @@ describe("occasions source holds no visitor text (AC5)", () => {
     it(`${file} contains no entry text and no term text (AC5)`, () => {
       const entry = readEntry(entryUrl);
       const list = entry["occasions"] as Record<string, unknown>[];
+      const any = entry["anyOccasion"] as Record<string, unknown> | undefined;
+      if (!any) throw new Error("the entry has no anyOccasion");
       const texts = [
         ...["eyebrow", "heading", "intro", "footnote"].map((k) => String(entry[k]).trim()),
         ...list.flatMap((o) =>
-          ["kind", "title", "description", "lineUp", "duration", "fee", "action"].map((k) =>
+          ["kind", "title", "description", "lineUp", "duration", "action"].map((k) =>
             String(o[k]).trim(),
           ),
         ),
+        ...["kind", "title", "description", "action"].map((k) => String(any[k]).trim()),
       ];
       const src = read(file);
       for (const t of texts) expect(src).not.toContain(t);
-      for (const key of ["lineUp", "duration", "fee"]) {
+      for (const key of ["lineUp", "duration"]) {
         expect(src).not.toContain(terms()[key] as string);
       }
     });
