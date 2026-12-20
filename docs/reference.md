@@ -338,13 +338,17 @@ Borrow the patterns, not the code or the look:
   owner shares them.
 - Source of truth: tokens and components in the repo. Claude Design works
   from a copy, the Design System artifact "Schwäbisches Salonensemble" in
-  the owner's Claude account (built from `dev` at `87d01be`, #145): colour tokens, fonts, the type styles and layout values
-  observed in the components, photos, and per component a guide with
-  screenshots at 390 and 1280 px. A change made only in the artifact does
-  not reach the site.
+  the owner's Claude account (#145): colour tokens, fonts, the type styles
+  and layout values observed in the components, photos, and per component a
+  guide with screenshots at 390 and 1280 px. A change made only in the
+  artifact does not reach the site.
+- The artifact records the commit it was built from (`lastChange.via` in
+  its `design-system.json`); the repo does not, so it never goes stale here.
+  Before a new design starts, compare that commit with `dev`.
 - After every merged change to tokens or shared components the artifact is
   refreshed from the code. Until `/design-sync` exists (#146), that is done
-  by hand: build, new screenshots, changed tokens and guides.
+  by hand: build, new screenshots, changed tokens and guides, the commit in
+  `lastChange.via`.
 - The code has font-family tokens (`--font-display`, `--font-body`) but no
   font-size or spacing tokens; the artifact names the observed sizes and
   layout values for reference only. Those names do not exist in code.
