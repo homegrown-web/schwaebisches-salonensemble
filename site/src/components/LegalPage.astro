@@ -6,6 +6,7 @@ import type { Locale } from "../i18n/ui";
 import { siteConfig } from "../site.config";
 import { buildEnvFrom } from "../build/placeholders";
 import { fillProviderTokens, providerFrom } from "../build/provider";
+import { splitEmails } from "../text/emails";
 
 interface Props {
   lang: Locale;
@@ -34,7 +35,11 @@ const sections = entry.data.sections.map((section) => ({
       <section>
         {section.heading && <h2>{section.heading}</h2>}
         {section.paragraphs.map((paragraph) => (
-          <p>{paragraph}</p>
+          <p>
+            {splitEmails(paragraph).map((part) =>
+              "email" in part ? <a href={`mailto:${part.email}`}>{part.email}</a> : part.text,
+            )}
+          </p>
         ))}
       </section>
     ))}
