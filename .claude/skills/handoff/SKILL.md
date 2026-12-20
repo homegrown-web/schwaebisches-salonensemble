@@ -10,9 +10,14 @@ Export → "Hand off to Claude Code") or a downloaded ZIP path.
    (the folder under `design/`, here `salonensemble`) and a short slug.
 2. Store the bundle unchanged in `design/<site>/<n>-<slug>/`. Never edit the
    designer's files. If a folder for this issue exists, add the new version
-   as `v2/`, `v3/` … and keep the old ones.
+   as `v2/`, `v3/` … and keep the old ones. Leave out Claude Design's
+   runtime (`support.js`, or any other file whose first line reads
+   `// GENERATED from dc-runtime/…`): it is Anthropic's code, not the
+   designer's, and is not published here (#150). Say in `HANDOFF.md` that
+   it was left out.
 3. Write `design/<site>/<n>-<slug>/HANDOFF.md` (English):
-   - Claude Design project link and export date (ask me if unknown)
+   - Claude Design project name and export date (ask me if unknown); never
+     its link: the project is private (CLAUDE.md, no links to non-public content)
    - Screens and breakpoints the bundle covers
    - Every colour, font size and spacing value used that is NOT in the site's
      tokens (`docs/reference.md`) — list them; do not invent new tokens
@@ -32,5 +37,5 @@ Rules:
 - The design is input, not code. Its HTML/CSS is never copied into the site
   verbatim; the architect maps it to existing components and tokens.
 - New tokens or design-system changes need my approval, then go into the
-  site's token file in their own issue, followed by `/design-sync` so Claude
-  Design starts from the real system again.
+  site's token file in their own issue. The Design System artifact catches
+  up before the next design starts (`docs/reference.md`, "Design workflow").

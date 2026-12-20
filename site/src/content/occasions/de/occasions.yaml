@@ -1,6 +1,7 @@
 # Copied verbatim from the binding design; draft until an ensemble author confirms.
 # The design's note "Die Spannen bitte vor Veröffentlichung bestätigen." is dropped
 # from the footnote; the draft flag carries it (issue #46).
+# The wedding description is the authors' wording from feedback (issue #153).
 draft: true
 eyebrow: "Anlässe, Ablauf, Honorar"
 heading: "Ein Ensemble trägt den ganzen Abend — ohne Bandwechsel"
@@ -18,7 +19,7 @@ occasions:
   - slug: hochzeit
     kind: "Hochzeit"
     title: "Trauung, Empfang, Tanz"
-    description: "Kirchliche Trauung mit Orgel und Gesang, Streicher zum Standesamt, Gesang zum Empfang, Walzer und Swing für die Tanzfläche. Wunschtitel stimmen wir vorher ab."
+    description: "Kirchliche Trauung mit Orgel und Gesang, Streicher zum Standesamt, Gesang zum Empfang, Walzer und Swing für die Tanzfläche. Ihre Wunschtitel stimmen wir selbstverständlich im Vorfeld ab."
     lineUp: "Duo bis Quintett"
     duration: "3 × 45 Min"
     fee: "900–2.900 €"
