@@ -11,28 +11,43 @@ const ENTRY_URL = new URL("../src/content/occasions/de/occasions.yaml", import.m
 
 interface Occasion {
   slug: string;
+  kind: string;
   title: string;
+  description: string;
   lineUp: string;
   duration: string;
-  fee: string;
 }
+
+const str = (v: unknown) => String(v).trim();
+const norm = (v: string) => v.replace(/\s+/g, " ").trim();
 
 function occasions(): Occasion[] {
   const list = readEntry(ENTRY_URL)["occasions"] as Record<string, unknown>[];
-  const s = (v: unknown) => String(v).trim();
   return list.map((o) => ({
-    slug: s(o["slug"]),
-    title: s(o["title"]),
-    lineUp: s(o["lineUp"]),
-    duration: s(o["duration"]),
-    fee: s(o["fee"]),
+    slug: str(o["slug"]),
+    kind: str(o["kind"]),
+    title: str(o["title"]),
+    description: str(o["description"]),
+    lineUp: str(o["lineUp"]),
+    duration: str(o["duration"]),
   }));
+}
+
+function anyOccasion() {
+  const a = readEntry(ENTRY_URL)["anyOccasion"] as Record<string, unknown> | undefined;
+  if (!a) throw new Error("the occasions entry has no anyOccasion");
+  return {
+    kind: str(a["kind"]),
+    title: str(a["title"]),
+    description: str(a["description"]),
+    action: str(a["action"]),
+  };
 }
 
 function terms() {
   const t = (ui.de as unknown as { occasions?: Record<string, string> }).occasions;
-  if (!t?.["lineUp"] || !t["duration"] || !t["fee"]) throw new Error("ui.de.occasions is missing");
-  return { lineUp: t["lineUp"], duration: t["duration"], fee: t["fee"] };
+  if (!t?.["lineUp"] || !t["duration"]) throw new Error("ui.de.occasions is missing");
+  return { lineUp: t["lineUp"], duration: t["duration"] };
 }
 
 function bandHeading() {
@@ -68,43 +83,79 @@ test.describe("mobile", () => {
   );
 
   test(
-    "one list item per occasion in entry order with h3 and description list (AC2)",
+    "one card per example occasion in entry order with kind, title, description, line-up and duration, and no fee (#157 AC1)",
     { tag: "@structure" },
     async ({ page }) => {
       const expected = occasions();
       const t = terms();
       await page.goto("/");
       const items = section(page).getByRole("listitem");
-      await expect(items).toHaveCount(expected.length);
+      await expect(items).toHaveCount(expected.length + 1);
 
       const actual = await items.evaluateAll((nodes) =>
         nodes.map((n) => ({
+          text: n.textContent ?? "",
           h3: [...n.querySelectorAll("h3")].map((h) => h.textContent?.trim()),
           terms: [...n.querySelectorAll("dl dt")].map((d) => d.textContent?.trim() ?? ""),
           values: [...n.querySelectorAll("dl dd")].map((d) => d.textContent?.trim() ?? ""),
         })),
       );
-      expect(actual).toHaveLength(expected.length);
-      actual.forEach((a, i) => {
-        const e = expected[i]!;
-        expect(a.h3).toEqual([e.title]);
-        expect(a.terms).toHaveLength(3);
-        expect(a.terms[0]!.startsWith(t.lineUp)).toBe(true);
-        expect(a.terms[1]!.startsWith(t.duration)).toBe(true);
-        expect(a.terms[2]!.startsWith(t.fee)).toBe(true);
-        expect(a.values).toEqual([e.lineUp, e.duration, e.fee]);
+      expected.forEach((e, i) => {
+        const a = actual[i]!;
+        expect(a.h3, e.slug).toEqual([e.title]);
+        expect(norm(a.text), e.slug).toContain(norm(e.kind));
+        expect(norm(a.text), e.slug).toContain(norm(e.description));
+        expect(a.terms, e.slug).toHaveLength(2);
+        expect(a.terms[0]!.startsWith(t.lineUp), e.slug).toBe(true);
+        expect(a.terms[1]!.startsWith(t.duration), e.slug).toBe(true);
+        expect(a.values, e.slug).toEqual([e.lineUp, e.duration]);
       });
     },
   );
 
   test(
-    "each card ends in a distinct plain link to the enquiry with its slug (AC3)",
+    "after the example cards one card from the entry invites any occasion; its link opens the form with no occasion preselected (#157 AC2)",
+    { tag: "@structure" },
+    async ({ page }) => {
+      const count = occasions().length;
+      const any = anyOccasion();
+      await page.goto("/");
+      const items = section(page).getByRole("listitem");
+      await expect(items).toHaveCount(count + 1);
+      const card = items.nth(count);
+      await expect(card.getByRole("heading", { level: 3 })).toHaveText(any.title);
+      const text = norm((await card.textContent()) ?? "");
+      expect(text).toContain(norm(any.kind));
+      expect(text).toContain(norm(any.description));
+
+      await expect(card.getByRole("button")).toHaveCount(0);
+      const link = card.getByRole("link");
+      await expect(link).toHaveCount(1);
+      await expect(link).toHaveAccessibleName(any.action);
+      const href = new URL((await link.getAttribute("href")) ?? "", page.url());
+      expect(href.pathname).toBe("/");
+      expect(href.hash).toBe("#anfrage");
+      expect(href.searchParams.has("anlass")).toBe(false);
+
+      await link.click();
+      await expect(page).toHaveURL(/#anfrage$/);
+      const radios = page.locator('main section#anfrage input[type="radio"][name="occasion"]');
+      expect(await radios.count()).toBeGreaterThan(0);
+      await expect(page.locator('main section#anfrage input[name="occasion"]:checked')).toHaveCount(
+        0,
+      );
+    },
+  );
+
+  test(
+    "each example card ends in a distinct plain link to the enquiry with its slug (AC3, #157 AC3)",
     { tag: "@structure" },
     async ({ page }) => {
       const expected = occasions();
       await page.goto("/");
       const items = section(page).getByRole("listitem");
-      await expect(items).toHaveCount(expected.length);
+      // The examples come first; the card for any occasion follows (#157 AC2).
+      await expect(items).toHaveCount(expected.length + 1);
       const names: string[] = [];
       for (const [i, e] of expected.entries()) {
         const item = items.nth(i);

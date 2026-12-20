@@ -24,12 +24,11 @@ export interface UiStrings {
     /** Visually hidden heading that names the band for assistive technology. */
     readonly heading: string;
   };
-  /** Occasions & prices section on the home page (issue #46). */
+  /** Occasions section on the home page (issues #46, #157). */
   readonly occasions: {
-    /** Terms of each card's description list. */
+    /** Terms of each card's description list, visually hidden. */
     readonly lineUp: string;
     readonly duration: string;
-    readonly fee: string;
   };
   /** References section „Referenzen“ on the home page (issue #51). */
   readonly references: {
@@ -127,7 +126,7 @@ export interface UiStrings {
 const deHeader: UiStrings["header"] = {
   skipLink: "Zum Inhalt springen",
   navLabel: "Abschnitte der Startseite",
-  occasions: "Anlässe & Preise",
+  occasions: "Anlässe",
   listen: "Hören",
   references: "Referenzen",
   ensemble: "Ensemble",
@@ -142,7 +141,7 @@ export const ui = {
   de: {
     header: deHeader,
     factBand: { heading: "Auf einen Blick" },
-    occasions: { lineUp: "Besetzung", duration: "Spieldauer", fee: "Honorar" },
+    occasions: { lineUp: "Besetzung", duration: "Spieldauer" },
     references: { occasion: "Anlass", place: "Auftraggeber / Ort", lineUp: "Besetzung" },
     ensemble: { newTab: "(öffnet in neuem Tab)" },
     listen: {

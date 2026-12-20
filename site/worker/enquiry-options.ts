@@ -10,8 +10,8 @@ import { siteConfig } from "../src/site.config";
 export const enquiryOptions = {
   /** Slugs of `src/content/occasions/<locale>/occasions.yaml`, in card order. */
   occasions: ["firmenfeier", "hochzeit", "konzert", "privatfeier", "gala-dinner"],
-  /** Budget ranges of the design (`budgetLabels`). */
-  budgets: ["bis-1400", "1400-2200", "2200-3600", "offen"],
+  /** Budget ranges of the enquiry entry (`budgetLabels`, #157). */
+  budgets: ["900-1800", "1800-2700", "ueber-2700", "offen"],
   /** Line-ups of the design (`sizeLabels`). */
   lineUps: ["duo", "trio-quartett", "quintett", "sextett"],
   locales: siteConfig.locales,

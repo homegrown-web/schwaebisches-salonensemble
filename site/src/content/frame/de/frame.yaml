@@ -1,7 +1,8 @@
 # Copied verbatim from the binding design; draft until an ensemble author confirms.
 # Steps are numbered by their order here. Step 2 drops the design's
 # „in drei Werktagen“ at the owner's request (#52). The author corrected set-up,
-# space and technology and confirmed the cancellation rule (#148).
+# space and technology and confirmed the cancellation rule (#148). The author
+# reworded fee, travel and step 2 without a fixed price (#157).
 draft: true
 eyebrow: "Rahmen & Ablauf"
 heading: "Checkliste, gut zu wissen"
@@ -15,13 +16,13 @@ facts:
   - term: "Technik"
     value: "Akustisch je nach Raum und Gästezahl. Nötige Verstärkung stellt der Veranstalter, wir beraten gern. Wir brauchen nur zwei Stromanschlüsse."
   - term: "Anfahrt"
-    value: "Ganz Süddeutschland, im Festpreis enthalten. Darüber hinaus auf Anfrage."
+    value: "Ganz Süddeutschland, im Honorar enthalten. Darüber hinaus auf Anfrage."
   - term: "Honorar"
-    value: "900–3.600 € je nach Besetzung und Dauer, erweiterte Besetzungen mit Bläsern und Schlagzeug eingeschlossen. Sie bekommen mit dem Vorschlag einen Festpreis, keine Position kommt hinzu."
+    value: "Ab 900 € (Duo), Sextett ab 2.700 €, je nach Besetzung, Dauer und Anlass."
 steps:
   - title: "Anfrage"
     text: "Sie schicken Anlass, Datum, Ort und Gästezahl."
   - title: "Vorschlag"
-    text: "Wir antworten mit Besetzung, Programmvorschlag und Festpreis."
+    text: "Wir antworten mit Besetzung, Programmvorschlag und Honorar."
   - title: "Bestätigung"
     text: "Sie bekommen einen schriftlichen Vertrag; bis vier Wochen vorher kostenfrei stornierbar."

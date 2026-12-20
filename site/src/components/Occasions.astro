@@ -13,6 +13,8 @@ const { content, terms } = Astro.props;
 
 /** Enquiry link that preselects the occasion; the form reads `anlass` (docs/reference.md). */
 const enquiryHref = (slug: string) => `/?anlass=${encodeURIComponent(slug)}#anfrage`;
+/** The card for any occasion opens the form without a preselection (#157). */
+const anyHref = "/#anfrage";
 ---
 
 <section id="anlaesse" class="occasions" aria-labelledby="occasions-heading">
@@ -27,28 +29,29 @@ const enquiryHref = (slug: string) => `/?anlass=${encodeURIComponent(slug)}#anfr
         <p class="description">{occasion.description}</p>
         <dl>
           <div>
-            <dt>{terms.lineUp}</dt>
+            <dt class="visually-hidden">{terms.lineUp}</dt>
             <dd>{occasion.lineUp}</dd>
           </div>
           <div>
-            <dt>{terms.duration}</dt>
+            <dt class="visually-hidden">{terms.duration}</dt>
             <dd>{occasion.duration}</dd>
           </div>
-          <div>
-            <dt class="fee-term">{terms.fee}</dt>
-            <dd class="fee">{occasion.fee}</dd>
-          </div>
         </dl>
-        <div class="action">
-          <a href={enquiryHref(occasion.slug)}>{occasion.action}</a>
-        </div>
+        <a class="action" href={enquiryHref(occasion.slug)}>
+          {occasion.action}
+        </a>
       </li>
     ))}
+    <li class="any">
+      <p class="eyebrow kind">{content.anyOccasion.kind}</p>
+      <h3>{content.anyOccasion.title}</h3>
+      <p class="description">{content.anyOccasion.description}</p>
+      <a class="action" href={anyHref}>
+        {content.anyOccasion.action}
+      </a>
+    </li>
   </ul>
-  <p class="footnote">
-    <span aria-hidden="true">* </span>
-    {content.footnote}
-  </p>
+  <p class="footnote">{content.footnote}</p>
 </section>
 
 <style>
@@ -123,73 +126,58 @@ const enquiryHref = (slug: string) => `/?anlass=${encodeURIComponent(slug)}#anfr
     color: color-mix(in srgb, var(--color-text) 70%, var(--color-page));
   }
 
+  /* Line-up and duration in one row; their terms are visually hidden (#157). */
   dl {
     display: flex;
-    flex-direction: column;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 4px 0;
     margin: 0;
     font-size: 0.9375rem;
+  }
+
+  dl > div + div::before {
+    content: "·" / "";
+    padding: 0 8px;
+    color: color-mix(in srgb, var(--color-text) 64%, var(--color-page));
   }
 
   dl > div {
     display: flex;
-    gap: 10px;
-    justify-content: space-between;
-  }
-
-  dl > div:not(:last-child) {
-    padding-bottom: 7px;
-    border-bottom: 1px solid color-mix(in srgb, var(--color-text) 12%, var(--color-page));
-  }
-
-  /* The design's 52 % shade gives 3.3:1 on page; 64 % reaches 4.7:1 (issue #46, AC6). */
-  dt {
-    flex-shrink: 0;
-    color: color-mix(in srgb, var(--color-text) 64%, var(--color-page));
-  }
-
-  /* Ties the fee to the footnote; empty alternative text keeps it out of
-     the accessibility tree, and it cannot wrap away from the term. */
-  .fee-term::after {
-    content: "*" / "";
   }
 
   dd {
     margin: 0;
-    text-align: right;
-  }
-
-  .fee {
-    color: var(--color-accent);
   }
 
   .action {
-    display: flex;
-    margin-top: auto;
-  }
-
-  .action a {
-    display: flex;
-    flex: 1;
+    display: inline-flex;
+    align-self: flex-start;
     align-items: center;
-    justify-content: center;
-    min-height: 52px;
-    padding: 0 18px;
+    gap: 8px;
+    min-height: 44px;
+    min-width: 44px;
+    margin-top: auto;
     font-size: 0.9375rem;
     color: var(--color-action);
-    text-align: center;
     text-decoration: none;
-    background: var(--color-page);
-    border: 1px solid var(--color-action);
   }
 
-  .action a:hover,
-  .action a:focus-visible {
-    color: var(--color-ivory);
-    background: var(--color-action);
+  /* Decorative arrow; the empty alternative keeps it out of the link's name. */
+  .action::after {
+    content: "→" / "";
   }
 
-  /* Same shade as the terms: the design's 52 % misses 4.5:1 (AC6). */
+  .action:hover,
+  .action:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .any {
+    background: var(--color-surface);
+  }
+
+  /* The design's 52 % misses 4.5:1 (#46 AC6); 64 % reaches it. */
   .footnote {
     max-width: 70ch;
     margin: 18px 0 0;

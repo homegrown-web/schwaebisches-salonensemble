@@ -1,5 +1,6 @@
 # Copied verbatim from the binding design; draft until an ensemble author confirms.
 # The intro is the authors' wording from feedback (issue #153).
+# The author removed the organ from a member's role (#157).
 draft: true
 eyebrow: "Das Ensemble"
 heading: "Wer bei Ihnen spielt"
@@ -12,7 +13,7 @@ members:
     role: "Violine und Gesang"
     website: "https://www.julia-werner.com"
   - name: "Philipp Nicklaus"
-    role: "Klavier, Orgel und Gesang (Tenor) — auch für die Trauung"
+    role: "Klavier und Gesang (Tenor)"
     website: "https://www.philipp-nicklaus.com"
   - name: "Lukas Brenner"
     role: "Violine und Klavier — Klassik, Jazz, Latin"
