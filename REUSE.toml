@@ -10,7 +10,7 @@ SPDX-FileCopyrightText = "2026 Matthias Werner"
 SPDX-License-Identifier = "MIT"
 
 [[annotations]]
-path = ["design/**"]
+path = ["design/**", "site/design-system/docs/**", "site/design-system/type-styles.json"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Schwäbisches Salonensemble"
 SPDX-License-Identifier = "LicenseRef-AllRightsReserved"

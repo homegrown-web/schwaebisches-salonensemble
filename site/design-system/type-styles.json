@@ -1,0 +1,247 @@
+{
+  "groups": [
+    {
+      "name": "Display",
+      "family": "display",
+      "styles": [
+        {
+          "name": "hero-heading",
+          "family": "display",
+          "fontSize": "4rem",
+          "lineHeight": 1.04,
+          "letterSpacing": "-0.015em",
+          "fontWeight": "{font-weight-display}",
+          "sample": "Ein Abend, der nachklingt",
+          "usage": "Hero h1 in `color-ivory`. Code: clamp(2.25rem, 6.4vw, 4rem), 36px at 390, 64px at 1000px and wider."
+        },
+        {
+          "name": "enquiry-heading",
+          "family": "display",
+          "fontSize": "3.125rem",
+          "lineHeight": 1.08,
+          "letterSpacing": "-0.015em",
+          "fontWeight": "{font-weight-display}",
+          "sample": "Angebot",
+          "usage": "Heading of the enquiry section. Code: clamp(1.875rem, 4.4vw, 3.125rem)."
+        },
+        {
+          "name": "section-heading",
+          "family": "display",
+          "fontSize": "2.75rem",
+          "lineHeight": 1.62,
+          "letterSpacing": "-0.01em",
+          "fontWeight": "{font-weight-display}",
+          "sample": "Stimmen, die für uns sprechen",
+          "usage": "h2 of quotes, listen, references, frame. Code: clamp(1.75rem, 4vw, 2.75rem), 28px at 390, 44px from 1100px. Line height inherited from body. Variants in code: occasions up to 2.875rem, ensemble clamp(1.625rem, 3.6vw, 2.5rem)."
+        },
+        {
+          "name": "page-heading",
+          "family": "display",
+          "fontSize": "2.75rem",
+          "lineHeight": 1.12,
+          "fontWeight": "{font-weight-display}",
+          "sample": "Impressum",
+          "usage": "h1 of legal and result pages. Code: clamp(1.75rem, 4vw, 2.75rem)."
+        },
+        {
+          "name": "fact-value",
+          "family": "display",
+          "fontSize": "1.875rem",
+          "fontWeight": "{font-weight-display}",
+          "sample": "2006",
+          "usage": "Values in the fact band. Code: clamp(1.375rem, 2.4vw, 1.875rem)."
+        },
+        {
+          "name": "card-title",
+          "family": "display",
+          "fontSize": "1.6875rem",
+          "lineHeight": 1.2,
+          "fontWeight": "{font-weight-display}",
+          "sample": "Trauung, Empfang, Tanz",
+          "usage": "Occasion card h3. Code: clamp(1.375rem, 2.2vw, 1.6875rem)."
+        },
+        {
+          "name": "programme-title",
+          "family": "display",
+          "fontSize": "1.625rem",
+          "fontWeight": "{font-weight-display}",
+          "sample": "Salonmusik",
+          "usage": "Programme h4. Code: clamp(1.3125rem, 2vw, 1.625rem)."
+        },
+        {
+          "name": "footer-name",
+          "family": "display",
+          "fontSize": "1.5rem",
+          "fontWeight": "{font-weight-display}",
+          "sample": "Schwäbisches Salonensemble",
+          "usage": "Site name in the footer."
+        },
+        {
+          "name": "quote",
+          "family": "display",
+          "fontSize": "1.4375rem",
+          "lineHeight": 1.4,
+          "fontWeight": "{font-weight-display}",
+          "sample": "„Mit flottem Bossa-Nova und einem Gläschen Wein …“",
+          "usage": "Quote text. Code: clamp(1.1875rem, 1.9vw, 1.4375rem)."
+        },
+        {
+          "name": "subheading",
+          "family": "display",
+          "fontSize": "1.375rem",
+          "lineHeight": 1.25,
+          "fontWeight": "{font-weight-display}",
+          "usage": "h2 on legal pages, h3 of the inline confirmation."
+        },
+        {
+          "name": "step-title",
+          "family": "display",
+          "fontSize": "1.3125rem",
+          "fontWeight": "{font-weight-display}",
+          "sample": "Anfrage",
+          "usage": "Step h3 in frame & process."
+        },
+        {
+          "name": "reference-occasion",
+          "family": "display",
+          "fontSize": "1.25rem",
+          "fontWeight": "{font-weight-display}",
+          "sample": "Firmenjubiläum",
+          "usage": "Occasion column of the references list."
+        },
+        {
+          "name": "member-name",
+          "family": "display",
+          "fontSize": "1.1875rem",
+          "fontWeight": "{font-weight-display}",
+          "sample": "Julia Werner",
+          "usage": "Member name in the ensemble grid."
+        },
+        {
+          "name": "header-wordmark",
+          "family": "display",
+          "fontSize": "1.1875rem",
+          "lineHeight": 1.62,
+          "letterSpacing": "0.03em",
+          "fontWeight": "{font-weight-display}",
+          "sample": "Schwäbisches Salonensemble",
+          "usage": "Wordmark in the sticky header. Code: clamp(0.9375rem, 1.4vw, 1.1875rem)."
+        },
+        {
+          "name": "track-title",
+          "family": "display",
+          "fontSize": "1.125rem",
+          "fontWeight": "{font-weight-display}",
+          "sample": "Grastuno Bal",
+          "usage": "Recording title in listen."
+        }
+      ]
+    },
+    {
+      "name": "Text",
+      "family": "body",
+      "styles": [
+        {
+          "name": "hero-wordmark",
+          "family": "body",
+          "fontSize": "2.875rem",
+          "lineHeight": 1.12,
+          "letterSpacing": "0.06em",
+          "fontWeight": 500,
+          "sample": "SCHWÄBISCHES SALONENSEMBLE",
+          "usage": "Uppercase wordmark over the hero photo in `color-gold-on-photo`. Code: clamp(1.75rem, 3.6vw, 2.875rem)."
+        },
+        {
+          "name": "lead",
+          "family": "body",
+          "fontSize": "1.25rem",
+          "lineHeight": 1.62,
+          "fontWeight": 400,
+          "sample": "Zeitlose Klassiker und unvergessliche Melodien — der ganze Abend aus einer Hand.",
+          "usage": "Hero lead. Code: clamp(1.0625rem, 1.3vw, 1.25rem)."
+        },
+        {
+          "name": "body",
+          "family": "body",
+          "fontSize": "1.0625rem",
+          "lineHeight": 1.62,
+          "fontWeight": 400,
+          "sample": "Sie bekommen einen konkreten Vorschlag für Besetzung, Programm und Honorar als Festpreis.",
+          "usage": "Body copy (base.css), 17px. Text inputs use the same size, line height 1.5."
+        },
+        {
+          "name": "text",
+          "family": "body",
+          "fontSize": "1rem",
+          "lineHeight": 1.62,
+          "fontWeight": 400,
+          "sample": "Wir antworten persönlich, auch wenn der Termin schon belegt ist.",
+          "usage": "Descriptions, reassurances, roles, captions, section leads."
+        },
+        {
+          "name": "small",
+          "family": "body",
+          "fontSize": "0.9375rem",
+          "lineHeight": 1.62,
+          "fontWeight": 400,
+          "sample": "Bitte nennen Sie den Ort.",
+          "usage": "Description lists, works, chips, field errors, footer links, card links."
+        },
+        {
+          "name": "caption",
+          "family": "body",
+          "fontSize": "0.875rem",
+          "lineHeight": 1.62,
+          "fontWeight": 400,
+          "sample": "Ellwanger Zeitung · 24. Mai 2022",
+          "usage": "Labels, legends, hints, quote sources (line height 1.7), credits, composers."
+        },
+        {
+          "name": "button",
+          "family": "body",
+          "fontSize": "0.875rem",
+          "letterSpacing": "0.16em",
+          "fontWeight": 500,
+          "sample": "ANFRAGE SENDEN",
+          "usage": "Uppercase labels of `color-action` buttons (hero action, mobile bar; submit uses 0.18em)."
+        },
+        {
+          "name": "eyebrow",
+          "family": "body",
+          "fontSize": "0.8125rem",
+          "letterSpacing": "0.12em",
+          "fontWeight": 400,
+          "sample": "ANFRAGE",
+          "usage": "Uppercase eyebrow above each section heading, in `color-accent`. Same letter spacing for the programme group heading and ensemble actions."
+        },
+        {
+          "name": "label-caps",
+          "family": "body",
+          "fontSize": "0.8125rem",
+          "letterSpacing": "0.1em",
+          "fontWeight": 400,
+          "sample": "RECHTLICHES",
+          "usage": "Uppercase term labels: frame facts, reference column heads, footer labels, step numbers (0.875rem)."
+        },
+        {
+          "name": "nav",
+          "family": "body",
+          "fontSize": "0.8125rem",
+          "letterSpacing": "0.06em",
+          "fontWeight": 400,
+          "sample": "Anlässe & Preise",
+          "usage": "Header navigation. The enquiry link is uppercase, 0.08em, in `color-link`."
+        },
+        {
+          "name": "tagline",
+          "family": "body",
+          "fontSize": "0.8125rem",
+          "letterSpacing": "0.14em",
+          "fontWeight": 400,
+          "sample": "STUTTGART · SALONMUSIK, TANZMUSIK, JAZZ",
+          "usage": "Uppercase hero tagline in `color-ivory`."
+        }
+      ]
+    }
+  ]
+}
