@@ -1,0 +1,27 @@
+<!-- @dsCard height=320 -->
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><title>Cover</title>
+<style>
+html,body{margin:0;width:960px;height:320px;overflow:hidden;background:var(--color-page)}
+svg{position:absolute;left:0;top:0;display:block}
+.ink{fill:var(--color-text)}.action{fill:var(--color-action)}.accent{fill:var(--color-accent)}.ivory{fill:var(--color-ivory)}.gold{fill:var(--color-gold-on-photo)}
+.staff{stroke:var(--color-page);stroke-width:1}
+.name{position:absolute;left:48px;top:148px;margin:0;font-family:var(--font-display);font-weight:400;font-size:64px;line-height:.95;color:var(--color-text);max-width:864px}
+.tag{position:absolute;left:48px;top:286px;margin:0;font-family:var(--font-body);font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--color-accent)}
+</style></head>
+<body>
+<svg width="960" height="112" viewBox="0 0 960 112" aria-hidden="true">
+<!-- blocks: color-text 200x112, color-action 380x112, color-accent 130x112, color-ivory 170x112, color-gold-on-photo 80x112
+     arrangement: top-band skeleton (name too wide for the 440px zone at 64px), a strip of unequal bands bleeding off both edges
+     pattern: literal motif, five staff lines cut out of the blocks in color-page; chosen because the brand is a salon orchestra and the README asks for borders, not shadows
+     steps and radii: 1px hairline (the system's border width), staff pitch 14px, square corners (no radius anywhere) -->
+<rect class="ink" x="0" y="0" width="200" height="112"/>
+<rect class="action" x="200" y="0" width="380" height="112"/>
+<rect class="accent" x="580" y="0" width="130" height="112"/>
+<rect class="ivory" x="710" y="0" width="170" height="112"/>
+<rect class="gold" x="880" y="0" width="80" height="112"/>
+<line class="staff" x1="0" y1="28" x2="960" y2="28"/><line class="staff" x1="0" y1="42" x2="960" y2="42"/><line class="staff" x1="0" y1="56" x2="960" y2="56"/><line class="staff" x1="0" y1="70" x2="960" y2="70"/><line class="staff" x1="0" y1="84" x2="960" y2="84"/>
+</svg>
+<p class="name">Schwäbisches<br>Salonensemble</p>
+<p class="tag">Salonmusik, Tanzmusik und Jazz</p>
+</body></html>
