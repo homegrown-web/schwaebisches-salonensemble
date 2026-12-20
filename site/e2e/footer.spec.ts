@@ -54,7 +54,7 @@ for (const path of PAGES) {
       test.describe(preset.viewportPreset, () => {
         test.use(preset);
 
-        test("own navigation name, section jump links, legal links, credits and claim (AC1)", async ({
+        test("own navigation name, section jump links, legal links and claim (AC1)", async ({
           page,
         }) => {
           await page.goto(path);
@@ -81,7 +81,6 @@ for (const path of PAGES) {
 
           const content = norm((await footer(page).textContent()) ?? "");
           const entry = footerEntry();
-          expect(content).toContain(norm(text(entry, "credits")));
           for (const line of entry["claim"] as string[]) expect(content).toContain(norm(line));
         });
       });

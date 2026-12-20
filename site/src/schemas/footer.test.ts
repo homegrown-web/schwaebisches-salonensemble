@@ -4,7 +4,7 @@ import { createFooterSchema } from "./footer";
 
 const schema = createFooterSchema();
 
-const valid = { draft: true, claim: ["Erste Zeile", "Zweite Zeile"], credits: "Fotos: Beispiel *" };
+const valid = { draft: true, claim: ["Erste Zeile", "Zweite Zeile"] };
 
 describe("footer schema (AC1)", () => {
   it("accepts a complete entry", () => {
@@ -29,13 +29,6 @@ describe("footer schema (AC1)", () => {
   it("rejects an empty or whitespace-only claim line", () => {
     expect(schema.safeParse({ ...valid, claim: ["Text", ""] }).success).toBe(false);
     expect(schema.safeParse({ ...valid, claim: ["Text", "   "] }).success).toBe(false);
-  });
-
-  it("rejects missing, empty and whitespace-only credits", () => {
-    const { credits: _credits, ...rest } = valid;
-    expect(schema.safeParse(rest).success).toBe(false);
-    expect(schema.safeParse({ ...valid, credits: "" }).success).toBe(false);
-    expect(schema.safeParse({ ...valid, credits: "  \n " }).success).toBe(false);
   });
 
   it("accepts the de content entry", () => {
