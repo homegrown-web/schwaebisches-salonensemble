@@ -139,6 +139,14 @@ event list); the reusable CI workflow. Package name `@homegrown-web/core`.
   sections of paragraphs for `/impressum/` and `/datenschutz/`
   (`LegalPage.astro`). YAML, not Markdown, so the guard sees the whole text.
   Both entries are `[PLACEHOLDER]` until the owner delivers the legal texts.
+  Provider name and address never go into git, tests or logs (#160): entries
+  hold the tokens `{{PROVIDER_NAME}}`, `{{PROVIDER_STREET}}`,
+  `{{PROVIDER_CITY}}`, and `LegalPage.astro` fills them when it renders
+  (`site/src/build/provider.ts`). Only the production build reads the
+  Environment secrets of the same names (`deploy-prod.yml`, build step only)
+  and fails naming any that is missing; every other build shows the sample
+  values „Erika Mustermann, Musterstraße 1, 12345 Musterstadt“. An unknown
+  token fails every build.
 - `MobileEnquiryBar.astro` (home page only, #57): fixed bar with a link to
   `/#anfrage` up to 700 px. It ships `hidden` and only its script shows it,
   so without JavaScript there is none. It hides while `#anfrage` or the page

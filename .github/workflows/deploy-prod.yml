@@ -27,8 +27,14 @@ jobs:
         with: { persist-credentials: false }
       - uses: ./.github/actions/setup
       # Production build: content with [PLACEHOLDER] fails it (site/src/build/placeholders.ts).
+      # Provider name and address come from Environment secrets, one per line so
+      # the log masks each; only this step gets them (#160, site/src/build/provider.ts).
       - run: pnpm build
-        env: { SITE_ENV: production }
+        env:
+          SITE_ENV: production
+          PROVIDER_NAME: ${{ secrets.PROVIDER_NAME }}
+          PROVIDER_STREET: ${{ secrets.PROVIDER_STREET }}
+          PROVIDER_CITY: ${{ secrets.PROVIDER_CITY }}
       - run: pnpm check:budgets
       - id: wrangler
         uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
