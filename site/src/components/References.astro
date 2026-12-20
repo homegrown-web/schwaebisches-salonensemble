@@ -103,6 +103,9 @@ const fields = ["occasion", "place", "lineUp"] as const;
   }
 
   figure {
+    /* The photo's tallest height; its credit takes the width that follows (#176). */
+    --frame-max-height: 56vh;
+
     max-width: 1180px;
     margin: 0 0 clamp(32px, 4vw, 52px);
   }
@@ -113,7 +116,7 @@ const fields = ["occasion", "place", "lineUp"] as const;
 
   .frame {
     aspect-ratio: 16 / 9;
-    max-height: 56vh;
+    max-height: var(--frame-max-height);
     overflow: hidden;
     border: 1px solid color-mix(in srgb, var(--color-text) 16%, transparent);
   }
@@ -134,8 +137,8 @@ const fields = ["occasion", "place", "lineUp"] as const;
 
   /* Credit at the photo (issue #176): small and quiet, below the photo's right edge. */
   .credit {
-    /* As wide as the photo and its border, which narrow when .frame's max-height applies. */
-    max-width: calc(56vh * 16 / 9 + 2px);
+    /* As wide as .frame (16:9 plus its 1px borders), which narrows at its max-height. */
+    max-width: calc(var(--frame-max-height) * 16 / 9 + 2px);
     margin: 6px 0 -6px;
     font-size: 0.75rem;
     text-align: right;
