@@ -2,7 +2,8 @@
 # Steps are numbered by their order here. Step 2 drops the design's
 # „in drei Werktagen“ at the owner's request (#52). The author corrected set-up,
 # space and technology and confirmed the cancellation rule (#148). The author
-# reworded fee, travel and step 2 without a fixed price (#157).
+# reworded fee, travel and step 2 without a fixed price (#157). The owner
+# added the note on individual invoicing to the fee (#167).
 draft: true
 eyebrow: "Rahmen & Ablauf"
 heading: "Checkliste, gut zu wissen"
@@ -18,7 +19,7 @@ facts:
   - term: "Anfahrt"
     value: "Ganz Süddeutschland, im Honorar enthalten. Darüber hinaus auf Anfrage."
   - term: "Honorar"
-    value: "Ab 900 € (Duo), Sextett ab 2.700 €, je nach Besetzung, Dauer und Anlass."
+    value: "Ab 900 € (Duo), Sextett ab 2.700 €, je nach Besetzung, Dauer und Anlass. Richtwerte; jede:r Musiker:in rechnet einzeln ab."
 steps:
   - title: "Anfrage"
     text: "Sie schicken Anlass, Datum, Ort und Gästezahl."
