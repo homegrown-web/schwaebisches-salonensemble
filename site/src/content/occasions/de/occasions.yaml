@@ -1,17 +1,18 @@
 # Copied verbatim from the binding design; draft until an ensemble author confirms.
 # The design's note "Die Spannen bitte vor Veröffentlichung bestätigen." is dropped
-# from the footnote; the draft flag carries it (issue #46).
+# from the footnote; the draft flag carries it (issue #46). The author dropped
+# GEMA from the footnote and the amplification from Firmenfeier (#148).
 # The wedding description is the authors' wording from feedback (issue #153).
 draft: true
 eyebrow: "Anlässe, Ablauf, Honorar"
 heading: "Ein Ensemble trägt den ganzen Abend — ohne Bandwechsel"
 intro: "Überraschungen beim Publikum sind vorprogrammiert: Es werden zwischen zwei Werken die Stimmen getauscht; eine:r der Musiker:innen spielt solistisch, während das Ensemble begleitet; Jazzsoli werden improvisiert und mit einem Mal beginnt der Pianist während des Klavierspiels zu singen! Diese musikalische Vielfalt sorgt für ein buntes und unterhaltsames Programm, das durch Spielfreude, musikalischen Witz und Spontanität besticht."
-footnote: "Festpreis inklusive Anfahrt in Süddeutschland, Aufbau und GEMA-freier Programmzusammenstellung."
+footnote: "Festpreis inklusive Anfahrt in Süddeutschland und Aufbau."
 occasions:
   - slug: firmenfeier
     kind: "Firmenfeier"
     title: "Jubiläum und Mitarbeiterfest"
-    description: "Von Hintergrundmusik bis Tanzband, erweiterbar um Saxophon, Trompete und Schlagzeug. Auch in großen Hallen, verstärkt."
+    description: "Von Hintergrundmusik bis Tanzband, erweiterbar um Saxophon, Trompete und Schlagzeug. Auch in großen Hallen."
     lineUp: "Sextett, erweiterbar"
     duration: "3 × 45 Min"
     fee: "2.400–3.600 €, inkl. Bläser und Schlagzeug"

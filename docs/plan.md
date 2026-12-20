@@ -55,7 +55,7 @@ Verbindlich ist `Startseite - hell.dc.html` aus dem Claude-Design-Export vom 11.
 
 1. Kopfzeile mit Sprungnavigation und Aktion „Anfragen“
 2. Hero „Ein Abend, der nachklingt“ mit Aktion „Anlass & Termin prüfen“
-3. Faktenband: 2006 erste Auftritte, 2015 Gründung, Besetzungsgröße, Süddeutschland inklusive Anfahrt
+3. Faktenband: 2015 Gründung, Besetzungsgröße, Süddeutschland inklusive Anfahrt
 4. Anlässe & Preise: fünf Karten mit Besetzung, Spieldauer, Honorarspanne und Anfrage-Knopf
 5. Stimmen: Presse- und Kundenzitate
 6. Kurzanfrage mit vier Feldern (Anlass, Datum, Ort, E-Mail)
@@ -632,9 +632,10 @@ Der Name der Organisation muss vor Phase 0 feststehen; die Inhaltsfragen bis Pha
 
 **Inhalte vom Ensemble (im Entwurf mit \* markiert)**
 
-- [ ] Faktenband und Besetzungsauswahl an acht Mitglieder anpassen: Der Entwurf nennt „2–6 Musiker:innen“, die Auswahl endet beim Sextett.
+- [ ] Besetzungsauswahl an acht Mitglieder anpassen: Die Auswahl endet beim Sextett (Faktenband nennt „2–8“, #148).
 - [ ] Porträts und Kurzbeschreibungen für Achim Blech (Schlagzeug) und Lena Thanner (Violine); prüfen, ob ein neues Gruppenfoto nötig ist.
-- [ ] Honorarspannen der fünf Anlässe und die Stornoregel „bis vier Wochen vorher kostenfrei“ bestätigen.
+- [ ] Honorarspannen der fünf Anlässe bestätigen.
+- [x] Stornoregel „bis vier Wochen vorher kostenfrei“ bestätigt (#148).
 - [ ] Nennung der Referenz Dr. Willmar Schwabe freigeben lassen.
 - [ ] Bildrechte für die Fotos von michaelsetz.com und die Ballfotos des Musikvereins Gomaringen schriftlich einholen.
 - [ ] Je ein Zitat von einem Firmenkunden und einem Hochzeitspaar, mit Name, Funktion und Anlass.
