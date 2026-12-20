@@ -88,11 +88,14 @@ const sections = [
     line-height: 1.62;
     text-decoration: none;
     white-space: nowrap;
-    font-family: var(--font-display);
-    font-weight: var(--font-weight-display);
+    /* The hero wordmark's type style (#178); in accent, since the hero's gold
+       misses 4.5:1 on the light header. */
+    font-family: var(--font-body);
+    font-weight: 500;
     font-size: clamp(0.9375rem, 1.4vw, 1.1875rem);
-    letter-spacing: 0.03em;
-    color: var(--color-text);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-accent);
   }
 
   ul {
@@ -119,15 +122,14 @@ const sections = [
     font-weight: 500;
   }
 
-  /* Below the design's narrowest width (400 % zoom: 320 px) the wordmark
-     wraps instead of scrolling the page sideways (WCAG 1.4.10). */
-  @media (max-width: 359px) {
+  @media (max-width: 700px) {
+    /* In capitals the wordmark is too wide for one line next to the enquiry
+       link; it wraps into two lines as in the hero (#178, WCAG 1.4.10). */
     .wordmark {
+      line-height: 1.2;
       white-space: normal;
     }
-  }
 
-  @media (max-width: 700px) {
     .section {
       display: none;
     }
