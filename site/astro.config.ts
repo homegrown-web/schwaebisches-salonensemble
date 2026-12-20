@@ -1,7 +1,7 @@
 import { defineConfig, fontProviders } from "astro/config";
 import { siteConfig } from "./src/site.config";
 
-const BODONI = "@fontsource-variable/bodoni-moda";
+const PLAYFAIR = "@fontsource-variable/playfair-display";
 const JOST = "@fontsource/jost";
 
 // Unicode ranges of the Fontsource subsets the font files come from.
@@ -53,14 +53,15 @@ export default defineConfig({
   fonts: [
     {
       provider: fontProviders.local(),
-      name: "Bodoni Moda",
+      name: "Playfair Display",
       cssVariable: "--font-display",
       fallbacks: ["serif"],
       options: {
-        // Variable font with weight and optical-size axes.
+        // Variable font with a weight axis; the weight in use is the token
+        // --font-weight-display (#151).
         variants: [
-          ...variants(BODONI, "bodoni-moda", "opsz-normal", "400 900", "normal"),
-          ...variants(BODONI, "bodoni-moda", "opsz-italic", "400 900", "italic"),
+          ...variants(PLAYFAIR, "playfair-display", "wght-normal", "400 900", "normal"),
+          ...variants(PLAYFAIR, "playfair-display", "wght-italic", "400 900", "italic"),
         ],
       },
     },
