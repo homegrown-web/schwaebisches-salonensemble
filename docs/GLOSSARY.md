@@ -23,10 +23,11 @@ Terms agreed with /po (German term — meaning — code name).
 - **Faktenband** — band on the surface colour directly below the hero: a few
   short facts, each a large value with a small label; content collection
   `facts`; issue #40 — fact band (`FactBand.astro`)
-- **Anlass-Karte** — card in the section „Anlässe & Preise“ (`#anlaesse`):
-  kind, title, description, line-up, duration, fee range and an enquiry
-  link; content collection `occasions`; issue #46 — occasion card
-  (`Occasions.astro`)
+- **Anlass-Karte** — card in the section „Anlässe“ (`#anlaesse`):
+  kind, title, description, line-up, duration and an enquiry link; no
+  fee since #157. The last card (`anyOccasion`) invites any occasion and
+  links to the form without a preselection; content collection
+  `occasions`; issues #46, #157 — occasion card (`Occasions.astro`)
 - **Anlass-Slug** — URL value of an occasion (`hochzeit`, `gala-dinner`),
   stored with the occasion; the enquiry form preselects it from
   `?anlass=<slug>` — occasion slug
