@@ -357,6 +357,8 @@ Borrow the patterns, not the code or the look:
   design in Claude Design, starting from the Design System artifact →
   Export → "Hand off to Claude Code" → `/handoff` stores the bundle in
   `design/<site>/<issue>-<slug>/` with `HANDOFF.md` → `/architect`.
+  For now only this export route; handing off by the design artifact's link
+  instead of an export comes with #146.
 - Bundles are input only, never copied into `site/`. Versions stay side by
   side (`v2/`, …). All of `design/**` is `LicenseRef-AllRightsReserved`.
 - Site owners (artists, clients) review designs in Claude Design via a
