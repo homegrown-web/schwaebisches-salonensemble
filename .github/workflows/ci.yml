@@ -205,6 +205,7 @@ jobs:
     permissions: { contents: read }
     outputs:
       screenshots-url: ${{ steps.screenshots.outputs.artifact-url }}
+      screenshots-until: ${{ steps.screenshots-until.outputs.date }}
     # Browsers and their system packages ship in the image; `playwright install
     # --with-deps` tends to hang on package downloads. Keep the tag equal to
     # @playwright/test in package.json (Renovate updates the tag as that package).
@@ -230,6 +231,9 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.changes.outputs.site == 'true' }}
         with: { name: screenshots, path: site/screenshots/, retention-days: 14, if-no-files-found: ignore, overwrite: true }
+      - id: screenshots-until # the day the artifact above expires (same 14 days), for the PR comment
+        if: ${{ steps.screenshots.outputs.artifact-url != '' }}
+        run: echo "date=$(date -d '+14 days' +%F)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with: { name: playwright-report, path: site/playwright-report/, retention-days: 7 }
@@ -238,23 +242,26 @@ jobs:
     # One PR comment with the link to this run's screenshots, updated in place
     # by later runs (#180). Informational: not part of ci-ok. Skips runs whose
     # commit is no longer the PR head (re-run of an older commit) and PRs from
-    # forks, whose token cannot comment.
+    # forks, whose token cannot comment. `changes` looks at the whole PR, so
+    # whether this push touched the site comes from comparing before...after.
     needs: [changes, e2e]
     if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.changes.result == 'success' && github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    permissions: { pull-requests: write }
+    permissions: { contents: read, pull-requests: write }
     steps:
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           SITE_CHANGED: ${{ needs.changes.outputs.site }}
           ARTIFACT_URL: ${{ needs.e2e.outputs.screenshots-url }}
+          UNTIL: ${{ needs.e2e.outputs.screenshots-until }}
+          ACTION: ${{ github.event.action }}
+          BEFORE_SHA: ${{ github.event.before }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-          RETENTION_DAYS: "14" # keep equal to retention-days of the screenshots upload
         with:
           script: |
-            const { SITE_CHANGED, ARTIFACT_URL, HEAD_SHA, PR_NUMBER, RETENTION_DAYS } = process.env;
+            const { SITE_CHANGED, ARTIFACT_URL, UNTIL, ACTION, BEFORE_SHA, HEAD_SHA, PR_NUMBER } = process.env;
             const issue_number = Number(PR_NUMBER);
             const { data: pr } = await github.rest.pulls.get({ ...context.repo, pull_number: issue_number });
             if (pr.head.sha !== HEAD_SHA) {
@@ -267,22 +274,34 @@ jobs:
             // The last screenshots are kept in the marker, so a later run without them can still point there.
             let last = {};
             try {
-              if (existing) last = JSON.parse(existing.body.split('\n')[0].slice(MARKER.length, -' -->'.length));
+              const json = existing?.body.match(/^<!-- review-screenshots (.*) -->\r?$/m)?.[1];
+              if (json) last = JSON.parse(json);
             } catch {
               // a hand-edited or older comment: start over
             }
             const short = (sha) => '`' + sha.slice(0, 7) + '`';
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            // Did this push touch the site? Same paths as the `site` filter in `changes`.
+            const SITE_PATHS = /^(site|packages\/core)\//;
+            let pushTouchesSite = true;
+            if (ACTION === 'synchronize' && BEFORE_SHA && last.url) {
+              try {
+                const { data } = await github.rest.repos.compareCommitsWithBasehead({ ...context.repo, basehead: `${BEFORE_SHA}...${HEAD_SHA}` });
+                const files = data.files ?? [];
+                // The API lists at most 300 files: a full list may hide more, so count it as a site change.
+                pushTouchesSite = files.length >= 300 || files.some((f) => SITE_PATHS.test(f.filename) || SITE_PATHS.test(f.previous_filename ?? ''));
+              } catch (error) {
+                core.notice(`Compare ${BEFORE_SHA.slice(0, 7)}...${HEAD_SHA.slice(0, 7)} failed (${error.message}): treated as a site change.`);
+              }
+            }
             let state, text;
-            if (SITE_CHANGED === 'true' && ARTIFACT_URL) {
-              const until = new Date(Date.now() + Number(RETENTION_DAYS) * 864e5).toISOString().slice(0, 10);
-              state = { sha: HEAD_SHA, url: ARTIFACT_URL, until };
-              text = `📸 **Screenshots for review** of ${short(HEAD_SHA)}: [download](${ARTIFACT_URL}) (zip, every page at 390 and 1280 px, available until ${until}).`;
-            } else if (SITE_CHANGED === 'true') {
+            if (SITE_CHANGED === 'true' && pushTouchesSite && ARTIFACT_URL) {
+              state = { sha: HEAD_SHA, url: ARTIFACT_URL, until: UNTIL };
+              text = `📸 **Screenshots for review** of ${short(HEAD_SHA)}: [download](${ARTIFACT_URL}) (zip, every page at 390 and 1280 px, available until ${UNTIL}).`;
+            } else if (SITE_CHANGED === 'true' && pushTouchesSite) {
               state = last;
               text = `📸 No screenshots for ${short(HEAD_SHA)}: not captured (build or capture failed), see the [run](${runUrl}).`;
             } else {
-              // paths-filter looks at the whole PR, so this only happens when its site changes were reverted
               if (!existing) return; // the PR never touched the site
               state = last;
               text = `📸 ${short(HEAD_SHA)} does not change the site.`;

@@ -463,7 +463,10 @@ the Worker runs first and no redirect rule applies.
   (`site/scripts/screenshots.mjs`) and uploads the artifact `screenshots`,
   kept 14 days. The job `screenshots-comment` links it in one PR comment,
   which later runs update in place (#180); a run whose commit is no longer
-  the PR head leaves it unchanged. The link downloads a zip (GitHub login).
+  the PR head leaves it unchanged. A push that does not touch `site/` or
+  `packages/core/` (compared with the push before; `changes` sees the whole
+  PR) keeps the link to the last screenshots. The link downloads a zip
+  (GitHub login).
 - Every job has `timeout-minutes`. Coverage summary goes to the run page
   (`$GITHUB_STEP_SUMMARY`).
 - No test sharding while the repo is private: each extra job costs setup
