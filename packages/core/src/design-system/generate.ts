@@ -127,12 +127,13 @@ interface Stylesheet {
   readonly fonts: Map<string, string>;
 }
 
-/** Rewrites a page's stylesheet for previews two folders below `project/`. */
+/**
+ * The page's stylesheet for previews two folders below `project/`: unchanged
+ * but for its URLs (fonts → `../../fonts/`, images → uploads).
+ */
 function previewStylesheet(raw: string, resolveImage: (src: string) => string): Stylesheet {
-  let css = raw;
-  for (const [hashed, clean] of familyNames(raw)) css = css.replaceAll(hashed, clean);
   const fonts = new Map<string, string>();
-  css = rewriteUrls(css, (url) => {
+  const css = rewriteUrls(raw, (url) => {
     if (url.startsWith("data:") || url.startsWith("#")) return url;
     if (/^(?:[a-z]+:)?\/\//i.test(url)) {
       throw new DesignSyncError(`The stylesheet loads "${url}" from outside the build.`);
@@ -278,9 +279,15 @@ export function generateDesignSystem(input: DesignSystemInput): DesignSystemFile
       throw new DesignSyncError(`Component "${component}": page "${path}" is not in the build.`);
     }
     const sheet = previewStylesheet(pageStylesheet(html, input.readBuild), resolveImage);
-    for (const font of fontsOf(sheet.css)) if (!fonts.has(font.file)) fonts.set(font.file, font);
     for (const [from, to] of sheet.fonts) fontFiles.set(to, from);
-    families = { ...familiesOf(sheet.css), ...families };
+    // tokens.json and tokens.css name the families plainly ("Playfair Display");
+    // the previews keep the build's hashed names, each with its own faces.
+    const readable = familyNames(sheet.css);
+    const clean = (text: string): string =>
+      readable.reduce((s, [hashed, plain]) => s.replaceAll(hashed, plain), text);
+    families = { ...familiesOf(clean(sheet.css)), ...families };
+    for (const font of fontsOf(clean(sheet.css)))
+      if (!fonts.has(font.file)) fonts.set(font.file, font);
     const entry = { html, sheet };
     sheets.set(path, entry);
     return entry;
