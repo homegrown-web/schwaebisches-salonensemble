@@ -232,7 +232,7 @@ jobs:
         if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.changes.outputs.site == 'true' }}
         with: { name: screenshots, path: site/screenshots/, retention-days: 14, if-no-files-found: ignore, overwrite: true }
       - id: screenshots-until # the day the artifact above expires (same 14 days), for the PR comment
-        if: ${{ steps.screenshots.outputs.artifact-url != '' }}
+        if: ${{ !cancelled() && steps.screenshots.outputs.artifact-url != '' }}
         run: echo "date=$(date -d '+14 days' +%F)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
@@ -297,7 +297,7 @@ jobs:
             let state, text;
             if (SITE_CHANGED === 'true' && pushTouchesSite && ARTIFACT_URL) {
               state = { sha: HEAD_SHA, url: ARTIFACT_URL, until: UNTIL };
-              text = `📸 **Screenshots for review** of ${short(HEAD_SHA)}: [download](${ARTIFACT_URL}) (zip, every page at 390 and 1280 px, available until ${UNTIL}).`;
+              text = `📸 **Screenshots for review** of ${short(HEAD_SHA)}: [download](${ARTIFACT_URL}) (zip, every page at 390 and 1280 px, link expires on ${UNTIL}).`;
             } else if (SITE_CHANGED === 'true' && pushTouchesSite) {
               state = last;
               text = `📸 No screenshots for ${short(HEAD_SHA)}: not captured (build or capture failed), see the [run](${runUrl}).`;
@@ -307,7 +307,7 @@ jobs:
               text = `📸 ${short(HEAD_SHA)} does not change the site.`;
             }
             if (state === last && last.url) {
-              text += `\nLast screenshots: ${short(last.sha)}, [download](${last.url}) (until ${last.until}).`;
+              text += `\nLast screenshots: ${short(last.sha)}, [download](${last.url}) (expires on ${last.until}).`;
             }
             const body = `${MARKER} ${JSON.stringify(state)} -->\n${text}`;
             if (existing) {

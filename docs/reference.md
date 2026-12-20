@@ -466,7 +466,7 @@ the Worker runs first and no redirect rule applies.
   the PR head leaves it unchanged. A push that does not touch `site/` or
   `packages/core/` (compared with the push before; `changes` sees the whole
   PR) keeps the link to the last screenshots. The link downloads a zip
-  (GitHub login).
+  (GitHub login). PRs from forks get no comment: their token cannot write.
 - Every job has `timeout-minutes`. Coverage summary goes to the run page
   (`$GITHUB_STEP_SUMMARY`).
 - No test sharding while the repo is private: each extra job costs setup
