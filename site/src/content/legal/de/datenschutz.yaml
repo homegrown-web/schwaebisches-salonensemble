@@ -1,6 +1,5 @@
 # Privacy policy text from the owner (#161), verbatim. It stays a draft until
-# the owner approves it and sets the date in „Stand“; until then the
-# placeholder fails the production build (issue #57).
+# the owner approves it; the owner set „Stand“ to December 2026.
 # Name and address are tokens, filled from build secrets (#160); never real
 # values in git.
 draft: true
@@ -52,4 +51,4 @@ sections:
     paragraphs:
       - "Sie können sich bei einer Datenschutzaufsichtsbehörde beschweren. Für uns zuständig ist der Landesbeauftragte für den Datenschutz und die Informationsfreiheit Baden-Württemberg, Heilbronner Straße 35, 70191 Stuttgart, Telefon 0711 615541-0, E-Mail poststelle@lfdi.bwl.de. Beschwerde online: https://www.baden-wuerttemberg.datenschutz.de/beschwerde/"
   - paragraphs:
-      - "Stand: [PLACEHOLDER]"
+      - "Stand: Dezember 2026"
