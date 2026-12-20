@@ -21,6 +21,8 @@ export function createEnsembleSchema<I extends z.ZodType>(image: () => I) {
     /** Group photo. */
     image: image(),
     imageAlt: text,
+    /** Credit holder of the group photo, shown at the photo; none for the ensemble's own photos (#176). */
+    credit: text.optional(),
     /** Label of the closing link to the enquiry form. */
     actionLabel: text,
     /** Shown in this order; at least one. */

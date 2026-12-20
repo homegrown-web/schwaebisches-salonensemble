@@ -20,7 +20,7 @@ const entry = (rel: string) => readEntry(new URL(`../content/${rel}`, import.met
 function entryTexts(): string[] {
   const footer = entry("footer/de/footer.yaml");
   const claim = footer["claim"] as string[];
-  const out = [...claim, text(footer, "credits")];
+  const out = [...claim];
   for (const name of ["impressum", "datenschutz"]) {
     const legal: ContentEntry = entry(`legal/de/${name}.yaml`);
     out.push(text(legal, "title"));
