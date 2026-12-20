@@ -3,12 +3,14 @@
 # sentence is the owner's wording (issue #158).
 # The author removed the organ from a member's role (#157).
 # Roles and their focus are split verbatim at the dash (#163).
+# The photo credit is copied verbatim from the footer's credit line (#176).
 draft: true
 eyebrow: "Das Ensemble"
 heading: "Wer bei Ihnen spielt"
 intro: "Acht freischaffende Musiker:innen aus Stuttgart, die in wechselnder Besetzung spielen — mit Engagements an der Staatsoper Stuttgart, im Bundesjugendjazzorchester und in der Badischen Staatskapelle Karlsruhe. 2015 an der Musikhochschule Stuttgart gegründet und gespielt haben wir schon viel früher zusammen. Denn wir kommen alle aus dem Schwäbischen."
 image: "../../../assets/ensemble/SETZ_DSC5486.jpg"
 imageAlt: "Das Schwäbische Salonensemble in der Klosterbibliothek Roggenburg"
+credit: "michaelsetz.com"
 actionLabel: "Besetzung anfragen"
 members:
   - name: "Julia Werner"

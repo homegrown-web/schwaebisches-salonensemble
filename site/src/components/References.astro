@@ -8,9 +8,11 @@ interface Props {
   content: CollectionEntry<"references">["data"];
   /** Labels of a reference's fields. */
   strings: UiStrings["references"];
+  /** Label of a photo's credit. */
+  photoStrings: UiStrings["photo"];
 }
 
-const { content, strings } = Astro.props;
+const { content, strings, photoStrings } = Astro.props;
 const fields = ["occasion", "place", "lineUp"] as const;
 ---
 
@@ -33,7 +35,14 @@ const fields = ["occasion", "place", "lineUp"] as const;
           style={photo.focus ? `object-position: ${photo.focus}` : undefined}
         />
       </div>
-      <figcaption>{photo.caption}</figcaption>
+      <figcaption>
+        {photo.credit && (
+          <small class="credit">
+            {photoStrings.creditLabel} {photo.credit}
+          </small>
+        )}
+        {photo.caption}
+      </figcaption>
     </figure>
   ))}
 
@@ -119,8 +128,17 @@ const fields = ["occasion", "place", "lineUp"] as const;
 
   figcaption {
     max-width: 70ch;
-    margin-top: 12px;
+    margin-top: 6px;
     font-size: 1rem;
+    color: color-mix(in srgb, var(--color-text) 66%, var(--color-page));
+  }
+
+  /* Credit at the photo (issue #176): small and quiet, below the photo's right edge. */
+  .credit {
+    display: block;
+    margin-top: 6px;
+    font-size: 0.75rem;
+    text-align: right;
     color: color-mix(in srgb, var(--color-text) 66%, var(--color-page));
   }
 
