@@ -8,7 +8,7 @@ const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
  * link each address without HTML in the content (#158). An address never ends
  * in a dot, so a full stop after it stays text.
  */
-export function splitEmails(text: string): TextPart[] {
+export function splitLinks(text: string): TextPart[] {
   const parts: TextPart[] = [];
   let last = 0;
   for (const match of text.matchAll(EMAIL)) {
