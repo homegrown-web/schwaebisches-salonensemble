@@ -69,8 +69,10 @@ event list); the reusable CI workflow. Package name `@homegrown-web/core`.
 
 - Binding: `design/salonensemble/Startseite - hell.dc.html` (Claude Design
   export, 11 Dec 2026). Screenshots: `design/salonensemble/reference/*.png`.
-- The `.dc.html` runs on a Claude Design React runtime (`support.js`). Use it
-  for copy, spacing, structure and the data arrays — not as code.
+- The `.dc.html` needs Claude Design's runtime (`support.js`) to render.
+  That runtime is Anthropic's code and is not kept in the repo (#150), so
+  the file does not render on its own. Read it as source for copy, spacing,
+  structure and the data arrays — not as code; the screenshots show the look.
 - Its arrays (cases, quotes, tracks, programs, refRows, facts, steps, members,
   reassure) become content collections.
 - Built so far: collection `hero` (`site/src/content/hero/<locale>/hero.yaml`,
@@ -346,8 +348,10 @@ Borrow the patterns, not the code or the look:
   its `design-system.json`, `meta.ref` in its `tokens.json`); the repo does
   not, so nothing here goes stale.
 - The artifact is refreshed only right before a new design starts, and only
-  if tokens or shared components changed since that commit
-  (`git log <commit>..origin/dev -- site/src/styles site/src/components`).
+  if tokens, shared components, fonts or photos changed since that commit
+  (`git log <commit>..origin/dev -- site/src/styles site/src/components
+  site/src/assets site/astro.config.ts`; the font tokens are defined in
+  `astro.config.ts`).
   Between designs it may lag behind; that does no harm. Until
   `/design-sync` exists (#146), the refresh is done by hand: build, new
   screenshots, changed tokens and guides, both commit fields.
@@ -512,5 +516,6 @@ full history. Deploy jobs run only when the repo variable
 ## Never commit
 
 WAV or video files, original photos above 2400 px, the 26 MB Claude Design
-bundle, dark design variants, screenshots or sketches from the export, `.env`
-or `.dev.vars` files.
+bundle, dark design variants, screenshots or sketches from the export,
+Claude Design's runtime (`support.js` or any file generated from
+`dc-runtime`), `.env` or `.dev.vars` files.
