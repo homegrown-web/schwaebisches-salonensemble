@@ -19,7 +19,6 @@ export const enquiryMailText = {
     email: "E-Mail",
     message: "Nachricht",
   },
-  locale: "Sprache",
 } as const satisfies EnquiryMailText;
 
 /** Result pages per locale; every locale currently uses the German pages. */

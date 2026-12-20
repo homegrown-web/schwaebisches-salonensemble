@@ -328,8 +328,8 @@ Ein CMS bekommt eine Seite nur, wenn dort jemand regelmäßig Inhalte pflegt: Ju
 
 **Datenschutz und Recht**
 
-- Keine Cookies: Cloudflare Web Analytics ohne Cookies, Schriften von der eigenen Domain, YouTube erst nach Klick über youtube-nocookie.com.
-- Die Datenschutzerklärung nennt Cloudflare (Hosting, E-Mail-Weiterleitung, Statistik), das Formular mit Zweck und Speicherdauer sowie YouTube.
+- Keine Cookies und keine Besuchsstatistik: Schriften von der eigenen Domain, YouTube erst nach Klick über youtube-nocookie.com.
+- Die Datenschutzerklärung nennt Cloudflare (Hosting, E-Mail-Weiterleitung), das Formular mit Zweck und Speicherdauer sowie YouTube.
 - Impressum nach § 5 Digitale-Dienste-Gesetz; fürs Ensemble mit ladungsfähiger Anschrift der verantwortlichen Person.
 - Impressum und Datenschutzerklärung vor dem Go-live mit einem Generator für deutsches Recht erstellen oder anwaltlich prüfen lassen.
 - Bildrechte und Nennungen schriftlich bestätigen lassen (Fotos von michaelsetz.com, Ballfotos des Musikvereins Gomaringen, Referenz Dr. Willmar Schwabe).
@@ -598,7 +598,7 @@ Der laufende Aufwand besteht aus dem Durchsehen von Update-PRs und einer jährli
 - **Updates:** Renovate bündelt wöchentlich und zielt auf `dev`. Patch- und Minor-Updates werden bei grüner CI automatisch gemergt, Major-Versionen (etwa Astro 8) von Hand. In die Produktion gehen sie mit dem nächsten Release.
 - **Core-Updates:** Änderung im Core, Changeset, Release-Tag; Renovate öffnet in jedem Site-Repo einen PR.
 - **Überwachung:** wöchentlicher Live-Check; einmal im Monat eine echte Testanfrage mit „\[Test\]“ im Betreff, die ein Gmail-Filter einsortiert.
-- **Fehler und Zahlen:** Workers Logs für den Formular-Endpunkt, Cloudflare Web Analytics für Besuche.
+- **Fehler:** Workers Logs für den Formular-Endpunkt, ohne Invocation Logs, denn die speichern Request-Header samt IP-Adresse. Besuche werden nicht gezählt.
 - **Sicherung:** Git sichert alle Inhalte; das Repo wird wöchentlich gespiegelt. Originalfotos und Audio-Master liegen zusätzlich bei den Inhabern.
 - **Dokumentation je Repo:** README, `docs/adr/`, `docs/runbook.md` für Domain, DNS, Mail, Rücksprung und eine Liste der Zugänge ohne Passwörter, auf Seiten mit CMS dazu das Redaktionshandbuch.
 - **Jährlich:** Admin-Zugänge durchsehen, Domain-Verlängerung und Zahlungsmittel prüfen, Rechtstexte und Preise aktualisieren.
@@ -611,7 +611,7 @@ Im Regelbetrieb kosten beide Seiten zusammen rund 21 USD im Jahr, nur für die D
 | --- | --- |
 | Domain schwaebisches-salonensemble.com | ca. 10,46 USD |
 | Domain julia-werner.com | ca. 10,46 USD |
-| Cloudflare Workers, Web Analytics, Email Routing | 0 |
+| Cloudflare Workers, Email Routing | 0 |
 | Cloudflare Access für die Dev-Sites, bis 50 Nutzer | 0 |
 | Cloudflare R2 für Pressefotos, Videodateien und später Bilder, bis 10 GB | 0 |
 | GitHub Free: Repos erst privat im Actions-Budget von 12 USD im Monat, dann öffentlich mit freien Actions; Redaktions-Repos privat ohne CI | 0 |
