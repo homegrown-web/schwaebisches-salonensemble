@@ -98,10 +98,16 @@ describe("buildDesignSystem (#146)", () => {
       const sheets = [...page.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*>/g)]
         .map((m) => /href="\/(_astro\/[^"]+\.css)"/.exec(m[0])?.[1])
         .filter((h): h is string => h !== undefined);
-      expect(sheets.length, c.name).toBeGreaterThan(0);
+      const styleBlocks = [...page.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)]
+        .map((m) => (m[1] ?? "").trim())
+        .filter((css) => css !== "");
+      expect(sheets.length + styleBlocks.length, c.name).toBeGreaterThan(0);
       for (const sheet of sheets) {
         const css = readFileSync(join(dist, sheet), "utf8").trim();
         expect(withoutUrls(preview), `${c.name}: ${sheet}`).toContain(withoutUrls(css));
+      }
+      for (const [i, css] of styleBlocks.entries()) {
+        expect(withoutUrls(preview), `${c.name}: <style> #${i + 1}`).toContain(withoutUrls(css));
       }
     }
   });
