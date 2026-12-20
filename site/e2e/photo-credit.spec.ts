@@ -106,3 +106,26 @@ test(
     }
   },
 );
+
+// Untagged, so WebKit runs it too: what a visitor sees at a credited photo.
+test("a credited photo shows the label and its credit visibly at the photo (AC1, AC2)", async ({
+  page,
+}) => {
+  const label = creditLabel();
+  const credited = [
+    { figure: section(page, "ensemble").locator("figure"), own: ensembleCredit() },
+    ...referenceCredits().map((own, i) => ({
+      figure: section(page, "referenzen").locator("figure").nth(i),
+      own,
+    })),
+  ].filter((photo): photo is { figure: Locator; own: string } => photo.own !== null);
+  await page.goto("/");
+  for (const { figure, own } of credited) {
+    await test.step(own, async () => {
+      await figure.scrollIntoViewIfNeeded();
+      await expect(figure.locator("img")).toBeVisible();
+      await expect(figure).toContainText(new RegExp(`${escape(label)}\\s*${escape(own)}`));
+      await expect(figure.getByText(own)).toBeVisible();
+    });
+  }
+});
