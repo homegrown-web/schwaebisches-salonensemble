@@ -516,5 +516,6 @@ full history. Deploy jobs run only when the repo variable
 ## Never commit
 
 WAV or video files, original photos above 2400 px, the 26 MB Claude Design
-bundle, dark design variants, screenshots or sketches from the export, `.env`
-or `.dev.vars` files.
+bundle, dark design variants, screenshots or sketches from the export,
+Claude Design's runtime (`support.js` or any file generated from
+`dc-runtime`), `.env` or `.dev.vars` files.
