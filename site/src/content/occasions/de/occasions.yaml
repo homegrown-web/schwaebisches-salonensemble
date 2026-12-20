@@ -4,7 +4,7 @@
 # GEMA from the footnote and the amplification from Firmenfeier (#148).
 # The wedding description is the authors' wording from feedback (issue #153).
 # The author dropped the fees from the cards, reworded the footnote and added
-# the card for any occasion (#157).
+# the card for any occasion (#157); the wedding has no organ any more (#157).
 draft: true
 eyebrow: "Anlässe, Ablauf, Honorar"
 heading: "Ein Ensemble trägt den ganzen Abend — ohne Bandwechsel"
@@ -21,7 +21,7 @@ occasions:
   - slug: hochzeit
     kind: "Hochzeit"
     title: "Trauung, Empfang, Tanz"
-    description: "Kirchliche Trauung mit Orgel und Gesang, Streicher zum Standesamt, Gesang zum Empfang, Walzer und Swing für die Tanzfläche. Ihre Wunschtitel stimmen wir selbstverständlich im Vorfeld ab."
+    description: "Kirchliche Trauung mit Streichern und Gesang, Musik zum Standesamt und zum Empfang, Walzer und Swing für die Tanzfläche. Ihre Wunschtitel stimmen wir selbstverständlich im Vorfeld ab."
     lineUp: "Duo bis Quintett"
     duration: "3 × 45 Min"
     action: "Hochzeit anfragen"
