@@ -87,7 +87,10 @@ describe("buildDesignSystem (#146)", () => {
       expect(preview, c.name).not.toMatch(/<script\b/i);
 
       const page = builtPage(c.page);
-      const fromPage = extractElement(page, c.selector);
+      const fromPage = extractElement(page, c.selector).replace(
+        /<script\b[^>]*>[\s\S]*?<\/script>/gi,
+        "",
+      );
       const fromPreview = extractElement(preview, c.selector);
       expect(textOf(fromPreview), c.name).toBe(textOf(fromPage));
       expect(tagsOf(fromPreview), c.name).toEqual(tagsOf(fromPage));
