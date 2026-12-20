@@ -35,14 +35,13 @@ const fields = ["occasion", "place", "lineUp"] as const;
           style={photo.focus ? `object-position: ${photo.focus}` : undefined}
         />
       </div>
-      <figcaption>
-        {photo.credit && (
-          <small class="credit">
-            {photoStrings.creditLabel} {photo.credit}
-          </small>
-        )}
-        {photo.caption}
-      </figcaption>
+      {/* Outside the figcaption, which holds the caption alone (#51). */}
+      {photo.credit && (
+        <p class="credit">
+          {photoStrings.creditLabel} {photo.credit}
+        </p>
+      )}
+      <figcaption>{photo.caption}</figcaption>
     </figure>
   ))}
 
@@ -128,15 +127,16 @@ const fields = ["occasion", "place", "lineUp"] as const;
 
   figcaption {
     max-width: 70ch;
-    margin-top: 6px;
+    margin-top: 12px;
     font-size: 1rem;
     color: color-mix(in srgb, var(--color-text) 66%, var(--color-page));
   }
 
   /* Credit at the photo (issue #176): small and quiet, below the photo's right edge. */
   .credit {
-    display: block;
-    margin-top: 6px;
+    /* As wide as the photo and its border, which narrow when .frame's max-height applies. */
+    max-width: calc(56vh * 16 / 9 + 2px);
+    margin: 6px 0 -6px;
     font-size: 0.75rem;
     text-align: right;
     color: color-mix(in srgb, var(--color-text) 66%, var(--color-page));
