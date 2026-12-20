@@ -1,8 +1,9 @@
 # Copied verbatim from the binding design; draft until an ensemble author confirms.
+# The intro is the authors' wording from feedback (issue #153).
 draft: true
 eyebrow: "Das Ensemble"
 heading: "Wer bei Ihnen spielt"
-intro: "Acht Musiker:innen aus Stuttgart — mit Engagements an der Staatsoper Stuttgart, im Bundesjugendjazzorchester und in der Badischen Staatskapelle Karlsruhe. 2015 an der Musikhochschule Stuttgart gegründet — gespielt haben wir schon vorher zusammen."
+intro: "Acht Musiker:innen aus Stuttgart — mit Engagements an der Staatsoper Stuttgart, im Bundesjugendjazzorchester und in der Badischen Staatskapelle Karlsruhe. 2015 an der Musikhochschule Stuttgart gegründet und gespielt haben wir schon viel früher zusammen. Denn wir kommen alle aus dem Schwäbischen."
 image: "../../../assets/ensemble/SETZ_DSC5486.jpg"
 imageAlt: "Das Schwäbische Salonensemble in der Klosterbibliothek Roggenburg"
 actionLabel: "Besetzung anfragen"

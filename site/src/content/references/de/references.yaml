@@ -1,9 +1,10 @@
 # Copied verbatim from the binding design; draft until an ensemble author confirms.
 # Entries marked `*` are still to be confirmed (see the footer credits).
+# The intro is the authors' wording from feedback (issue #153).
 draft: true
 eyebrow: "Referenzen"
 heading: "Für wen wir gespielt haben"
-intro: "Firmenjubiläum mit über 300 Gästen, jährlicher Tanzball, Benefizkonzert, Matinee — vier Formate, dieselbe Besetzungslogik."
+intro: "Firmenjubiläen mit über 300 Gästen, Tanzbälle, Benefizkonzerte, Matineen, Geburtstagsfeiern: wir stimmen uns ganz auf Sie ein!"
 photos:
   - image: "../../../assets/references/dsc00248-web2.jpg"
     alt: "Das Ensemble auf der Bühne, davor tanzende Paare im Kultursaal Gomaringen"
