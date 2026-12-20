@@ -349,7 +349,9 @@ Borrow the patterns, not the code or the look:
   not, so nothing here goes stale.
 - The artifact is refreshed only right before a new design starts, and only
   if tokens or shared components changed since that commit
-  (`git log <commit>..origin/dev -- site/src/styles site/src/components`).
+  (`git log <commit>..origin/dev -- site/src/styles site/src/components
+  site/src/assets site/astro.config.ts`; the font tokens are defined in
+  `astro.config.ts`).
   Between designs it may lag behind; that does no harm. Until
   `/design-sync` exists (#146), the refresh is done by hand: build, new
   screenshots, changed tokens and guides, both commit fields.
