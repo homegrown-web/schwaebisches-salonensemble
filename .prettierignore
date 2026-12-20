@@ -11,3 +11,4 @@ site/worker-configuration.d.ts
 site/.astro/
 coverage/
 reports/
+site/design-system-out/

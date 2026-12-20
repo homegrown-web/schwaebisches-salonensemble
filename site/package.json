@@ -13,7 +13,8 @@
     "test:e2e": "playwright test --pass-with-no-tests --grep-invert @a11y",
     "test:deployed": "playwright test --project=deployed",
     "test:smoke": "playwright test --project=smoke",
-    "test:a11y": "playwright test --grep @a11y"
+    "test:a11y": "playwright test --grep @a11y",
+    "design:sync": "node scripts/design-sync.ts"
   },
   "dependencies": {
     "@fontsource-variable/playfair-display": "^5.3.1",
