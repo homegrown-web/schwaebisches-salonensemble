@@ -333,19 +333,44 @@ Borrow the patterns, not the code or the look:
 
 ## Design workflow (Claude Design ↔ Claude Code)
 
-- Source of truth: tokens and components in the repo. `/design-sync` pulls
-  them into Claude Design after every merged change to them.
+- Claude Design runs in the Claude app (web, desktop, mobile): designs and
+  design systems are artifacts on the owner's account, private until the
+  owner shares them.
+- Source of truth: tokens and components in the repo. Claude Design works
+  from a copy, the Design System artifact "Schwäbisches Salonensemble" in
+  the owner's Claude account (#145): colour tokens, fonts, the type styles
+  and layout values observed in the components, photos, and per component a
+  guide with screenshots at 390 and 1280 px. A change made only in the
+  artifact does not reach the site.
+- The artifact records the commit it was built from (`lastChange.via` in
+  its `design-system.json`, `meta.ref` in its `tokens.json`); the repo does
+  not, so nothing here goes stale.
+- The artifact is refreshed only right before a new design starts, and only
+  if tokens or shared components changed since that commit
+  (`git log <commit>..origin/dev -- site/src/styles site/src/components`).
+  Between designs it may lag behind; that does no harm. Until
+  `/design-sync` exists (#146), the refresh is done by hand: build, new
+  screenshots, changed tokens and guides, both commit fields.
+- The code has font-family tokens (`--font-display`, `--font-body`) but no
+  font-size or spacing tokens; the artifact names the observed sizes and
+  layout values for reference only. Those names do not exist in code.
 - Claude Design is optional. Small adjustments (text, images, spacing or
   colour within tokens, variants of existing components, bug fixes) go
   straight from `/po` to `/architect`, with a screenshot or sketch in the
   issue if useful.
-- New page, section, component, layout or token: label `needs-design` → design in Claude
-  Design → Export → "Hand off to Claude Code" → `/handoff` stores the bundle
-  in `design/<site>/<issue>-<slug>/` with `HANDOFF.md` → `/architect`.
+- New page, section, component, layout or token: label `needs-design` →
+  design in Claude Design, starting from the Design System artifact →
+  Export → "Hand off to Claude Code" → `/handoff` stores the bundle in
+  `design/<site>/<issue>-<slug>/` with `HANDOFF.md` → `/architect`.
+  For now only this export route; handing off by the design artifact's link
+  instead of an export comes with #146.
 - Bundles are input only, never copied into `site/`. Versions stay side by
   side (`v2/`, …). All of `design/**` is `LicenseRef-AllRightsReserved`.
 - Site owners (artists, clients) review designs in Claude Design via a
   share link, not on GitHub.
+- A site without a design yet (Julia Werner) starts the other way round:
+  briefing, two or three directions in Claude Design, the owner chooses by
+  share link, and only then a Design System artifact for that site.
 
 ## Content rules
 

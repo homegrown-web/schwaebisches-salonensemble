@@ -66,7 +66,7 @@ see it on my phone.
 
 Finish with one short report: issue URL, PR URL, what the tests cover,
 reviewer result, and anything I still have to do (merge, accept on the dev
-site, `/design-sync`).
+site).
 
 Rules:
 - Between gates, do not ask "shall I continue?". Do ask when something is
