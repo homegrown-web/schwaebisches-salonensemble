@@ -1,7 +1,10 @@
 # The legal text comes from the owner (generator for German law or a lawyer).
 # Until then the placeholder fails the production build (issue #57).
+# Name and address are tokens, filled from build secrets (#160); never real
+# values in git.
 draft: true
 title: "Datenschutz"
 sections:
   - paragraphs:
+      - "{{PROVIDER_NAME}}, {{PROVIDER_STREET}}, {{PROVIDER_CITY}}"
       - "[PLACEHOLDER]"

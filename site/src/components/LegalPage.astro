@@ -4,6 +4,8 @@ import { getEntry } from "astro:content";
 import Base from "../layouts/Base.astro";
 import type { Locale } from "../i18n/ui";
 import { siteConfig } from "../site.config";
+import { buildEnvFrom } from "../build/placeholders";
+import { fillProviderTokens, providerFrom } from "../build/provider";
 
 interface Props {
   lang: Locale;
@@ -14,7 +16,15 @@ interface Props {
 const { lang, page } = Astro.props;
 const entry = await getEntry("legal", `${lang}/${page}`);
 if (!entry) throw new Error(`Missing legal entry "${page}" for locale "${lang}"`);
-const { title, sections } = entry.data;
+// Production fills the provider tokens from secrets and fails without them;
+// every other build shows sample values (#160).
+const provider = providerFrom(process.env, buildEnvFrom(process.env));
+const fill = (text: string) => fillProviderTokens(text, provider);
+const title = fill(entry.data.title);
+const sections = entry.data.sections.map((section) => ({
+  heading: section.heading && fill(section.heading),
+  paragraphs: section.paragraphs.map(fill),
+}));
 ---
 
 <Base lang={lang} title={`${title} – ${siteConfig.name}`}>

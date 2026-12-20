@@ -89,6 +89,14 @@ sonst schützt das Ruleset nicht gegen Pushes aus einer Claude-Session.
      `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET`; Variable `DEV_URL`.
    - `production`: Secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`;
      Variable `PROD_URL`; Deployment-Branch nur `main`.
+   - `production`, Anbieterangaben für Impressum und Datenschutz (#160):
+     Secrets `PROVIDER_NAME` (Vor- und Nachname), `PROVIDER_STREET` (Straße
+     und Hausnummer), `PROVIDER_CITY` (PLZ und Ort). Unter Settings →
+     Environments → `production` → Environment secrets eintragen, nie als
+     Variable (Logs eines öffentlichen Repos sind öffentlich, nur Secrets
+     werden maskiert). Fehlt einer, bricht der Produktions-Build ab und nennt
+     den Namen. Nach einem Umzug das Secret ändern und `deploy-prod` von Hand
+     starten (Actions → deploy-prod → Run workflow).
 6. Repo-Variablen: `DEPLOYS_ENABLED=true`, `NIGHTLY_REBUILD=false`
    (Julia: `true`).
 7. Security: Secret Scanning mit Push Protection, Private Vulnerability
