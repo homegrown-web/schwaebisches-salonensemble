@@ -69,8 +69,10 @@ event list); the reusable CI workflow. Package name `@homegrown-web/core`.
 
 - Binding: `design/salonensemble/Startseite - hell.dc.html` (Claude Design
   export, 11 Dec 2026). Screenshots: `design/salonensemble/reference/*.png`.
-- The `.dc.html` runs on a Claude Design React runtime (`support.js`). Use it
-  for copy, spacing, structure and the data arrays — not as code.
+- The `.dc.html` needs Claude Design's runtime (`support.js`) to render.
+  That runtime is Anthropic's code and is not kept in the repo (#150), so
+  the file does not render on its own. Read it as source for copy, spacing,
+  structure and the data arrays — not as code; the screenshots show the look.
 - Its arrays (cases, quotes, tracks, programs, refRows, facts, steps, members,
   reassure) become content collections.
 - Built so far: collection `hero` (`site/src/content/hero/<locale>/hero.yaml`,

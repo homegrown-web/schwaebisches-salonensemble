@@ -10,7 +10,10 @@ Export → "Hand off to Claude Code") or a downloaded ZIP path.
    (the folder under `design/`, here `salonensemble`) and a short slug.
 2. Store the bundle unchanged in `design/<site>/<n>-<slug>/`. Never edit the
    designer's files. If a folder for this issue exists, add the new version
-   as `v2/`, `v3/` … and keep the old ones.
+   as `v2/`, `v3/` … and keep the old ones. Leave out Claude Design's
+   runtime (`support.js`, or any other file generated from `dc-runtime`): it
+   is Anthropic's code, not the designer's, and is not published here
+   (#150). Say in `HANDOFF.md` that it was left out.
 3. Write `design/<site>/<n>-<slug>/HANDOFF.md` (English):
    - Claude Design project name and export date (ask me if unknown); never
      its link: the project is private (CLAUDE.md, no links to non-public content)
