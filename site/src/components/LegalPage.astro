@@ -6,7 +6,7 @@ import type { Locale } from "../i18n/ui";
 import { siteConfig } from "../site.config";
 import { buildEnvFrom } from "../build/placeholders";
 import { fillProviderTokens, providerFrom } from "../build/provider";
-import { splitEmails } from "../text/emails";
+import { splitLinks } from "../text/links";
 
 interface Props {
   lang: Locale;
@@ -36,8 +36,14 @@ const sections = entry.data.sections.map((section) => ({
         {section.heading && <h2>{section.heading}</h2>}
         {section.paragraphs.map((paragraph) => (
           <p>
-            {splitEmails(paragraph).map((part) =>
-              "email" in part ? <a href={`mailto:${part.email}`}>{part.email}</a> : part.text,
+            {splitLinks(paragraph).map((part) =>
+              "url" in part ? (
+                <a href={part.url}>{part.url}</a>
+              ) : "email" in part ? (
+                <a href={`mailto:${part.email}`}>{part.email}</a>
+              ) : (
+                part.text
+              ),
             )}
           </p>
         ))}
@@ -68,5 +74,10 @@ const sections = entry.data.sections.map((section) => ({
 
   p {
     margin: 0 0 12px;
+  }
+
+  /* A long address breaks inside the column instead of widening the page. */
+  p a {
+    overflow-wrap: anywhere;
   }
 </style>
