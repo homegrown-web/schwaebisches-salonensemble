@@ -69,6 +69,11 @@ export interface FoundElement {
   readonly html: string;
   /** Start tags of the enclosing elements, outermost first (`html`, `body`, …). */
   readonly ancestors: readonly StartToken[];
+  /**
+   * Where each ancestor's outer HTML ends (after its end tag), in the order of
+   * `ancestors`; the end of the page for an ancestor that is never closed.
+   */
+  readonly ancestorEnds: readonly number[];
   /** The element's own start tag. */
   readonly element: StartToken;
   /** Offsets of the element's outer HTML in `html`. */
@@ -83,36 +88,40 @@ export interface FoundElement {
 export function findElement(html: string, selector: string): FoundElement {
   const conditions = parseSelector(selector);
   const stack: StartToken[] = [];
-  let found: { element: StartToken; depth: number; ancestors: StartToken[] } | undefined;
+  let found: { element: StartToken; ancestors: StartToken[]; end?: number } | undefined;
+  const ends: number[] = [];
   for (const token of tokenize(html)) {
     if (token.kind === "start") {
       if (!found && matches(token.name, token.attrs, conditions)) {
-        if (token.empty) {
-          return {
-            html,
-            ancestors: [...stack],
-            element: token,
-            start: token.start,
-            end: token.end,
-          };
-        }
-        found = { element: token, depth: stack.length, ancestors: [...stack] };
+        found = { element: token, ancestors: [...stack] };
+        if (token.empty) found.end = token.end;
       }
       if (!token.empty) stack.push(token);
     } else if (token.kind === "end") {
       const open = stack.findLastIndex((t) => t.name === token.name);
       if (open < 0) continue;
       stack.length = open;
-      if (found && open === found.depth) {
-        const { element, ancestors } = found;
-        return { html, ancestors, element, start: element.start, end: token.end };
-      }
+      if (!found) continue;
+      const depth = found.ancestors.length;
+      if (open === depth && found.end === undefined) found.end = token.end;
+      // Ancestors close from the innermost outwards.
+      for (let i = depth - 1 - ends.length; i >= open; i--) ends.unshift(token.end);
+      if (open === 0 && found.end !== undefined) break;
     }
   }
-  if (found) {
+  if (!found) throw new DesignSyncError(`Nothing in the page matches the selector "${selector}".`);
+  if (found.end === undefined) {
     throw new DesignSyncError(`The element matching "${selector}" is never closed.`);
   }
-  throw new DesignSyncError(`Nothing in the page matches the selector "${selector}".`);
+  while (ends.length < found.ancestors.length) ends.unshift(html.length);
+  return {
+    html,
+    ancestors: found.ancestors,
+    ancestorEnds: ends,
+    element: found.element,
+    start: found.element.start,
+    end: found.end,
+  };
 }
 
 /**

@@ -3,7 +3,7 @@
 
 import { DesignSyncError } from "./error.ts";
 import type { FoundElement } from "./extract.ts";
-import { startTag, tokenize, type Attribute } from "./html.ts";
+import { attribute, startTag, tokenize, type Attribute } from "./html.ts";
 
 /** How a preview appears as a card in the Design System page. */
 export interface Card {
@@ -57,22 +57,37 @@ function rewriteStart(
   return changed ? next : undefined;
 }
 
+/** Ancestors that never constrain a component's layout, so their other children are dropped. */
+const PAGE_FRAME = new Set(["html", "body", "main"]);
+
 /**
- * Markup from `start` to `end` of the page, without scripts, frames and
- * `<source>` elements, with images pointing at uploads.
+ * Marks the siblings that stay in the preview only to keep the layout
+ * (columns of a grid, the share of a flex row): no height, not visible.
+ */
+const CONTEXT_ATTRIBUTE = "data-ds-context";
+const CONTEXT_CSS = `[${CONTEXT_ATTRIBUTE}]{visibility:hidden!important;height:0!important;min-height:0!important;max-height:0!important;margin-block:0!important;padding-block:0!important;border-block-width:0!important;overflow:hidden!important}`;
+
+/**
+ * The markup of `html` from `from` to `to` for a preview: without scripts,
+ * frames and `<source>` elements, with images pointing at uploads. Elements
+ * beside the path to the component keep their place but are collapsed.
  */
 function cleanMarkup(
   found: FoundElement,
+  from: number,
+  to: number,
   resolveImage: (src: string) => string,
   removeAttributes: readonly string[],
 ): string {
-  const { html } = found;
-  const slice = html.slice(found.start, found.end);
+  const slice = found.html.slice(from, to);
+  const path = new Set([...found.ancestors.map((t) => t.start), found.start]);
   const out: string[] = [];
+  const open: { name: string; onPath: boolean }[] = [];
   let dropDepth = 0;
   let dropping: string | undefined;
   for (const token of tokenize(slice)) {
     const raw = slice.slice(token.start, token.end);
+    const at = from + token.start;
     if (dropping) {
       if (token.kind === "start" && token.name === dropping && !token.empty) dropDepth++;
       if (token.kind === "end" && token.name === dropping && --dropDepth === 0)
@@ -88,17 +103,39 @@ function cleanMarkup(
         continue;
       }
       if (token.name === "source") continue;
-      const isRoot = token.start === 0;
-      const remove = new Set(isRoot ? removeAttributes : []);
-      const attrs = rewriteStart(token.name, token.attrs, resolveImage, remove);
+      const onPath = path.has(at) && at <= found.start;
+      const parentOnPath = open.at(-1)?.onPath ?? false;
+      const insideComponent = at > found.start && at < found.end;
+      const context = parentOnPath && !onPath && !insideComponent;
+      const remove = new Set(at === found.start ? removeAttributes : []);
+      let attrs = rewriteStart(token.name, token.attrs, resolveImage, remove);
+      if (context) attrs = [...(attrs ?? token.attrs), [CONTEXT_ATTRIBUTE, null]];
       out.push(attrs ? startTag(token.name, attrs) : raw);
-    } else if (token.kind === "comment") {
-      continue;
-    } else {
+      if (!token.empty) open.push({ name: token.name, onPath });
+    } else if (token.kind === "end") {
+      const index = open.findLastIndex((o) => o.name === token.name);
+      if (index >= 0) open.length = index;
+      out.push(raw);
+    } else if (token.kind !== "comment") {
       out.push(raw);
     }
   }
   return out.join("");
+}
+
+/** The page's `<meta name="viewport">`, so the preview lays out at the same width. */
+function viewportMeta(html: string): string {
+  for (const token of tokenize(html)) {
+    if (
+      token.kind === "start" &&
+      token.name === "meta" &&
+      attribute(token.attrs, "name") === "viewport"
+    ) {
+      return startTag("meta", token.attrs);
+    }
+    if (token.kind === "start" && token.name === "body") break;
+  }
+  return "";
 }
 
 /** The card marker the Design System page reads from line 1 of a preview. */
@@ -117,21 +154,29 @@ export function cardMarker(card: Card): string {
 export function renderPreview(input: PreviewInput): string {
   const { found, css, card, resolveImage } = input;
   if (/<\/style/i.test(css)) throw new DesignSyncError("The stylesheet contains </style.");
-  const markup = cleanMarkup(found, resolveImage, input.removeAttributes ?? []);
-  const ancestors = found.ancestors.map((t) => ({
+  // The component's layout depends on its section, so the preview keeps the
+  // section (the outermost ancestor below html, body and main) with the other
+  // children collapsed; above it only the ancestors' own tags remain.
+  const rootIndex = found.ancestors.findIndex((t) => !PAGE_FRAME.has(t.name));
+  const frame = rootIndex < 0 ? found.ancestors : found.ancestors.slice(0, rootIndex);
+  const from = rootIndex < 0 ? found.start : (found.ancestors[rootIndex]?.start ?? found.start);
+  const to = rootIndex < 0 ? found.end : (found.ancestorEnds[rootIndex] ?? found.end);
+  const markup = cleanMarkup(found, from, to, resolveImage, input.removeAttributes ?? []);
+  const tags = frame.map((t) => ({
     name: t.name,
     tag: startTag(
       t.name,
       t.attrs.filter(([n]) => !n.startsWith("on")),
     ),
   }));
-  const root = ancestors[0]?.name === "html" ? ancestors.shift() : undefined;
+  const root = tags[0]?.name === "html" ? tags.shift() : undefined;
   const outer = root?.tag ?? '<html lang="en">';
-  const open = ancestors.map((a) => a.tag).join("");
-  const close = ancestors
+  const openTags = tags.map((a) => a.tag).join("");
+  const close = tags
     .map((a) => `</${a.name}>`)
     .reverse()
     .join("");
-  const head = `<head><meta charset="utf-8"><style>${css}</style></head>`;
-  return `${cardMarker(card)}\n<!doctype html>\n${outer}${head}${open}${markup}${close}</html>\n`;
+  const context = markup.includes(CONTEXT_ATTRIBUTE) ? `<style>${CONTEXT_CSS}</style>` : "";
+  const head = `<head><meta charset="utf-8">${viewportMeta(found.html)}<style>${css}</style>${context}</head>`;
+  return `${cardMarker(card)}\n<!doctype html>\n${outer}${head}${openTags}${markup}${close}</html>\n`;
 }
