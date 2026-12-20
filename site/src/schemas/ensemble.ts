@@ -7,6 +7,8 @@ export function createEnsembleSchema<I extends z.ZodType>(image: () => I) {
     name: text,
     /** Instrument and role, e.g. „Violine und Gesang“. */
     role: text,
+    /** Focus („Schwerpunkt“), e.g. „Klassik, Jazz, Latin“; shown below the role (#163). */
+    focus: text.optional(),
     /** Own website, if any; https only. The name links to it. */
     website: z.url({ protocol: /^https$/ }).optional(),
   });

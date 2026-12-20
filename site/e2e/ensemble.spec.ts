@@ -12,6 +12,7 @@ const ENTRY_URL = new URL("../src/content/ensemble/de/ensemble.yaml", import.met
 interface Member {
   name: string;
   role: string;
+  focus?: string;
   website?: string;
 }
 
@@ -20,6 +21,7 @@ function members(): Member[] {
   return list.map((m) => ({
     name: String(m["name"]).trim(),
     role: String(m["role"]).trim(),
+    ...(m["focus"] ? { focus: String(m["focus"]).trim() } : {}),
     ...(m["website"] ? { website: String(m["website"]).trim() } : {}),
   }));
 }
@@ -31,6 +33,89 @@ function newTab(): string {
 }
 
 const section = (page: Page): Locator => page.locator("main section#ensemble");
+
+interface TextBox {
+  /** Normalised text of the innermost element that holds the value. */
+  text: string;
+  left: number;
+  top: number;
+  bottom: number;
+}
+
+interface ItemParts {
+  name: TextBox | null;
+  role: TextBox | null;
+  focus: TextBox | null;
+  /** Document order of name, role and focus holds. */
+  ordered: boolean;
+  /** Item text without name, role, focus and the new-tab hint. */
+  rest: string;
+}
+
+/**
+ * Finds the innermost element of a list item that holds each value and
+ * measures where its text starts and ends (first and last line box). Locates
+ * by text, not by class, so the markup stays free.
+ */
+async function parts(item: Locator, m: Member, hint: string): Promise<ItemParts> {
+  return item.evaluate(
+    (li, { name, role, focus, hint }) => {
+      const norm = (t: string | null) => (t ?? "").replace(/\s+/g, " ").trim();
+      const find = (value: string): Element | null => {
+        let hit: Element | null = norm(li.textContent).includes(value) ? li : null;
+        for (;;) {
+          const next: Element | undefined = hit
+            ? [...hit.children].find((c) => norm(c.textContent).includes(value))
+            : undefined;
+          if (!next) return hit;
+          hit = next;
+        }
+      };
+      const box = (el: Element | null) => {
+        if (!el) return null;
+        // Line boxes of the visible text; text in a visually hidden element
+        // (e.g. a new-tab hint clipped to 1 px) does not count.
+        const visible = (t: Node) => {
+          const r = t.parentElement?.getBoundingClientRect();
+          return !!r && r.width > 1 && r.height > 1;
+        };
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        const rects: DOMRect[] = [];
+        for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+          if (!norm(t.textContent) || !visible(t)) continue;
+          const range = document.createRange();
+          range.selectNodeContents(t);
+          rects.push(...[...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0));
+        }
+        if (rects.length === 0) return null;
+        return {
+          text: norm(el.textContent),
+          left: rects[0]!.left,
+          top: rects[0]!.top,
+          bottom: rects[rects.length - 1]!.bottom,
+        };
+      };
+      const n = find(name);
+      const r = find(role);
+      const f = focus ? find(focus) : null;
+      const before = (a: Element | null, b: Element | null) =>
+        !!a &&
+        !!b &&
+        a !== b &&
+        !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+      let rest = norm(li.textContent);
+      for (const v of [name, role, focus ?? "", hint]) if (v) rest = rest.replace(v, " ");
+      return {
+        name: box(n),
+        role: box(r),
+        focus: box(f),
+        ordered: before(n, r) && (!focus || before(r, f)),
+        rest: norm(rest),
+      };
+    },
+    { name: m.name, role: m.role, focus: m.focus ?? null, hint },
+  );
+}
 
 test.describe("mobile", () => {
   test.use(mobile);
@@ -61,7 +146,7 @@ test.describe("mobile", () => {
   );
 
   test(
-    "members render as a list in entry order with name and role (AC2)",
+    "each member is a list item in entry order with name, role and, if the entry has one, focus (#163 AC1)",
     { tag: "@structure" },
     async ({ page }) => {
       const expected = members();
@@ -69,10 +154,14 @@ test.describe("mobile", () => {
       const items = section(page).getByRole("listitem");
       await expect(items).toHaveCount(expected.length);
       for (const [i, m] of expected.entries()) {
-        const content = ((await items.nth(i).textContent()) ?? "").replace(/\s+/g, " ");
-        expect(content).toContain(m.name);
-        expect(content).toContain(m.role);
-        expect(content.indexOf(m.name)).toBeLessThan(content.indexOf(m.role));
+        const p = await parts(items.nth(i), m, newTab());
+        expect(p.name, m.name).not.toBeNull();
+        // The role stands on its own: its element holds the role and nothing else.
+        expect(p.role?.text, m.name).toBe(m.role);
+        if (m.focus) expect(p.focus?.text, m.name).toBe(m.focus);
+        expect(p.ordered, `${m.name}: name, role, focus in this order`).toBe(true);
+        // Nothing else is rendered: no focus element where the entry has none.
+        expect(p.rest, m.name).not.toMatch(/[\p{L}\p{N}]/u);
       }
     },
   );
@@ -129,9 +218,53 @@ test.describe("mobile", () => {
     },
   );
 
+  test("each member's role starts below the name (#163 AC3)", async ({ page }) => {
+    const expected = members();
+    await page.goto("/");
+    const items = section(page).getByRole("listitem");
+    await expect(items).toHaveCount(expected.length);
+    for (const [i, m] of expected.entries()) {
+      const p = await parts(items.nth(i), m, newTab());
+      expect(p.role, m.name).not.toBeNull();
+      expect(p.role!.top, m.name).toBeGreaterThanOrEqual(p.name!.bottom - 1);
+    }
+  });
+
   test("the section loads no client JavaScript (AC6)", { tag: "@structure" }, async ({ page }) => {
     await page.goto("/");
     await expectNoScriptIn(section(page));
+  });
+});
+
+test.describe("desktop", () => {
+  test.use(desktop);
+
+  test("within each column the roles of all members start at the same position (#163 AC2)", async ({
+    page,
+  }) => {
+    const expected = members();
+    await page.goto("/");
+    const items = section(page).getByRole("listitem");
+    await expect(items).toHaveCount(expected.length);
+    const measured: { name: string; column: number; role: number }[] = [];
+    for (const [i, m] of expected.entries()) {
+      const p = await parts(items.nth(i), m, newTab());
+      expect(p.name && p.role, m.name).toBeTruthy();
+      measured.push({ name: m.name, column: p.name!.left, role: p.role!.left });
+    }
+    // A visual column is the set of members whose names start at the same x.
+    const columns: (typeof measured)[] = [];
+    for (const entry of measured) {
+      const col = columns.find((c) => Math.abs(c[0]!.column - entry.column) <= 1);
+      if (col) col.push(entry);
+      else columns.push([entry]);
+    }
+    expect(columns.length, "at least one column holds two members").toBeLessThan(measured.length);
+    for (const col of columns) {
+      const lefts = col.map((e) => e.role);
+      const spread = Math.max(...lefts) - Math.min(...lefts);
+      expect(spread, col.map((e) => `${e.name}: ${e.role}`).join(", ")).toBeLessThanOrEqual(1);
+    }
   });
 });
 
