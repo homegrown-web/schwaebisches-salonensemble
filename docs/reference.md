@@ -128,12 +128,13 @@ event list); the reusable CI workflow. Package name `@homegrown-web/core`.
   description keeps the design's 70 %; works are 72 %, composers and closing
   line 64 % of `--color-text` on page, because the design's 46 % misses 4.5:1.
 - Collection `footer` (`site/src/content/footer/<locale>/footer.yaml`, schema
-  `site/src/schemas/footer.ts`): claim lines and photo credits of the site
+  `site/src/schemas/footer.ts`): claim lines of the site
   footer (`SiteFooter.astro`, in the layout, on every page; #57). One `nav`
   landmark „Auf dieser Seite“ with the jump links; the legal links are a
-  labelled list, not a second `nav` (owner, #57). Claim, link and credit
-  shade is 68 % of `--color-text` on surface; the design's 60 %, 66 % and
-  40 % miss 4.5:1.
+  labelled list, not a second `nav` (owner, #57). Claim and link
+  shade is 68 % of `--color-text` on surface; the design's 60 % and 66 %
+  miss 4.5:1. No photo credits in the footer: they sit at the photos, as an
+  optional `credit` on the ensemble photo and each reference photo (#176).
 - Collection `legal` (`site/src/content/legal/<locale>/<page>.yaml`, schema
   `site/src/schemas/legal.ts`, guarded against `[PLACEHOLDER]`): title and
   sections of paragraphs for `/impressum/` and `/datenschutz/`
