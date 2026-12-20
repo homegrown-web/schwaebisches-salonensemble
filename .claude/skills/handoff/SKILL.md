@@ -12,7 +12,8 @@ Export → "Hand off to Claude Code") or a downloaded ZIP path.
    designer's files. If a folder for this issue exists, add the new version
    as `v2/`, `v3/` … and keep the old ones.
 3. Write `design/<site>/<n>-<slug>/HANDOFF.md` (English):
-   - Claude Design project link and export date (ask me if unknown)
+   - Claude Design project name and export date (ask me if unknown); never
+     its link: the project is private (CLAUDE.md, no links to non-public content)
    - Screens and breakpoints the bundle covers
    - Every colour, font size and spacing value used that is NOT in the site's
      tokens (`docs/reference.md`) — list them; do not invent new tokens
