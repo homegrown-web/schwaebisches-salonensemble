@@ -348,21 +348,29 @@ Borrow the patterns, not the code or the look:
   owner shares them.
 - Source of truth: tokens and components in the repo. Claude Design works
   from a copy, the Design System artifact "Schwäbisches Salonensemble" in
-  the owner's Claude account (#145): colour tokens, fonts, the type styles
-  and layout values observed in the components, photos, and per component a
-  guide with screenshots at 390 and 1280 px. A change made only in the
-  artifact does not reach the site.
+  the owner's Claude account (#145), generated from the built site by
+  `/design-sync` (#146): colour tokens with their usage notes, fonts, type
+  styles, photos, and per component a live preview made of the page's own
+  markup and stylesheet, plus the guides. The artifact is marked synced
+  from code, so it is read-only in Claude Design; a change made there does
+  not reach the site and is overwritten by the next sync.
+- What the generator reads: colour tokens and their notes from
+  `site/src/styles/tokens.css` (a comment directly above each colour; a
+  colour without one fails the sync), fonts from the build,
+  `site/design-system/type-styles.json`, the component list (page,
+  selector, card group and height) in `site/design-system/sync.ts`, and
+  the texts (brand book, guides, Cover) in `site/design-system/docs/`,
+  which mirrors the artifact's `project/` paths. Code in `packages/core`
+  (`design-system/`), command line `pnpm design:sync`.
 - The artifact records the commit it was built from (`lastChange.via` in
   its `design-system.json`, `meta.ref` in its `tokens.json`); the repo does
   not, so nothing here goes stale.
 - The artifact is refreshed only right before a new design starts, and only
   if tokens, shared components, fonts or photos changed since that commit
   (`git log <commit>..origin/dev -- site/src/styles site/src/components
-  site/src/assets site/astro.config.ts`; the font tokens are defined in
-  `astro.config.ts`).
-  Between designs it may lag behind; that does no harm. Until
-  `/design-sync` exists (#146), the refresh is done by hand: build, new
-  screenshots, changed tokens and guides, both commit fields.
+  site/src/assets site/astro.config.ts site/design-system`; the font
+  tokens are defined in `astro.config.ts`). Between designs it may lag
+  behind; that does no harm. The refresh is `/design-sync`.
 - The code has font-family tokens (`--font-display`, `--font-body`) but no
   font-size or spacing tokens; the artifact names the observed sizes and
   layout values for reference only. Those names do not exist in code.
@@ -374,8 +382,9 @@ Borrow the patterns, not the code or the look:
   design in Claude Design, starting from the Design System artifact →
   Export → "Hand off to Claude Code" → `/handoff` stores the bundle in
   `design/<site>/<issue>-<slug>/` with `HANDOFF.md` → `/architect`.
-  For now only this export route; handing off by the design artifact's link
-  instead of an export comes with #146.
+  Instead of an export, `/handoff` also takes the design artifact's link
+  and snapshots its files; `HANDOFF.md` names its title and version, never
+  the link.
 - Bundles are input only, never copied into `site/`. Versions stay side by
   side (`v2/`, …). All of `design/**` is `LicenseRef-AllRightsReserved`.
 - Site owners (artists, clients) review designs in Claude Design via a

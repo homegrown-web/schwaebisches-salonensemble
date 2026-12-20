@@ -40,8 +40,8 @@ rules below hold for all paths and for steps run by hand.
   accepted the dev site.
 - The repo is the source of the design system. Before a `needs-design`
   design starts, remind me to bring the Design System artifact up to date if
-  tokens or shared components changed since its commit: `/design-sync` once
-  #146 lands, until then by hand (`docs/reference.md`).
+  tokens or shared components changed since its commit: `/design-sync`
+  (`docs/reference.md`).
 
 ## Hard rules
 

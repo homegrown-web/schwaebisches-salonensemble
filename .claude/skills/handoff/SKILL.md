@@ -1,10 +1,11 @@
 ---
 name: handoff
 description: Take a Claude Design handoff bundle for an issue, file it under design/, and link it from the issue. Use after /po for any issue labelled needs-design, before /architect. Only when the user explicitly asks for /handoff.
-allowed-tools: Read Grep Glob Bash(gh api *) Bash(git add *) Bash(git commit *) Bash(unzip *) Bash(ls *) Bash(mkdir *)
+allowed-tools: Read Grep Glob Bash(gh api *) Bash(git add *) Bash(git commit *) Bash(unzip *) Bash(ls *) Bash(mkdir *) Bash(cp *)
 ---
-Input: the issue number and either a handoff bundle (from Claude Design →
-Export → "Hand off to Claude Code") or a downloaded ZIP path.
+Input: the issue number and one of: a handoff bundle (from Claude Design →
+Export → "Hand off to Claude Code"), a downloaded ZIP path, or a link to
+the design artifact in Claude Design.
 
 1. Read the issue (`gh api repos/{owner}/{repo}/issues/<n>`). Determine the site
    (the folder under `design/`, here `salonensemble`) and a short slug.
@@ -15,9 +16,18 @@ Export → "Hand off to Claude Code") or a downloaded ZIP path.
    `// GENERATED from dc-runtime/…`): it is Anthropic's code, not the
    designer's, and is not published here (#150). Say in `HANDOFF.md` that
    it was left out.
+   From an artifact link: `get_artifact` for its title and live version id,
+   `list_files`, then `read_file` with `paths` (up to 32 per call) for
+   every file (if `paths` is refused, one `path` per call), copied to the
+   same relative paths in the folder. Leave out
+   files marked `of_type` (the artifact type's own files) and the runtime
+   as above. This snapshot is the design as of that version; a later edit
+   in Claude Design needs a new handoff (`v2/`).
 3. Write `design/<site>/<n>-<slug>/HANDOFF.md` (English):
-   - Claude Design project name and export date (ask me if unknown); never
-     its link: the project is private (CLAUDE.md, no links to non-public content)
+   - Claude Design project name and export date (ask me if unknown), or
+     for an artifact link its title, version id and the date of the
+     snapshot; never its link or slug: the project is private (CLAUDE.md,
+     no links to non-public content)
    - Screens and breakpoints the bundle covers
    - Every colour, font size and spacing value used that is NOT in the site's
      tokens (`docs/reference.md`) — list them; do not invent new tokens
