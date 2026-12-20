@@ -631,7 +631,8 @@ Der Name der Organisation muss vor Phase 0 feststehen; die Inhaltsfragen bis Pha
 
 - [ ] Faktenband und Besetzungsauswahl an acht Mitglieder anpassen: Der Entwurf nennt „2–6 Musiker:innen“, die Auswahl endet beim Sextett.
 - [ ] Porträts und Kurzbeschreibungen für Achim Blech (Schlagzeug) und Lena Thanner (Violine); prüfen, ob ein neues Gruppenfoto nötig ist.
-- [ ] Honorarspannen der fünf Anlässe und die Stornoregel „bis vier Wochen vorher kostenfrei“ bestätigen.
+- [ ] Honorarspannen der fünf Anlässe bestätigen.
+- [x] Stornoregel „bis vier Wochen vorher kostenfrei“ bestätigt (#148).
 - [ ] Nennung der Referenz Dr. Willmar Schwabe freigeben lassen.
 - [ ] Bildrechte für die Fotos von michaelsetz.com und die Ballfotos des Musikvereins Gomaringen schriftlich einholen.
 - [ ] Je ein Zitat von einem Firmenkunden und einem Hochzeitspaar, mit Name, Funktion und Anlass.
