@@ -337,9 +337,8 @@ Borrow the patterns, not the code or the look:
   design systems are artifacts on the owner's account, private until the
   owner shares them.
 - Source of truth: tokens and components in the repo. Claude Design works
-  from a copy, the Design System artifact "Schwäbisches Salonensemble"
-  (https://claude.ai/artifact/DogMmtovZTEgi392HspaBp, built from `dev` at
-  `87d01be`, #145): colour tokens, fonts, the type styles and layout values
+  from a copy, the Design System artifact "Schwäbisches Salonensemble" in
+  the owner's Claude account (built from `dev` at `87d01be`, #145): colour tokens, fonts, the type styles and layout values
   observed in the components, photos, and per component a guide with
   screenshots at 390 and 1280 px. A change made only in the artifact does
   not reach the site.

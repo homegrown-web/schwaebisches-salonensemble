@@ -56,6 +56,8 @@ rules below hold for all paths and for steps run by hand.
   and copy never do. No fonts, logos or photos in the core (MIT package).
 - No secrets in the repo or its history: it starts private and becomes public
   before phase 3. CI runs gitleaks over the full history.
+- No links to non-public content (private artifacts, drafts, shared
+  documents) in the repo, its issues or PRs: name the thing instead.
 - No new dependency without asking. Allowed licences are listed in
   `scripts/check-licenses.mjs`; CI fails on anything else.
 <!-- REUSE-IgnoreStart -->
