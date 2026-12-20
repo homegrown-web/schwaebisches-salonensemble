@@ -181,14 +181,18 @@ const { content, strings } = Astro.props;
     color: var(--color-accent);
   }
 
+  /* Role and focus share one muted tone (#163). */
+  .role,
+  .focus {
+    color: color-mix(in srgb, var(--color-text) 66%, var(--color-page));
+  }
+
   .role {
     font-size: 1rem;
-    color: color-mix(in srgb, var(--color-text) 66%, var(--color-page));
   }
 
   .focus {
     font-size: 0.9375rem;
-    color: color-mix(in srgb, var(--color-text) 66%, var(--color-page));
   }
 
   .action {
