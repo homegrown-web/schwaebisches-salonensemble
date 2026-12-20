@@ -22,8 +22,6 @@ export interface EnquiryMailText {
   readonly subject: Readonly<Record<EnquiryKind, string>>;
   /** Label per submitted field name (`occasion`, `date`, …). */
   readonly fields: Readonly<Record<string, string>>;
-  /** Label of the visitor's locale line. */
-  readonly locale: string;
 }
 
 /** Everything the handler needs from outside. */
@@ -199,13 +197,12 @@ function isSpam(fields: Record<string, string>, now: number, minFillMs: number):
   return elapsed >= 0 && elapsed < minFillMs;
 }
 
-/** One line per submitted field in label order, then the visitor's locale. */
+/** One line per submitted field in label order. The visitor's locale is not part of the mail. */
 function mailBody(enquiry: Enquiry, text: EnquiryMailText): string {
   const values = enquiry as unknown as Readonly<Record<string, string | undefined>>;
   const lines = Object.entries(text.fields)
     .filter(([name]) => values[name] !== undefined)
     .map(([name, label]) => `${label}: ${values[name]}`);
-  lines.push(`${text.locale}: ${enquiry.locale}`);
   return `${lines.join("\n")}\n`;
 }
 
