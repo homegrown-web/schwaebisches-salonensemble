@@ -37,7 +37,13 @@ const sections = entry.data.sections.map((section) => ({
         {section.paragraphs.map((paragraph) => (
           <p>
             {splitLinks(paragraph).map((part) =>
-              "email" in part ? <a href={`mailto:${part.email}`}>{part.email}</a> : part.text,
+              "url" in part ? (
+                <a href={part.url}>{part.url}</a>
+              ) : "email" in part ? (
+                <a href={`mailto:${part.email}`}>{part.email}</a>
+              ) : (
+                part.text
+              ),
             )}
           </p>
         ))}
@@ -68,5 +74,10 @@ const sections = entry.data.sections.map((section) => ({
 
   p {
     margin: 0 0 12px;
+  }
+
+  /* A long address breaks inside the column instead of widening the page. */
+  p a {
+    overflow-wrap: anywhere;
   }
 </style>
