@@ -346,8 +346,9 @@ Borrow the patterns, not the code or the look:
 - After every merged change to tokens or shared components the artifact is
   refreshed from the code. Until `/design-sync` exists (#146), that is done
   by hand: build, new screenshots, changed tokens and guides.
-- The code has no type or spacing tokens; the artifact names the observed
-  values for reference only. Their names do not exist in code.
+- The code has font-family tokens (`--font-display`, `--font-body`) but no
+  font-size or spacing tokens; the artifact names the observed sizes and
+  layout values for reference only. Those names do not exist in code.
 - Claude Design is optional. Small adjustments (text, images, spacing or
   colour within tokens, variants of existing components, bug fixes) go
   straight from `/po` to `/architect`, with a screenshot or sketch in the

@@ -39,7 +39,8 @@ rules below hold for all paths and for steps run by hand.
 - `/ship` opens the PR into `dev`; `/release` the PR `dev` → `main` after I
   accepted the dev site.
 - The repo is the source of the design system. After a merged change to
-  tokens or shared components, remind me to run `/design-sync`.
+  tokens or shared components, remind me to run `/design-sync` (until #146
+  lands: refresh the Design System artifact by hand, `docs/reference.md`).
 
 ## Hard rules
 
