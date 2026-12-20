@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { fillProviderTokens, providerFrom } from "../src/build/provider";
 import { readEntry, text, type ContentEntry } from "../tests/content";
 import { ui } from "../src/i18n/ui";
@@ -126,7 +126,9 @@ for (const preset of [mobile, desktop]) {
     test.use(preset);
 
     for (const path of ["/", "/impressum/", "/datenschutz/"]) {
-      test(`${path}: no horizontal scrolling, 44 px links, contrast`, async ({ page }) => {
+      test(`${path}: no horizontal scrolling, footer links >= 24 px at body line pitch, bar links 44 px, contrast (#178 AC2)`, async ({
+        page,
+      }) => {
         await page.goto(path);
 
         const overflow = await page.evaluate(
@@ -134,17 +136,61 @@ for (const preset of [mobile, desktop]) {
         );
         expect(overflow).toBeLessThanOrEqual(0);
 
-        const bar = path === "/" && width === 390 ? await markBar(page) : null;
-        const links = [footer(page).getByRole("link"), ...(bar ? [bar.bar.getByRole("link")] : [])];
-        for (const l of links) {
-          const boxes = await l.evaluateAll((as) =>
+        const sizes = async (l: Locator) =>
+          l.evaluateAll((as) =>
             as.map((a) => {
               const b = a.getBoundingClientRect();
               return { href: a.getAttribute("href"), w: b.width, h: b.height };
             }),
           );
-          expect(boxes.length).toBeGreaterThan(0);
-          for (const b of boxes) {
+
+        // Footer links: WCAG 2.2 AA 2.5.8 minimum (#178 AC2).
+        const footerBoxes = await sizes(footer(page).getByRole("link"));
+        expect(footerBoxes.length).toBeGreaterThan(0);
+        for (const b of footerBoxes) {
+          expect(b.w, `width of ${b.href}`).toBeGreaterThanOrEqual(24);
+          expect(b.h, `height of ${b.href}`).toBeGreaterThanOrEqual(24);
+        }
+
+        // Consecutive single-line links in a footer list sit no further apart
+        // (top to top) than the body text's line height (#178 AC2).
+        const pitch = await footer(page).evaluate((f) => {
+          const bodyLine = parseFloat(getComputedStyle(document.body).lineHeight);
+          const pairs: { from: string | null; to: string | null; pitch: number }[] = [];
+          for (const list of f.querySelectorAll("ul, ol")) {
+            const links = [...list.querySelectorAll(":scope > li")]
+              .map((li) => li.querySelector("a"))
+              .filter((a): a is HTMLAnchorElement => !!a && a.checkVisibility());
+            for (let i = 1; i < links.length; i++) {
+              const prev = links[i - 1]!;
+              const next = links[i]!;
+              const p = prev.getBoundingClientRect();
+              // A link whose text wraps onto a second line needs more than one line pitch.
+              const range = document.createRange();
+              range.selectNodeContents(prev);
+              const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top)));
+              if (lines.size > 1) continue;
+              pairs.push({
+                from: prev.getAttribute("href"),
+                to: next.getAttribute("href"),
+                pitch: next.getBoundingClientRect().top - p.top,
+              });
+            }
+          }
+          return { bodyLine, pairs };
+        });
+        expect(pitch.bodyLine).toBeGreaterThan(0);
+        expect(pitch.pairs.length).toBeGreaterThan(0);
+        for (const pair of pitch.pairs) {
+          expect(pair.pitch, `${pair.from} -> ${pair.to}`).toBeLessThanOrEqual(pitch.bodyLine + 1);
+        }
+
+        // The mobile enquiry bar keeps 44 px targets.
+        const bar = path === "/" && width === 390 ? await markBar(page) : null;
+        if (bar) {
+          const barBoxes = await sizes(bar.bar.getByRole("link"));
+          expect(barBoxes.length).toBeGreaterThan(0);
+          for (const b of barBoxes) {
             expect(b.w, `width of ${b.href}`).toBeGreaterThanOrEqual(44);
             expect(b.h, `height of ${b.href}`).toBeGreaterThanOrEqual(44);
           }
