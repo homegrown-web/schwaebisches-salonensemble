@@ -343,12 +343,14 @@ Borrow the patterns, not the code or the look:
   guide with screenshots at 390 and 1280 px. A change made only in the
   artifact does not reach the site.
 - The artifact records the commit it was built from (`lastChange.via` in
-  its `design-system.json`); the repo does not, so it never goes stale here.
-  Before a new design starts, compare that commit with `dev`.
-- After every merged change to tokens or shared components the artifact is
-  refreshed from the code. Until `/design-sync` exists (#146), that is done
-  by hand: build, new screenshots, changed tokens and guides, the commit in
-  `lastChange.via`.
+  its `design-system.json`, `meta.ref` in its `tokens.json`); the repo does
+  not, so nothing here goes stale.
+- The artifact is refreshed only right before a new design starts, and only
+  if tokens or shared components changed since that commit
+  (`git log <commit>..origin/dev -- site/src/styles site/src/components`).
+  Between designs it may lag behind; that does no harm. Until
+  `/design-sync` exists (#146), the refresh is done by hand: build, new
+  screenshots, changed tokens and guides, both commit fields.
 - The code has font-family tokens (`--font-display`, `--font-body`) but no
   font-size or spacing tokens; the artifact names the observed sizes and
   layout values for reference only. Those names do not exist in code.

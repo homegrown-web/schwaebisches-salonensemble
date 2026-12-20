@@ -33,5 +33,5 @@ Rules:
 - The design is input, not code. Its HTML/CSS is never copied into the site
   verbatim; the architect maps it to existing components and tokens.
 - New tokens or design-system changes need my approval, then go into the
-  site's token file in their own issue, followed by `/design-sync` so Claude
-  Design starts from the real system again.
+  site's token file in their own issue. The Design System artifact catches
+  up before the next design starts (`docs/reference.md`, "Design workflow").

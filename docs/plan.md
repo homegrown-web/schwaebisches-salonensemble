@@ -384,7 +384,7 @@ Die Art der Änderung wählt den Weg (ADR 0010): `/feature` für neues Verhalten
 7. `/ship` öffnet den PR nach `dev`; nach `ci-ok` folgt der Squash-Merge.
 8. `/release` öffnet den PR `dev` → `main`, sobald die Dev-Site geprüft ist.
 
-Das Repo ist die Quelle des Designsystems. Claude Design arbeitet mit einer Kopie davon, dem Design-System-Artefakt der Seite (für das Ensemble seit #145). Nach jeder Änderung an Tokens oder gemeinsamen Bausteinen wird es aus dem Code erneuert, bis `/design-sync` steht (#146), von Hand. Code aus Handoff-Paketen wird nie kopiert, sondern auf vorhandene Tokens und Bausteine abgebildet. Abnahmen durch Autor:innen laufen über einen Share-Link in Claude Design.
+Das Repo ist die Quelle des Designsystems. Claude Design arbeitet mit einer Kopie davon, dem Design-System-Artefakt der Seite (für das Ensemble seit #145). Erneuert wird es aus dem Code, und zwar erst direkt bevor ein neuer Entwurf beginnt, falls sich Tokens oder gemeinsame Bausteine seitdem geändert haben; bis `/design-sync` steht (#146), von Hand. Code aus Handoff-Paketen wird nie kopiert, sondern auf vorhandene Tokens und Bausteine abgebildet. Abnahmen durch Autor:innen laufen über einen Share-Link in Claude Design.
 
 **Tests nur für neuen Code**
 
