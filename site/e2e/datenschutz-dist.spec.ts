@@ -9,9 +9,18 @@ import { readEntry } from "../tests/content";
 const readDist = (file: string) =>
   readFileSync(resolve(import.meta.dirname, "../dist", file), "utf8");
 
+const stripTags = (html: string) => {
+  let previous: string;
+  let current = html;
+  do {
+    previous = current;
+    current = current.replace(/<[^>]*>/g, "");
+  } while (current !== previous);
+  return current;
+};
+
 const decode = (html: string) =>
-  html
-    .replace(/<[^>]*>/g, "")
+  stripTags(html)
     .replace(/&quot;/g, '"')
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
