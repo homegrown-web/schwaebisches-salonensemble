@@ -31,7 +31,7 @@ programmes:
         - { title: "Humoresque", composer: "Dvořák" }
         - { title: "Pizzicato-Polka", composer: "Strauss" }
         - { title: "Jalousie", composer: "Gade" }
-      closing: "und weitere Titel — vollständige Liste auf Anfrage"
+      closing: "und weitere Titel"
     - title: "Tanzmusik"
       description: "Walzer, Tango, Charleston und Swing — auch ohne Anlage spielbar."
       works:
