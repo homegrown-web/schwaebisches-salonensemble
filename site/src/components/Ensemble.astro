@@ -45,7 +45,10 @@ const { content, strings } = Astro.props;
             member.name
           )}
         </span>
-        <span class="role">{member.role}</span>
+        <span class="details">
+          <span class="role">{member.role}</span>
+          {member.focus && <span class="focus">{member.focus}</span>}
+        </span>
       </li>
     ))}
   </ul>
@@ -112,11 +115,9 @@ const { content, strings } = Astro.props;
     object-fit: cover;
   }
 
-  /* The design's fixed two columns would scroll at 390 px: two columns
-     where they fit, one on phones (AC6). */
+  /* One column on phones: each member's name above role and focus (#163). */
   ul {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
     gap: 12px 32px;
     margin: clamp(28px, 4vw, 44px) 0 0;
     padding: 0;
@@ -125,13 +126,31 @@ const { content, strings } = Astro.props;
 
   li {
     display: grid;
-    grid-template-columns: minmax(120px, auto) 1fr;
-    gap: 6px 18px;
+    gap: 2px 18px;
     align-items: baseline;
     min-width: 0;
     padding-bottom: 12px;
     border-bottom: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
     overflow-wrap: anywhere;
+  }
+
+  /* Two list columns where they fit. Each member spans a name and a role
+     track of the list (subgrid), so all names of a column share one width
+     and the roles start on one line (#163). */
+  @media (min-width: 960px) {
+    ul {
+      grid-template-columns: max-content 1fr max-content 1fr;
+    }
+
+    li {
+      grid-column: span 2;
+      grid-template-columns: subgrid;
+    }
+  }
+
+  .details {
+    display: flex;
+    flex-direction: column;
   }
 
   /* Every name gets the link's 44 px box, so rows with and without a link align. */
@@ -164,6 +183,11 @@ const { content, strings } = Astro.props;
 
   .role {
     font-size: 1rem;
+    color: color-mix(in srgb, var(--color-text) 66%, var(--color-page));
+  }
+
+  .focus {
+    font-size: 0.9375rem;
     color: color-mix(in srgb, var(--color-text) 66%, var(--color-page));
   }
 

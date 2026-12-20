@@ -32,6 +32,7 @@ Terms agreed with /po (German term — meaning — code name).
   stored with the occasion; the enquiry form preselects it from
   `?anlass=<slug>` — occasion slug
 - **Ensemble-Mitglied** — musician listed in the section „Das Ensemble“
-  (`#ensemble`) with name, instrument and role, and optionally a link to
-  their own website; content collection `ensemble`; issue #53 — member
+  (`#ensemble`) with name, instrument and role, optionally a focus
+  („Schwerpunkt“, below the role, #163) and a link to their own website;
+  content collection `ensemble`; issue #53 — member
   (`Ensemble.astro`)
