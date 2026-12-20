@@ -25,7 +25,6 @@ const MAIL_TEXT = {
     email: "E-Mail",
     message: "Nachricht",
   },
-  locale: "Sprache",
 };
 
 const full = {
@@ -107,9 +106,28 @@ describe("enquiry handler", () => {
     expect(mail.subject).toContain(MAIL_TEXT.subject[kind as "full" | "short"]);
     expect(mail.subject).toContain(fields.occasion);
     for (const [name, value] of Object.entries(fields)) {
-      if (name === "kind") continue;
+      if (name === "kind" || name === "locale") continue;
       expect(mail.text).toContain(value);
     }
+  });
+
+  it("lists the labelled form fields and no locale line (#172 AC1)", async () => {
+    const { handler, send } = setup({
+      options: {
+        occasions: ["hochzeit", "konzert"],
+        budgets: ["klein", "gross"],
+        lineUps: ["duo", "trio"],
+        locales: ["de", "en"],
+      },
+    });
+    await handler(post({ ...full, locale: "en" }));
+    const lines = send.mock.calls[0]![0].text.split("\n").map((line) => line.trim());
+    for (const [name, value] of Object.entries(full)) {
+      if (name === "kind" || name === "locale") continue;
+      const label = MAIL_TEXT.fields[name as keyof typeof MAIL_TEXT.fields];
+      expect(lines.some((line) => line.includes(label) && line.includes(value))).toBe(true);
+    }
+    expect(lines.filter((line) => /:\s*en$/.test(line))).toEqual([]);
   });
 
   it("puts the subject prefix before the subject (AC6)", async () => {
