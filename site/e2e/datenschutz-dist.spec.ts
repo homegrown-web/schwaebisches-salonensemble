@@ -11,7 +11,7 @@ const readDist = (file: string) =>
 
 const decode = (html: string) =>
   html
-    .replace(/<[^>]*>/g, " ")
+    .replace(/<[^>]*>/g, "")
     .replace(/&quot;/g, '"')
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
