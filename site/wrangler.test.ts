@@ -1,9 +1,15 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
+type Observability = {
+  enabled?: boolean;
+  logs?: { enabled?: boolean; invocation_logs?: boolean };
+};
+
 const raw = readFileSync(new URL("./wrangler.jsonc", import.meta.url), "utf8");
 const config = JSON.parse(raw) as {
   name: string;
+  observability?: Observability;
   assets?: { run_worker_first?: unknown; not_found_handling?: unknown };
   send_email?: Record<string, unknown>[];
   ratelimits?: unknown[];
@@ -11,6 +17,7 @@ const config = JSON.parse(raw) as {
     string,
     {
       name?: string;
+      observability?: Observability;
       send_email?: Record<string, unknown>[];
       ratelimits?: unknown[];
       vars?: Record<string, string>;
@@ -58,5 +65,17 @@ describe("wrangler.jsonc", () => {
 
   it("contains no email address (AC6)", () => {
     expect(raw).not.toMatch(/[\w.+-]+@[\w-]+\.[\w.-]+/);
+  });
+
+  it("keeps error logging on and invocation logs off, in production and dev (#161 AC2)", () => {
+    expect(config.observability?.logs?.enabled).toBe(true);
+    expect(config.observability?.logs?.invocation_logs).toBe(false);
+    // Wrangler inherits `observability` into an environment that does not set
+    // it; an `env.dev` block of its own must not switch either setting.
+    const dev = config.env?.["dev"]?.observability;
+    if (dev !== undefined) {
+      expect(dev.logs?.enabled).toBe(true);
+      expect(dev.logs?.invocation_logs).toBe(false);
+    }
   });
 });

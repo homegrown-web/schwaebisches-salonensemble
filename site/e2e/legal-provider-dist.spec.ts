@@ -10,8 +10,8 @@ const read = (file: string) => readFileSync(resolve(import.meta.dirname, "../dis
 const decode = (html: string) =>
   html
     .replace(/<[^>]*>/g, " ")
-    .replace(/&amp;/g, "&")
     .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)))
+    .replace(/&amp;/g, "&")
     .replace(/\s+/g, " ");
 
 for (const file of ["impressum/index.html", "datenschutz/index.html"]) {
