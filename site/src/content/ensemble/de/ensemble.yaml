@@ -1,6 +1,7 @@
 # Copied verbatim from the binding design; draft until an ensemble author confirms.
 # The intro is the authors' wording from feedback (issue #153).
 # The author removed the organ from a member's role (#157).
+# Roles and their focus are split verbatim at the dash (#163).
 draft: true
 eyebrow: "Das Ensemble"
 heading: "Wer bei Ihnen spielt"
@@ -16,13 +17,16 @@ members:
     role: "Klavier und Gesang (Tenor)"
     website: "https://www.philipp-nicklaus.com"
   - name: "Lukas Brenner"
-    role: "Violine und Klavier — Klassik, Jazz, Latin"
+    role: "Violine und Klavier"
+    focus: "Klassik, Jazz, Latin"
   - name: "Moritz Papp"
     role: "Bratsche, Moderation"
   - name: "Leonard Maas"
-    role: "Cello — Schwerpunkt Tango"
+    role: "Cello"
+    focus: "Schwerpunkt Tango"
   - name: "Matthias Werner"
-    role: "Kontrabass und E-Bass — Klassik, Jazz, Latin"
+    role: "Kontrabass und E-Bass"
+    focus: "Klassik, Jazz, Latin"
   - name: "Achim Blech"
     role: "Schlagzeug"
   - name: "Lena Thanner"
