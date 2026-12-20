@@ -1,14 +1,14 @@
 # Copied verbatim from the binding design; draft until an ensemble author confirms.
-# Changes against the design (issue #55): the heading is „Angebot“ without
-# „in drei Werktagen“ (owner, 15 Dec 2026); the single label „Kontakt“ became two
+# Changes against the design (issue #55): the single label „Kontakt“ became two
 # labels from the fields' placeholders („Name“, „E-Mail“), and the privacy note
 # lost „Die Datenschutzseite wird noch entworfen.“; the page shows a link
-# to the privacy page after it.
+# to the privacy page after it. The heading „Ihre Terminreservierung“ is the
+# authors' wording from feedback (issue #153; before: „Angebot“, owner, 15 Dec 2026).
 # contactEmail stays [PLACEHOLDER] until the owner names the address; the
 # production build fails until then (decision on #55, 1B).
 draft: true
 eyebrow: "Anfrage"
-heading: "Angebot"
+heading: "Ihre Terminreservierung"
 intro: "Sie bekommen einen konkreten Vorschlag für Besetzung, Programm und Honorar als Festpreis."
 reassurances:
   - "Unverbindlich — Sie bekommen ein Angebot, keine Rechnung."
