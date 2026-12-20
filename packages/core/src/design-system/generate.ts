@@ -180,7 +180,12 @@ function familiesOf(css: string): Record<string, string> {
   for (const [property, { value }] of rootProperties(css)) {
     const m = /^--font-([a-z][\w-]*)$/i.exec(property);
     const key = m?.[1];
-    if (key && !/^weight/i.test(key) && /[A-Za-z"']/.test(value)) families[key] = value;
+    if (!key || /^weight/i.test(key) || !/[A-Za-z"']/.test(value)) continue;
+    // Astro's metric fallbacks ("X fallback: Arial") exist only in the page's CSS.
+    families[key] = value
+      .split(",")
+      .filter((family) => !/ fallback: /.test(family))
+      .join(",");
   }
   return families;
 }
