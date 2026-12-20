@@ -49,7 +49,7 @@ Verbindlich ist `Startseite - hell.dc.html` aus dem Claude-Design-Export vom 11.
 | Gold auf Foto | #E8B84B | Hero-Schrift über dem Bild |
 | Elfenbein | #F0E7DA | Text auf dunklen Flächen |
 | Rand | #918A84 | Ränder von Auswahlfeldern und Feldern, mindestens 3:1 |
-| Schriften | Bodoni Moda, Jost | Überschriften, Fließtext; über die Fonts-API von der eigenen Domain |
+| Schriften | Playfair Display, Jost (#151) | Überschriften, Fließtext; über die Fonts-API von der eigenen Domain |
 
 **Aufbau der Startseite**
 
