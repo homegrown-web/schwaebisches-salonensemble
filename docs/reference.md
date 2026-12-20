@@ -348,7 +348,7 @@ Borrow the patterns, not the code or the look:
   its `design-system.json`, `meta.ref` in its `tokens.json`); the repo does
   not, so nothing here goes stale.
 - The artifact is refreshed only right before a new design starts, and only
-  if tokens or shared components changed since that commit
+  if tokens, shared components, fonts or photos changed since that commit
   (`git log <commit>..origin/dev -- site/src/styles site/src/components
   site/src/assets site/astro.config.ts`; the font tokens are defined in
   `astro.config.ts`).
