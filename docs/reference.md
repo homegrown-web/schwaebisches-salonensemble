@@ -15,7 +15,7 @@ CLAUDE.md holds only the rules. This file holds the facts.
 | CMS | Only on sites where editors maintain content regularly (Julia; ADR 0008). The Ensemble has none: authors send texts, development enters them verbatim through a PR. Where a CMS exists: Sveltia CMS at `/admin/` on production, GitHub backend, **writes to branch `dev`**; OAuth handled by the site Worker |
 | Form | `POST /api/enquiry`, `send_email` binding that reaches only addresses verified in the account (recipient as Worker secret), `Reply-To` = sender |
 | Spam | Honeypot, minimum fill time (where the form sent a time stamp), size limit, rate limit. No Turnstile for now (owner, 14 Dec 2026); it follows as its own issue if spam arrives |
-| Fonts | Bodoni Moda + Jost from the Fontsource packages (`@fontsource-variable/bodoni-moda`, `@fontsource/jost`, OFL-1.1), loaded with the Astro Fonts API `local` provider and served from our own domain. Nothing is fetched from Google, neither at build time nor at runtime |
+| Fonts | Playfair Display (display, weight token `--font-weight-display`) + Jost from the Fontsource packages (`@fontsource-variable/playfair-display`, `@fontsource/jost`, OFL-1.1), loaded with the Astro Fonts API `local` provider and served from our own domain. Nothing is fetched from Google, neither at build time nor at runtime |
 | Images | `astro:assets`, AVIF/WebP. On sites with a CMS, Sveltia converts uploads to WebP, max 2400 px |
 | Video | YouTube via youtube-nocookie.com, two-click consent. Never in git |
 | Analytics | Cloudflare Web Analytics (cookieless). No cookies, no consent banner |

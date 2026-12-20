@@ -66,7 +66,8 @@ for (const preset of [mobile, desktop]) {
           body: style.getPropertyValue("--font-body"),
         };
       });
-      expect(fonts.display).toContain("Bodoni Moda");
+      // Issue #151 AC2 replaced Bodoni Moda with Playfair Display.
+      expect(fonts.display).toContain("Playfair Display");
       expect(fonts.body).toContain("Jost");
     });
 

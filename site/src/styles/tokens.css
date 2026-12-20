@@ -12,4 +12,6 @@
   --color-gold-on-photo: #e8b84b;
   --color-ivory: #f0e7da;
   --color-border: #918a84;
+  /* Weight of every text set in --font-display (#151). */
+  --font-weight-display: 500;
 }

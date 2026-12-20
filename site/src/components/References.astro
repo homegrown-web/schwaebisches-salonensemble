@@ -83,7 +83,7 @@ const fields = ["occasion", "place", "lineUp"] as const;
     margin: 0 0 12px;
     font-family: var(--font-display);
     font-size: clamp(1.75rem, 4vw, 2.75rem);
-    font-weight: 400;
+    font-weight: var(--font-weight-display);
     letter-spacing: -0.01em;
     text-wrap: balance;
   }
@@ -155,6 +155,7 @@ const fields = ["occasion", "place", "lineUp"] as const;
 
   .occasion {
     font-family: var(--font-display);
+    font-weight: var(--font-weight-display);
     font-size: 1.25rem;
   }
 

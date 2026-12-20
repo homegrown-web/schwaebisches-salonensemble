@@ -35,10 +35,12 @@ test.describe("built fonts are self-hosted (AC10)", () => {
     }
   });
 
-  test("there is an @font-face for Bodoni Moda and one for Jost", () => {
+  // Issue #151 AC1 replaced Bodoni Moda with Playfair Display.
+  test("there is an @font-face for Playfair Display and one for Jost, none for Bodoni Moda (#151 AC1)", () => {
     const rules = fontFaceRules();
-    expect(rules.some((r) => /font-family:\s*["']?Bodoni Moda/.test(r))).toBe(true);
+    expect(rules.some((r) => /font-family:\s*["']?Playfair Display/.test(r))).toBe(true);
     expect(rules.some((r) => /font-family:\s*["']?Jost/.test(r))).toBe(true);
+    expect(rules.filter((r) => /Bodoni Moda/.test(r))).toEqual([]);
   });
 
   test("every @font-face url() is a root-relative path to an existing file", () => {
