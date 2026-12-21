@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Anfrage: Formular, Standard</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/salonensemble/tokens.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body { margin:0; background:var(--color-surface); }
+a { color:var(--color-link); }
+a:hover { color:var(--color-action); }
+*:focus-visible, .chip:has(input:focus-visible) { outline:2px solid var(--color-accent); outline-offset:3px; }
+.chip input:focus-visible { outline:none; }
+/* Handy: Anlass bis Besetzung passen auf einen Bildschirm, Trefferflächen bleiben mindestens 44px. */
+@container (max-width:660px) { #anfrage form { --chip-height:44px; --chip-gap:8px; --field-height:48px; --form-gap:14px; } }
+::placeholder { color:color-mix(in srgb, var(--color-text) 68%, var(--color-page)); opacity:1; }
+</style>
+</helmet>
+<section id="anfrage" style="container-type:inline-size; padding:clamp(44px,6vw,96px) clamp(20px,4vw,56px) clamp(56px,7vw,104px); border-top:1px solid color-mix(in srgb, var(--color-text) 12%, transparent); background:var(--color-surface); color:var(--color-text); font-family:var(--font-body); font-size:17px; line-height:1.62;">
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:clamp(28px,5vw,72px); max-width:1180px; align-items:start;">
+      <div>
+        <p style="margin:0 0 12px; font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:var(--color-accent);">Anfrage</p>
+        <h2 style="font-family:var(--font-display); font-weight:500; font-size:clamp(30px,4.4vw,50px); line-height:1.08; margin:0; letter-spacing:-.015em;">Ihre Terminreservierung</h2>
+        <p style="margin:18px 0 0; color:color-mix(in srgb, var(--color-text) 74%, var(--color-surface)); max-width:44ch;">Sie bekommen einen konkreten Vorschlag für Besetzung, Programm und Honorar.</p>
+        <ul style="list-style:none; padding:0; display:flex; flex-direction:column; gap:12px; margin:26px 0 0; font-size:16px; color:color-mix(in srgb, var(--color-text) 72%, var(--color-surface));">
+          <li style="display:flex; gap:12px; align-items:baseline;"><span aria-hidden="true" style="color:var(--color-accent);">—</span><span>Unverbindlich — Sie bekommen ein Angebot, keine Rechnung.</span></li>
+          <li style="display:flex; gap:12px; align-items:baseline;"><span aria-hidden="true" style="color:var(--color-accent);">—</span><span>Wir antworten persönlich, auch wenn der Termin schon belegt ist.</span></li>
+          <li style="display:flex; gap:12px; align-items:baseline;"><span aria-hidden="true" style="color:var(--color-accent);">—</span><span>Sie müssen nicht wissen, welche Besetzung passt — das schlagen wir vor.</span></li>
+        </ul>
+      </div>
+      <div style="min-width:0;">
+      <sc-if value="{{ hasErrors }}" hint-placeholder-val="{{ false }}">
+        <div role="alert" style="margin-bottom:18px; padding:16px 18px; background:var(--color-page); border:2px solid var(--color-action);">
+          <h3 style="margin:0 0 8px; font-family:var(--font-display); font-weight:500; font-size:22px; line-height:1.25;">Bitte prüfen Sie diese Angaben</h3>
+          <ul style="margin:0; padding-left:1.2em;">
+            <sc-for list="{{ errorList }}" as="x" hint-placeholder-count="5">
+              <li><a href="{{ x.href }}" onClick="{{ x.go }}" style="display:inline-block; box-sizing:border-box; min-height:44px; padding:10px 0; line-height:1.4;">{{ x.text }}</a></li>
+            </sc-for>
+          </ul>
+        </div>
+      </sc-if>
+      <sc-if value="{{ notSent }}" hint-placeholder-val="{{ true }}">
+      <form noValidate="{{ true }}" onSubmit="{{ submit }}" style="display:flex; flex-direction:column; gap:var(--form-gap,18px);">
+        <fieldset id="enquiry-occasion" style="min-width:0; margin:0; padding:0; border:0;">
+          <legend style="margin-bottom:10px; padding:0; font-size:14px; color:color-mix(in srgb, var(--color-text) 68%, var(--color-surface));">Anlass (Pflichtangabe)</legend>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:var(--chip-gap,10px);">
+            <sc-for list="{{ occasions }}" as="b" hint-placeholder-count="5">
+              <label class="chip" style="position:relative; display:flex; align-items:center; box-sizing:border-box; min-height:var(--chip-height,52px); cursor:pointer; justify-content:flex-start; text-align:left; padding:0 14px; font-size:16px; color:{{ b.color }}; background:{{ b.bg }}; border:1px solid {{ b.border }};"><input type="radio" name="occasion" value="{{ b.label }}" checked="{{ b.on }}" onChange="{{ b.pick }}" style="position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; appearance:none; cursor:pointer;"><span>{{ b.label }}</span></label>
+            </sc-for>
+          </div>
+          <sc-if value="{{ occasion.bad }}" hint-placeholder-val="{{ false }}"><p style="margin:8px 0 0; font-size:15px; color:var(--color-action);">{{ occasion.error }}</p></sc-if>
+          <sc-if value="{{ istSonstiges }}" hint-placeholder-val="{{ false }}"><div style="display:flex; flex-wrap:wrap; align-items:baseline; align-content:flex-start; gap:8px .35em; margin-top:14px;"><label for="enquiry-occasionOther" style="font-size:14px; color:color-mix(in srgb, var(--color-text) 68%, var(--color-surface));">Welcher Anlass?</label><span id="enquiry-occasionOther-hint" style="font-size:14px; color:color-mix(in srgb, var(--color-text) 68%, var(--color-surface));">— optional</span><input id="enquiry-occasionOther" type="text" placeholder="z. B. Vereinsjubiläum" aria-describedby="enquiry-occasionOther-hint" style="box-sizing:border-box; width:100%; min-height:var(--field-height,54px); padding:0 16px; font-family:var(--font-body); font-size:17px; color:var(--color-text); background:var(--color-page); border-radius:0; flex-basis:100%; border:1px solid var(--color-border);"></div></sc-if>
+        </fieldset>
+        <dc-import name="Datumsfeld" uid="enquiry-date" value="{{ dateStart }}" fehler="{{ dateBad }}" on-value="{{ setDate }}" hint-size="100%,85px"></dc-import>
+        <div style="display:grid; align-items:start; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:18px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:baseline; align-content:flex-start; gap:8px .35em; "><label for="enquiry-place" style="font-size:14px; color:color-mix(in srgb, var(--color-text) 68%, var(--color-surface));">Ort (Pflichtangabe)</label><input id="enquiry-place" type="text" placeholder="Stadt oder Location" value="{{ place.value }}" onChange="{{ place.type }}" aria-required="true" aria-invalid="{{ place.bad }}" style="box-sizing:border-box; width:100%; min-height:var(--field-height,54px); padding:0 16px; font-family:var(--font-body); font-size:17px; color:var(--color-text); background:var(--color-page); border-radius:0; flex-basis:100%; border:1px solid {{ place.border }};"><sc-if value="{{ place.bad }}" hint-placeholder-val="{{ false }}"><p style="margin:0; flex-basis:100%; font-size:15px; color:var(--color-action);">{{ place.error }}</p></sc-if></div>
+          <div style="display:flex; flex-wrap:wrap; align-items:baseline; align-content:flex-start; gap:8px .35em; "><label for="enquiry-guests" style="font-size:14px; color:color-mix(in srgb, var(--color-text) 68%, var(--color-surface));">Gäste</label><input id="enquiry-guests" type="text" placeholder="ca. 80" style="box-sizing:border-box; width:100%; min-height:var(--field-height,54px); padding:0 16px; font-family:var(--font-body); font-size:17px; color:var(--color-text); background:var(--color-page); border-radius:0; flex-basis:100%; border:1px solid var(--color-border);"></div>
+        </div>
+        <fieldset id="enquiry-budget" style="min-width:0; margin:0; padding:0; border:0;">
+          <legend style="margin-bottom:10px; padding:0; font-size:14px; color:color-mix(in srgb, var(--color-text) 68%, var(--color-surface));">Budgetrahmen — hilft uns, gleich passend zu planen</legend>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:var(--chip-gap,10px);">
+            <sc-for list="{{ budgets }}" as="b" hint-placeholder-count="5">
+              <label class="chip" style="position:relative; display:flex; align-items:center; box-sizing:border-box; min-height:var(--chip-height,52px); cursor:pointer; justify-content:center; text-align:center; padding:0 12px; font-size:15px; color:{{ b.color }}; background:{{ b.bg }}; border:1px solid {{ b.border }};"><input type="radio" name="budget" value="{{ b.label }}" checked="{{ b.on }}" onChange="{{ b.pick }}" style="position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; appearance:none; cursor:pointer;"><span>{{ b.label }}</span></label>
+            </sc-for>
+          </div>
+        </fieldset>
+        <fieldset id="enquiry-lineUp" style="min-width:0; margin:0; padding:0; border:0;">
+          <legend style="margin-bottom:10px; padding:0; font-size:14px; color:color-mix(in srgb, var(--color-text) 68%, var(--color-surface));">Besetzung — wir beraten gern</legend>
+          <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--chip-gap,10px);">
+            <sc-for list="{{ lineUps }}" as="b" hint-placeholder-count="6">
+              <label class="chip" style="position:relative; display:flex; align-items:center; box-sizing:border-box; min-height:var(--chip-height,52px); cursor:pointer; justify-content:center; text-align:center; padding:0 12px; font-size:15px; line-height:1.35; color:{{ b.color }}; background:{{ b.bg }}; border:1px solid {{ b.border }};"><input type="radio" name="lineUp" value="{{ b.label }}" checked="{{ b.on }}" onChange="{{ b.pick }}" style="position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; appearance:none; cursor:pointer;"><span>{{ b.label }}</span></label>
+            </sc-for>
+          </div>
+        </fieldset>
+        <fieldset id="enquiry-style" style="min-width:0; margin:0; padding:0; border:0;">
+          <legend style="margin-bottom:10px; padding:0; font-size:14px; color:color-mix(in srgb, var(--color-text) 68%, var(--color-surface));">Musikstil — optional, mehrere möglich</legend>
+          <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--chip-gap,10px);">
+            <sc-for list="{{ musicStyles }}" as="b" hint-placeholder-count="3">
+              <label class="chip" style="position:relative; display:flex; align-items:center; box-sizing:border-box; min-height:var(--chip-height,52px); cursor:pointer; justify-content:center; text-align:center; padding:0 12px; font-size:15px; line-height:1.35; color:{{ b.color }}; background:{{ b.bg }}; border:1px solid {{ b.border }};"><input type="checkbox" name="style" value="{{ b.label }}" checked="{{ b.on }}" onChange="{{ b.pick }}" style="position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; appearance:none; cursor:pointer;"><span>{{ b.label }}</span></label>
+            </sc-for>
+          </div>
+        </fieldset>
+        <div style="display:flex; flex-wrap:wrap; align-items:baseline; align-content:flex-start; gap:8px .35em; "><label for="enquiry-name" style="font-size:14px; color:color-mix(in srgb, var(--color-text) 68%, var(--color-surface));">Name (Pflichtangabe)</label><input id="enquiry-name" type="text" value="{{ name.value }}" onChange="{{ name.type }}" aria-required="true" aria-invalid="{{ name.bad }}" style="box-sizing:border-box; width:100%; min-height:var(--field-height,54px); padding:0 16px; font-family:var(--font-body); font-size:17px; color:var(--color-text); background:var(--color-page); border-radius:0; flex-basis:100%; border:1px solid {{ name.border }};"><sc-if value="{{ name.bad }}" hint-placeholder-val="{{ false }}"><p style="margin:0; flex-basis:100%; font-size:15px; color:var(--color-action);">{{ name.error }}</p></sc-if></div>
+        <div style="display:flex; flex-wrap:wrap; align-items:baseline; align-content:flex-start; gap:8px .35em; "><label for="enquiry-email" style="font-size:14px; color:color-mix(in srgb, var(--color-text) 68%, var(--color-surface));">E-Mail (Pflichtangabe)</label><input id="enquiry-email" type="email" value="{{ email.value }}" onChange="{{ email.type }}" aria-required="true" aria-invalid="{{ email.bad }}" style="box-sizing:border-box; width:100%; min-height:var(--field-height,54px); padding:0 16px; font-family:var(--font-body); font-size:17px; color:var(--color-text); background:var(--color-page); border-radius:0; flex-basis:100%; border:1px solid {{ email.border }};"><sc-if value="{{ email.bad }}" hint-placeholder-val="{{ false }}"><p style="margin:0; flex-basis:100%; font-size:15px; color:var(--color-action);">{{ email.error }}</p></sc-if></div>
+        <div style="display:flex; flex-wrap:wrap; align-items:baseline; align-content:flex-start; gap:8px .35em; "><label for="enquiry-message" style="font-size:14px; color:color-mix(in srgb, var(--color-text) 68%, var(--color-surface));">Was noch wichtig ist</label><span id="enquiry-message-hint" style="font-size:14px; color:color-mix(in srgb, var(--color-text) 68%, var(--color-surface));">— optional</span><textarea id="enquiry-message" rows="3" placeholder="Ablauf, Wünsche, Besonderheiten der Location …" aria-describedby="enquiry-message-hint" style="box-sizing:border-box; width:100%; min-height:var(--field-height,54px); padding:0 16px; font-family:var(--font-body); font-size:17px; color:var(--color-text); background:var(--color-page); border-radius:0; padding:14px 16px; line-height:1.5; resize:vertical; border:1px solid var(--color-border);"></textarea></div>
+        <button type="submit" style="min-height:60px; cursor:pointer; background:var(--color-action); border:0; color:var(--color-ivory); font-family:var(--font-body); font-size:14px; letter-spacing:.18em; text-transform:uppercase; font-weight:500;">Anfrage senden</button>
+        <p style="margin:0; font-size:15px; color:color-mix(in srgb, var(--color-text) 68%, var(--color-surface));">Ihre Anfrage ist unverbindlich. Wir leiten sie an die Person weiter, die den Auftritt koordiniert, und nutzen Ihre Angaben nur zur Beantwortung dieser Anfrage. <a href="#anfrage">Datenschutz</a></p>
+      </form>
+      </sc-if>
+      <sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="padding:16px 18px; background:var(--color-page); border:1px solid var(--color-accent);">
+          <h3 style="margin:0 0 8px; font-family:var(--font-display); font-weight:500; font-size:22px; line-height:1.25;">Vielen Dank für Ihre Anfrage</h3>
+          <p style="margin:0;">Wir haben sie erhalten und melden uns persönlich bei Ihnen.</p>
+        </div>
+      </sc-if>
+      </div>
+    </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1420}}'>
+class Component extends DCLogic {
+  state = { values: {}, errors: null, sent: false };
+  // Startwerte je Zustand kommen als Props, Eingaben liegen im state.
+  get(k) { return this.state.values[k] ?? (["occasion", "date", "lineUp"].includes(k) ? this.props[k] : null) ?? ""; }
+  put(k, v) { this.setState(s => ({ values: { ...s.values, [k]: v } })); }
+  renderVals() {
+    const texts = {
+      occasion: "Bitte wählen Sie einen Anlass.",
+      date: "Bitte nennen Sie ein Datum – auch „noch offen“ ist ok.",
+      place: "Bitte nennen Sie den Ort.",
+      name: "Bitte nennen Sie Ihren Namen.",
+      email: "Bitte geben Sie eine E-Mail-Adresse an, z. B. name@beispiel.de."
+    };
+    const empty = Object.keys(texts).filter(k => !this.get(k).trim());
+    const errors = this.state.errors ?? (this.props.fehler ? empty : []);
+    const bad = k => errors.includes(k);
+    const chips = (key, labels) => labels.map(label => {
+      const on = this.get(key) === label;
+      return {
+        label, on, pick: () => this.put(key, label),
+        color: on ? "var(--color-ivory)" : "var(--color-text)",
+        bg: on ? "var(--color-action)" : "var(--color-page)",
+        border: on || bad(key) ? "var(--color-action)" : "var(--color-border)"
+      };
+    });
+    // Mehrfachauswahl: ein zweiter Klick nimmt die Wahl zurück.
+    const styles = this.state.values.style ?? [];
+    const musicStyles = ["Salonmusik", "Tanzmusik", "Jazz & Latin"].map(label => {
+      const on = styles.includes(label);
+      return {
+        label, on, pick: () => this.put("style", on ? styles.filter(x => x !== label) : [...styles, label]),
+        color: on ? "var(--color-ivory)" : "var(--color-text)",
+        bg: on ? "var(--color-action)" : "var(--color-page)",
+        border: on ? "var(--color-action)" : "var(--color-border)"
+      };
+    });
+    const f = k => ({ value: this.get(k), type: e => this.put(k, e.target.value), bad: bad(k), error: texts[k], border: bad(k) ? "var(--color-action)" : "var(--color-border)" });
+    return {
+      occasions: chips("occasion", ["Firmenfeier", "Hochzeit", "Konzert", "Privatfeier", "Gala-Dinner", "Sonstiges"]),
+      budgets: chips("budget", ["900–1.800\u00a0€", "1.800–2.700\u00a0€", "mehr als 2.700\u00a0€", "noch offen"]),
+      lineUps: chips("lineUp", ["Duo", "Trio", "Quartett", "Quintett", "Sextett", "noch offen"]),
+      musicStyles,
+      istSonstiges: this.get("occasion") === "Sonstiges",
+      occasion: { bad: bad("occasion"), error: texts.occasion },
+      dateStart: this.props.date ?? "", dateBad: bad("date"), setDate: v => this.put("date", v),
+      place: f("place"), name: f("name"), email: f("email"),
+      hasErrors: errors.length > 0 && !this.state.sent,
+      errorList: errors.map(k => ({
+        text: texts[k], href: "#enquiry-" + k,
+        go: e => {
+          e.preventDefault();
+          const el = document.getElementById("enquiry-" + k);
+          const target = el && (el.matches("fieldset") ? el.querySelector("input") : el);
+          if (target) target.focus();
+        }
+      })),
+      notSent: !this.state.sent, sent: this.state.sent,
+      submit: e => { e.preventDefault(); this.setState(empty.length ? { errors: empty } : { errors: [], sent: true }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,5 +1,7 @@
 # Handoff: enquiry form (#170)
 
+> **Superseded by [`v2/`](v2/HANDOFF.md)** (22 Dec 2026), which adds the music style group.
+
 - **Claude Design project:** "Schwäbisches Salonensemble", page `170-anfrage`
 - **Exported:** 21 Dec 2026, read straight from the canvas (no export ZIP); the design files are unchanged
 - **Based on:** `dev@9a450ee` and the Design System artifact built from `dev@0cc7c4b`
