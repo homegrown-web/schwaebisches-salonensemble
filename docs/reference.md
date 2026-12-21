@@ -463,9 +463,10 @@ the Worker runs first and no redirect rule applies.
   (`site/scripts/screenshots.mjs`) and uploads the artifact `screenshots`,
   kept 14 days. The job `screenshots-comment` links it in one PR comment,
   which later runs update in place (#180); a run whose commit is no longer
-  the PR head leaves it unchanged. A push that does not touch `site/` or
-  `packages/core/` (compared with the push before; `changes` sees the whole
-  PR) keeps the link to the last screenshots. The link downloads a zip
+  the PR head leaves it unchanged. It always links the current run's
+  screenshots and notes when `site/` and `packages/core/` have not changed
+  since the screenshots linked before (compared in the job: `changes` sees
+  the whole PR); a run without screenshots keeps the last link. The link downloads a zip
   (GitHub login). PRs from forks get no comment: their token cannot write.
 - Every job has `timeout-minutes`. Coverage summary goes to the run page
   (`$GITHUB_STEP_SUMMARY`).

@@ -242,8 +242,9 @@ jobs:
     # One PR comment with the link to this run's screenshots, updated in place
     # by later runs (#180). Informational: not part of ci-ok. Skips runs whose
     # commit is no longer the PR head (re-run of an older commit) and PRs from
-    # forks, whose token cannot comment. `changes` looks at the whole PR, so
-    # whether this push touched the site comes from comparing before...after.
+    # forks, whose token cannot comment. Always links the current run's
+    # screenshots; notes when the site has not changed since the commit of the
+    # screenshots linked before (compared here: `changes` sees the whole PR).
     needs: [changes, e2e]
     if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.changes.result == 'success' && github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
@@ -255,13 +256,11 @@ jobs:
           SITE_CHANGED: ${{ needs.changes.outputs.site }}
           ARTIFACT_URL: ${{ needs.e2e.outputs.screenshots-url }}
           UNTIL: ${{ needs.e2e.outputs.screenshots-until }}
-          ACTION: ${{ github.event.action }}
-          BEFORE_SHA: ${{ github.event.before }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         with:
           script: |
-            const { SITE_CHANGED, ARTIFACT_URL, UNTIL, ACTION, BEFORE_SHA, HEAD_SHA, PR_NUMBER } = process.env;
+            const { SITE_CHANGED, ARTIFACT_URL, UNTIL, HEAD_SHA, PR_NUMBER } = process.env;
             const issue_number = Number(PR_NUMBER);
             const { data: pr } = await github.rest.pulls.get({ ...context.repo, pull_number: issue_number });
             if (pr.head.sha !== HEAD_SHA) {
@@ -281,33 +280,35 @@ jobs:
             }
             const short = (sha) => '`' + sha.slice(0, 7) + '`';
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            // Did this push touch the site? Same paths as the `site` filter in `changes`.
-            const SITE_PATHS = /^(site|packages\/core)\//;
-            let pushTouchesSite = true;
-            if (ACTION === 'synchronize' && BEFORE_SHA && last.url) {
-              try {
-                const { data } = await github.rest.repos.compareCommitsWithBasehead({ ...context.repo, basehead: `${BEFORE_SHA}...${HEAD_SHA}` });
-                const files = data.files ?? [];
-                // The API lists at most 300 files: a full list may hide more, so count it as a site change.
-                pushTouchesSite = files.length >= 300 || files.some((f) => SITE_PATHS.test(f.filename) || SITE_PATHS.test(f.previous_filename ?? ''));
-              } catch (error) {
-                core.notice(`Compare ${BEFORE_SHA.slice(0, 7)}...${HEAD_SHA.slice(0, 7)} failed (${error.message}): treated as a site change.`);
-              }
-            }
+            const lastLink = () => last.url ? `\nLast screenshots: ${short(last.sha)}, [download](${last.url}) (expires on ${last.until}).` : '';
             let state, text;
-            if (SITE_CHANGED === 'true' && pushTouchesSite && ARTIFACT_URL) {
-              state = { sha: HEAD_SHA, url: ARTIFACT_URL, until: UNTIL };
-              text = `📸 **Screenshots for review** of ${short(HEAD_SHA)}: [download](${ARTIFACT_URL}) (zip, every page at 390 and 1280 px, link expires on ${UNTIL}).`;
-            } else if (SITE_CHANGED === 'true' && pushTouchesSite) {
-              state = last;
-              text = `📸 No screenshots for ${short(HEAD_SHA)}: not captured (build or capture failed), see the [run](${runUrl}).`;
-            } else {
+            if (SITE_CHANGED !== 'true') {
               if (!existing) return; // the PR never touched the site
               state = last;
-              text = `📸 ${short(HEAD_SHA)} does not change the site.`;
-            }
-            if (state === last && last.url) {
-              text += `\nLast screenshots: ${short(last.sha)}, [download](${last.url}) (expires on ${last.until}).`;
+              text = `📸 ${short(HEAD_SHA)} does not change the site.` + lastLink();
+            } else if (!ARTIFACT_URL) {
+              state = last;
+              text = `📸 No screenshots for ${short(HEAD_SHA)}: not captured (build or capture failed), see the [run](${runUrl}).` + lastLink();
+            } else {
+              // Has the site changed since the screenshots linked before? Same paths as the `site` filter in `changes`.
+              // Compared with that commit, not the previous push: a cancelled run's push would be missed otherwise.
+              const SITE_PATHS = /^(site|packages\/core)\//;
+              let siteChanged = true;
+              if (last.sha) {
+                try {
+                  const { data } = await github.rest.repos.compareCommitsWithBasehead({ ...context.repo, basehead: `${last.sha}...${HEAD_SHA}` });
+                  const files = data.files ?? [];
+                  // The API lists at most 300 files: a full list may hide more, so count it as a site change.
+                  siteChanged = files.length >= 300 || files.some((f) => SITE_PATHS.test(f.filename) || SITE_PATHS.test(f.previous_filename ?? ''));
+                } catch (error) {
+                  core.notice(`Compare ${last.sha.slice(0, 7)}...${HEAD_SHA.slice(0, 7)} failed (${error.message}): treated as a site change.`);
+                }
+              }
+              // siteSha: the commit whose site the screenshots show, carried over while the site stays the same.
+              const siteSha = siteChanged ? HEAD_SHA : (last.siteSha ?? last.sha);
+              state = { sha: HEAD_SHA, url: ARTIFACT_URL, until: UNTIL, siteSha };
+              text = `📸 **Screenshots for review** of ${short(HEAD_SHA)}: [download](${ARTIFACT_URL}) (zip, every page at 390 and 1280 px, link expires on ${UNTIL}).`;
+              if (!siteChanged) text += `\nNo site change since ${short(siteSha)}.`;
             }
             const body = `${MARKER} ${JSON.stringify(state)} -->\n${text}`;
             if (existing) {
