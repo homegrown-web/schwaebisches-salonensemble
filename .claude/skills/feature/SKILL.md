@@ -9,7 +9,10 @@ skill file; read it when you reach the step. Stop only at the gates below.
 
 1. **Issue** — follow `.claude/skills/po/SKILL.md`.
    GATE 1: show me the issue draft. Create it only after I approve.
-2. **Design** — only if the issue is labelled `needs-design`:
+2. **Design** — only if the issue is labelled `needs-design`. If the change
+   fits `.claude/skills/design-build/SKILL.md`, propose that path; if I
+   agree, stop here: I design first, then start `/design-build <issue>`.
+   Otherwise:
    GATE 2: tell me to design in Claude Design and hand off. Wait for the
    bundle, then follow `.claude/skills/handoff/SKILL.md`.
 3. **Plan** — follow `.claude/skills/architect/SKILL.md`, in plan mode.
