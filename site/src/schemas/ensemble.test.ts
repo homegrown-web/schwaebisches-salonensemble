@@ -83,3 +83,18 @@ describe("member focus (#163 AC1)", () => {
     });
   }
 });
+
+// A photo without credit is accepted by "accepts a valid entry".
+describe("photo credit (#176 AC4)", () => {
+  it("accepts a credit on the group photo and keeps it (#176 AC4)", () => {
+    const result = schema.safeParse({ ...valid, credit: "Photographer" });
+    expect(result.success).toBe(true);
+    expect(result.data).toMatchObject({ credit: "Photographer" });
+  });
+
+  for (const credit of ["", "   "]) {
+    it(`rejects credit ${JSON.stringify(credit)} (#176 AC4)`, () => {
+      expect(schema.safeParse({ ...valid, credit }).success).toBe(false);
+    });
+  }
+});

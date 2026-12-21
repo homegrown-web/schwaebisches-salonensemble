@@ -131,3 +131,18 @@ describe("references source holds no visitor text (AC5)", () => {
     });
   }
 });
+
+// A photo without credit is accepted by "accepts a complete entry".
+describe("photo credit (#176 AC4)", () => {
+  it("accepts a credit on a photo and keeps it (#176 AC4)", () => {
+    const result = schema().safeParse(withPhotos([{ ...photo, credit: "Photographer" }, photo]));
+    expect(result.success).toBe(true);
+    expect(result.data?.photos[0]).toMatchObject({ credit: "Photographer" });
+  });
+
+  for (const credit of ["", "   "]) {
+    it(`rejects photo credit ${JSON.stringify(credit)} (#176 AC4)`, () => {
+      expect(ok(withPhotos([{ ...photo, credit }]))).toBe(false);
+    });
+  }
+});

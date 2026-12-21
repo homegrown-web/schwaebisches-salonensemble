@@ -8,9 +8,11 @@ interface Props {
   content: CollectionEntry<"references">["data"];
   /** Labels of a reference's fields. */
   strings: UiStrings["references"];
+  /** Label of a photo's credit. */
+  photoStrings: UiStrings["photo"];
 }
 
-const { content, strings } = Astro.props;
+const { content, strings, photoStrings } = Astro.props;
 const fields = ["occasion", "place", "lineUp"] as const;
 ---
 
@@ -33,6 +35,12 @@ const fields = ["occasion", "place", "lineUp"] as const;
           style={photo.focus ? `object-position: ${photo.focus}` : undefined}
         />
       </div>
+      {/* Outside the figcaption, which holds the caption alone (#51). */}
+      {photo.credit && (
+        <p class="credit">
+          {photoStrings.creditLabel} {photo.credit}
+        </p>
+      )}
       <figcaption>{photo.caption}</figcaption>
     </figure>
   ))}
@@ -95,6 +103,9 @@ const fields = ["occasion", "place", "lineUp"] as const;
   }
 
   figure {
+    /* The photo's tallest height; its credit takes the width that follows (#176). */
+    --frame-max-height: 56vh;
+
     max-width: 1180px;
     margin: 0 0 clamp(32px, 4vw, 52px);
   }
@@ -105,7 +116,7 @@ const fields = ["occasion", "place", "lineUp"] as const;
 
   .frame {
     aspect-ratio: 16 / 9;
-    max-height: 56vh;
+    max-height: var(--frame-max-height);
     overflow: hidden;
     border: 1px solid color-mix(in srgb, var(--color-text) 16%, transparent);
   }
@@ -121,6 +132,16 @@ const fields = ["occasion", "place", "lineUp"] as const;
     max-width: 70ch;
     margin-top: 12px;
     font-size: 1rem;
+    color: color-mix(in srgb, var(--color-text) 66%, var(--color-page));
+  }
+
+  /* Credit at the photo (issue #176): small and quiet, below the photo's right edge. */
+  .credit {
+    /* As wide as .frame (16:9 plus its 1px borders), which narrows at its max-height. */
+    max-width: calc(var(--frame-max-height) * 16 / 9 + 2px);
+    margin: 6px 0 -6px;
+    font-size: 0.75rem;
+    text-align: right;
     color: color-mix(in srgb, var(--color-text) 66%, var(--color-page));
   }
 

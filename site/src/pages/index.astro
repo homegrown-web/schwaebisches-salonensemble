@@ -43,9 +43,13 @@ const [hero, facts, occasions, quotes, listen, references, frame, ensemble, enqu
   <Occasions content={occasions} terms={ui[locale].occasions} />
   <Quotes content={quotes} />
   <Listen content={listen} strings={ui[locale].listen} />
-  <References content={references} strings={ui[locale].references} />
+  <References
+    content={references}
+    strings={ui[locale].references}
+    photoStrings={ui[locale].photo}
+  />
   <Frame content={frame} />
-  <Ensemble content={ensemble} strings={ui[locale].ensemble} />
+  <Ensemble content={ensemble} strings={ui[locale].ensemble} photoStrings={ui[locale].photo} />
   <EnquiryForm
     content={enquiry}
     occasions={occasions.occasions.map((o) => ({ value: o.slug, label: o.kind }))}

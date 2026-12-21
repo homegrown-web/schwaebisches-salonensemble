@@ -7,6 +7,8 @@ export function createReferencesSchema<I extends z.ZodType>(image: () => I) {
     image: image(),
     alt: text,
     caption: text,
+    /** Credit holder, shown at the photo; none for the ensemble's own photos (#176). */
+    credit: text.optional(),
     /** Focal point of the crop as CSS `object-position`, e.g. „50% 42%“; centre if absent. */
     focus: z
       .string()

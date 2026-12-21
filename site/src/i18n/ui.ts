@@ -42,6 +42,11 @@ export interface UiStrings {
     /** Visually hidden suffix of a member's website link, which opens in a new tab. */
     readonly newTab: string;
   };
+  /** Credit shown at a photo by a third-party photographer (issue #176). */
+  readonly photo: {
+    /** Visible label before the credit holder's name. */
+    readonly creditLabel: string;
+  };
   /** Listening section on the home page (issue #49). */
   readonly listen: {
     /** Label of the button that loads the video and says it connects to YouTube. */
@@ -144,6 +149,7 @@ export const ui = {
     occasions: { lineUp: "Besetzung", duration: "Spieldauer" },
     references: { occasion: "Anlass", place: "Auftraggeber / Ort", lineUp: "Besetzung" },
     ensemble: { newTab: "(öffnet in neuem Tab)" },
+    photo: { creditLabel: "Foto:" },
     listen: {
       loadVideo: "Video laden — dabei wird eine Verbindung zu YouTube hergestellt",
       watchOnYouTube: "Video auf YouTube ansehen",

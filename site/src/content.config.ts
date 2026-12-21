@@ -42,7 +42,7 @@ export const collections = {
     loader: perLocale("ensemble"),
     schema: ({ image }) => schemas.ensemble(image),
   }),
-  /** Site footer: claim and photo credits. */
+  /** Site footer: claim under the site name. */
   footer: defineCollection({ loader: perLocale("footer"), schema: schemas.footer() }),
   /** Legal pages (`legal/<locale>/impressum.yaml`, …). */
   legal: defineCollection({ loader: perLocale("legal"), schema: schemas.legal() }),

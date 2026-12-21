@@ -7,7 +7,7 @@ interface Props {
   /** Site name, shown above the claim. */
   name: string;
   /** The locale's footer entry. */
-  content: { claim: readonly string[]; credits: string };
+  content: { claim: readonly string[] };
 }
 
 const { lang, name, content } = Astro.props;
@@ -70,7 +70,6 @@ const legal = [
       </ul>
     </div>
   </div>
-  <p class="credits">{content.credits}</p>
 </footer>
 
 <style>
@@ -99,11 +98,10 @@ const legal = [
     font-size: 1.5rem;
   }
 
-  /* The design's shades (claim 60 %, links 66 %, credits 40 %) miss 4.5:1 on
-     surface; 68 % reaches it, as for the fact band's labels (issue #57, AC5). */
+  /* The design's shades (claim 60 %, links 66 %) miss 4.5:1 on surface; 68 %
+     reaches it, as for the fact band's labels (issue #57, AC5). */
   .claim,
-  a,
-  .credits {
+  a {
     color: color-mix(in srgb, var(--color-text) 68%, var(--color-surface));
   }
 
@@ -126,24 +124,17 @@ const legal = [
     list-style: none;
   }
 
-  /* 44 px targets (WCAG 2.5.8) at a 44 px pitch; they replace the design's 10 px gap. */
+  /* Lists at the body text's line spacing (#178): each line is at least
+     24 px high, the WCAG 2.2 AA target size (2.5.8). */
   a {
-    display: inline-flex;
-    align-items: center;
-    min-width: 44px;
-    min-height: 44px;
+    display: inline-block;
+    min-width: 24px;
+    min-height: 24px;
     font-size: 0.9375rem;
     text-decoration: none;
   }
 
   a:hover {
     text-decoration: underline;
-  }
-
-  .credits {
-    margin-top: 36px;
-    padding-top: 18px;
-    border-top: 1px solid rgb(43 36 31 / 12%);
-    font-size: 0.875rem;
   }
 </style>
