@@ -350,7 +350,7 @@ Texte schreiben und veröffentlichen die Künstler:innen bzw. Inhaber selbst, me
 - Keine personenbezogenen Daten in Stilprofilen: keine Empfängerlisten, Kontakte oder Honorare.
 - Ohne CMS (ADR 0008) schicken die Autor:innen ihre Texte; die Entwicklung trägt sie wörtlich per PR ein und ändert nichts daran. Das lohnt sich, wo Texte selten wechseln.
 - Automatische Veröffentlichung (`AUTO_PROMOTE_CONTENT=true`) gibt es nur auf Seiten mit CMS und wird je Seite eingeschaltet, sobald die Prüfungen stabil laufen. Schlägt eine Prüfung fehl, geht die Meldung an die Entwicklung, nicht an die Autorin.
-- Claude Code schreibt keine redaktionellen Texte. Ausnahmen: Texte aus dem verbindlichen Entwurf werden wörtlich übernommen und als Entwurf markiert; Platzhalter tragen `[PLACEHOLDER]` und blockieren den Produktions-Build.
+- Claude Code ändert keine Texte, die Autor:innen bestätigt haben; Änderungen schlägt es im Issue oder PR vor. Erlaubt, jeweils als Entwurf markiert (`draft: true`), bis Autor:innen bestätigen: Texte aus dem per `/handoff` übergebenen Entwurf des Issues, wörtlich übernommen, und neue Textvorschläge während der Entwicklung; Platzhalter tragen `[PLACEHOLDER]` und blockieren den Produktions-Build.
 - Ein Blog ist als optionale Sammlung je Sprache vorgesehen.
 - Zurückgestellt: Prompt- und Skill-Bibliotheken, Newsletter-Dienst, automatisches Posten auf Instagram.
 
