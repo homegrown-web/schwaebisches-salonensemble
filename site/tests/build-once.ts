@@ -9,6 +9,9 @@ import { join } from "node:path";
 
 export default function setup(): void {
   const site = join(import.meta.dirname, "..");
-  if (existsSync(join(site, "dist", "index.html"))) return;
+  if (existsSync(join(site, "dist", "index.html"))) {
+    console.info("site/dist exists and is reused; run `pnpm build` if it predates your changes.");
+    return;
+  }
   execFileSync("pnpm", ["exec", "astro", "build"], { cwd: site, stdio: "inherit" });
 }
