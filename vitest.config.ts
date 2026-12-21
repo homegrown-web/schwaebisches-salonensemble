@@ -18,6 +18,8 @@ export default defineConfig({
           root: "site",
           include: ["src/**/*.test.ts", "worker/**/*.test.ts", "tests/**/*.test.ts", "*.test.ts"],
           exclude: ["**/*.worker.test.ts"],
+          // Builds site/dist when missing: tests/design-sync.test.ts reads it.
+          globalSetup: ["tests/build-once.ts"],
         },
       },
       {
