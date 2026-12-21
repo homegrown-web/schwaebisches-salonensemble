@@ -160,13 +160,15 @@ event list); the reusable CI workflow. Package name `@homegrown-web/core`.
 - Collection `enquiry` (`site/src/content/enquiry/<locale>/enquiry.yaml`, schema
   `site/src/schemas/enquiry.ts`, guarded against `[PLACEHOLDER]`): texts of
   the section `#anfrage`, the last section of the home page (#55): intro,
-  reassurances, label, hint and placeholder per field, budget and line-up
-  labels keyed by the values in `site/worker/enquiry-options.ts`, and the
+  reassurances, label, hint and placeholder per field, budget, line-up
+  and music style labels keyed by the values in
+  `site/worker/enquiry-options.ts`, the label of „Sonstiges“, and the
   `contactEmail` the error page offers (`[PLACEHOLDER]` until the owner names
   it). `EnquiryForm.astro` with `EnquiryField.astro` and `EnquiryChoice.astro`
-  (chips are real radios covering their label) posts to `/api/enquiry`
+  (chips are real radios, or checkboxes for the music style, covering their label) posts to `/api/enquiry`
   without JavaScript; `site/src/enquiry/enhance.ts` adds the error summary,
-  the inline confirmation and the `?anlass=` preselection, using only text
+  the inline confirmation, the `?anlass=` preselection and the calendar button
+  (`EnquiryCalendarButton.astro`, only with `showPicker()`), using only text
   already in the HTML. Result pages `/anfrage/danke/` and `/anfrage/fehler/`
   (`EnquiryResult.astro`) have no script. Label, hint and legend shade is
   68 % of `--color-text` on surface; the design's 64 %, 52 % and 44 % miss 4.5:1.
@@ -420,10 +422,14 @@ Run in a Claude Code session on `origin/dev` (the steps the owner tested on
 
 ## Content rules
 
-- Form chips are real radio inputs; the form works without JavaScript.
+- Form chips are real radio inputs, or checkboxes where several can be chosen
+  (music style); an optional radio group has a neutral choice, because a radio
+  cannot be unchecked (#170). The form works without JavaScript.
   "Hochzeit anfragen" etc. preselect the occasion via URL parameter: each
   occasion card links to `/?anlass=<slug>#anfrage`, the slug comes from the
-  `occasions` entry (`[a-z0-9-]`, unique). The parameter name is German
+  `occasions` entry (`[a-z0-9-]`, unique). The last card links to
+  `sonstiges` (`otherOccasion` in `site/worker/enquiry-options.ts`), whose text
+  field the endpoint ignores for any other occasion. The parameter name is German
   because URLs follow the locale; a second locale needs its own name.
 - Both forms post to the same endpoint; a hidden field tells them apart.
 - Person has an optional `website` field (two members link to own sites).

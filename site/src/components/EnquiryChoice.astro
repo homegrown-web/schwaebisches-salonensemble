@@ -1,9 +1,11 @@
 ---
 /**
- * One radio group of the enquiry form (#55), drawn as chips: a fieldset with
- * a legend, one radio per option and an error message, hidden until the
- * enhancement script shows it. Each radio covers its chip, so the whole chip
- * is the control. Texts come from the caller; ids follow `enquiry-<name>`.
+ * One choice group of the enquiry form (#55), drawn as chips: a fieldset with
+ * a legend, one radio (or checkbox, with `multiple`) per option and an error
+ * message, hidden until the enhancement script shows it. Each input covers its
+ * chip, so the whole chip is the control. The default slot follows the chips
+ * and shows only while an option with `reveals` is chosen, by CSS alone (#170).
+ * Texts come from the caller; ids follow `enquiry-<name>`.
  */
 interface Props {
   /** Field name posted to the endpoint. */
@@ -16,11 +18,15 @@ interface Props {
   error: string;
   required: boolean;
   /** Posted value and visible label per option, in display order. */
-  options: readonly { value: string; label: string }[];
+  options: readonly { value: string; label: string; reveals?: boolean }[];
+  /** Checkboxes instead of radios. Only for optional groups. */
+  multiple?: boolean;
   /** Left-aligned, larger text (the occasions). */
   wide?: boolean;
   /** Smallest chip width before the row wraps, from the design. */
   minChipWidth?: 120 | 130 | 140;
+  /** Always three equal columns instead of wrapping by `minChipWidth`. */
+  threeColumns?: boolean;
 }
 
 const {
@@ -31,8 +37,10 @@ const {
   error,
   required,
   options,
+  multiple = false,
   wide = false,
   minChipWidth = 120,
+  threeColumns = false,
 } = Astro.props;
 const id = `enquiry-${name}`;
 ---
@@ -43,14 +51,25 @@ const id = `enquiry-${name}`;
     {required && <span class="marker">{marker}</span>}
     {hint && <span class="hint">{hint}</span>}
   </legend>
-  <div class:list={["chips", `min-${minChipWidth}`, { wide }]}>
+  <div class:list={["chips", threeColumns ? "three" : `min-${minChipWidth}`, { wide }]}>
     {options.map((option) => (
       <label class="chip">
-        <input type="radio" name={name} value={option.value} required={required} />
+        <input
+          type={multiple ? "checkbox" : "radio"}
+          name={name}
+          value={option.value}
+          required={required}
+          data-reveals={option.reveals}
+        />
         <span>{option.label}</span>
       </label>
     ))}
   </div>
+  {Astro.slots.has("default") && (
+    <div class="detail">
+      <slot />
+    </div>
+  )}
   <p class="error" id={`${id}-error`} data-error-for={name} hidden>
     {error}
   </p>
@@ -82,7 +101,7 @@ const id = `enquiry-${name}`;
   .chips {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(var(--chip-min), 1fr));
-    gap: 10px;
+    gap: var(--chip-gap, 10px);
   }
 
   /* Classes, not an inline style, so a strict CSP needs no 'unsafe-inline'. */
@@ -103,7 +122,8 @@ const id = `enquiry-${name}`;
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 52px;
+    box-sizing: border-box;
+    min-height: var(--chip-height, 52px);
     padding: 0 12px;
     font-size: 0.9375rem;
     color: var(--color-text);
@@ -120,12 +140,31 @@ const id = `enquiry-${name}`;
     text-align: left;
   }
 
-  /* The radio covers its chip: the whole chip is the control (≥ 44 × 44 px). */
+  .three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* Narrow sides, so a single long word still fits at 320 px. */
+  .three .chip {
+    padding: 0 4px;
+    line-height: 1.35;
+  }
+
+  .detail {
+    margin-top: 14px;
+  }
+
+  /* Negated, so a browser without :has() always shows the field. */
+  fieldset:not(:has([data-reveals]:checked)) .detail {
+    display: none;
+  }
+
+  /* The input covers its chip, border included: the whole chip is the control (≥ 44 × 44 px). */
   input {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+    inset: -1px;
+    width: calc(100% + 2px);
+    height: calc(100% + 2px);
     margin: 0;
     border: 0;
     opacity: 0;

@@ -2,7 +2,8 @@
 /**
  * One labelled text field of the enquiry form (#55): label with the required
  * marker, optional hint tied by `aria-describedby`, the control and its error
- * message, hidden until the enhancement script shows it. Texts come from the
+ * message, hidden until the enhancement script shows it. The default slot sits
+ * inside the control, at its right edge (calendar button, #170). Texts come from the
  * caller; ids follow `enquiry-<name>`, which the script and the summary use.
  */
 interface Props {
@@ -59,11 +60,14 @@ const control = {
       {hint}
     </span>
   )}
-  {multiline ? (
-    <textarea {...control} rows="3" />
-  ) : (
-    <input {...control} type={type} autocomplete={autocomplete} />
-  )}
+  <div class="control">
+    {multiline ? (
+      <textarea {...control} rows="3" />
+    ) : (
+      <input {...control} type={type} autocomplete={autocomplete} />
+    )}
+    <slot />
+  </div>
   <p class="error" id={`${id}-error`} data-error-for={name} hidden>
     {error}
   </p>
@@ -92,12 +96,18 @@ const control = {
     margin-left: 0.35em;
   }
 
+  .control {
+    position: relative;
+    flex-basis: 100%;
+    min-width: 0;
+  }
+
   input,
   textarea {
+    display: block;
     box-sizing: border-box;
-    flex-basis: 100%;
     width: 100%;
-    min-height: 54px;
+    min-height: var(--field-height, 54px);
     padding: 0 16px;
     font: inherit;
     font-size: 1.0625rem;
@@ -111,6 +121,11 @@ const control = {
     padding: 14px 16px;
     line-height: 1.5;
     resize: vertical;
+  }
+
+  /* Room for the calendar button, once the script shows it. */
+  .control:has(:global([data-enquiry-calendar]:not([hidden]))) input {
+    padding-right: 64px;
   }
 
   ::placeholder {

@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import type { UiStrings } from "../i18n/ui";
+import { enquiryOptions } from "../../worker/enquiry-options";
 
 interface Props {
   /** The locale's occasions entry: intro texts and cards in display order. */
@@ -13,8 +14,8 @@ const { content, terms } = Astro.props;
 
 /** Enquiry link that preselects the occasion; the form reads `anlass` (docs/reference.md). */
 const enquiryHref = (slug: string) => `/?anlass=${encodeURIComponent(slug)}#anfrage`;
-/** The card for any occasion opens the form without a preselection (#157). */
-const anyHref = "/#anfrage";
+/** The card for any occasion preselects „Sonstiges“ (#170). */
+const anyHref = enquiryHref(enquiryOptions.otherOccasion);
 ---
 
 <section id="anlaesse" class="occasions" aria-labelledby="occasions-heading">

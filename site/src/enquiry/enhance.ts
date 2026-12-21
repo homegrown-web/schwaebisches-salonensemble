@@ -16,8 +16,12 @@
  * - per field name, `[data-field="<name>"]` with an `id`: the summary links
  *   there (a text control, or the fieldset of a radio group);
  * - `[data-enquiry-failure]`, focusable: shown when sending fails;
- * - `template[data-enquiry-sent]`: its first element replaces the form.
+ * - `template[data-enquiry-sent]`: its first element replaces the form;
+ * - optional, `[data-enquiry-calendar="<name>"]`, hidden, with a button and an
+ *   `input[type="date"]`: shown if the browser has `showPicker()` (#170).
  */
+
+import { formatIsoDate, parseLocalDate } from "./date";
 
 /** Side effects and inputs the enhancement takes from outside. */
 export interface EnquiryEnhanceDeps {
@@ -78,6 +82,8 @@ export function enhanceEnquiryForm(root: HTMLElement, deps: EnquiryEnhanceDeps):
 
   const started = form.querySelector<HTMLInputElement>("input[data-enquiry-started]");
   if (started) started.value = String(deps.now());
+
+  connectCalendar(form);
 
   // The summary replaces the browser's own bubbles; the same constraints apply.
   form.noValidate = true;
@@ -196,6 +202,37 @@ export function enhanceEnquiryForm(root: HTMLElement, deps: EnquiryEnhanceDeps):
       if (submit) submit.disabled = false;
     }
   };
+}
+
+/**
+ * Shows the calendar button and lets it open the browser's date picker. A
+ * date already typed is preselected there; a picked date replaces the text in
+ * the format of the form's locale. Without `showPicker()` it stays hidden.
+ */
+function connectCalendar(form: HTMLFormElement): void {
+  const calendar = form.querySelector<HTMLElement>("[data-enquiry-calendar]");
+  const button = calendar?.querySelector("button");
+  const picker = calendar?.querySelector<HTMLInputElement>('input[type="date"]');
+  const text = form.elements.namedItem(calendar?.dataset["enquiryCalendar"] ?? "");
+  const localeField = form.elements.namedItem("locale");
+  if (!calendar || !button || !picker || !(text instanceof HTMLInputElement)) return;
+  if (!("showPicker" in HTMLInputElement.prototype)) return;
+  const locale =
+    (localeField instanceof HTMLInputElement && localeField.value) || document.documentElement.lang;
+
+  button.addEventListener("click", () => {
+    picker.value = parseLocalDate(text.value, locale);
+    try {
+      picker.showPicker();
+    } catch {
+      // The browser refuses, e.g. in a cross-origin frame: typing still works.
+    }
+  });
+  picker.addEventListener("change", () => {
+    // Clearing the picker keeps what the visitor typed.
+    if (picker.value !== "") text.value = formatIsoDate(picker.value, locale);
+  });
+  calendar.hidden = false;
 }
 
 /** Adds or removes `id` in the control's `aria-describedby`, keeping other ids. */
