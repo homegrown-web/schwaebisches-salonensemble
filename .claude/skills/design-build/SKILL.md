@@ -18,6 +18,9 @@ Use this path only if ALL of these hold; otherwise say why and switch to
    every screen and state at the design's own widths, at least 390 and
    1280 px; I call these the reference screenshots. If you cannot open the
    artifact, ask me for the export; never guess.
+   If `/handoff` already stored the design, its newest version (`vN/`) is the
+   input: `HANDOFF.md`, the screenshots in `reference/` and the design source.
+   Those files do not render on their own; do not try to.
 2. **Short plan** (about 15 lines), with the issue draft on top if there is
    no issue yet:
    - files to change, and each screen mapped to existing components and tokens
@@ -39,16 +42,20 @@ Use this path only if ALL of these hold; otherwise say why and switch to
      name (never the link), date, screens and widths, my decisions, new
      visitor-facing text copied exactly, open points
    No design files, no tables of measurements, no `v2/` folder: git keeps
-   earlier versions. Skip this step if `/handoff` already stored the design;
-   add only decisions made since.
+   earlier versions. If `/handoff` already stored the design, add only
+   decisions made since.
+   In both cases, name the folder in a comment on the issue: the reviewer checks
+   the design only if the issue names it.
 5. **Build** on the work branch until `pnpm verify` is green. Map the design
    to components and tokens; never copy its HTML/CSS.
 6. **Compare**: build the site, capture the changed sections in the same
    states and widths as `reference/`, and look at each pair side by side. Fix
    visible differences in layout, hierarchy, text and tokens, then compare
-   again. Name every difference you keep on purpose in the PR. If there is no
-   browser here, say so in the PR and compare with the CI screenshots
-   before you report done.
+   again. Note every difference you keep on purpose, with the reason, in a
+   comment on the issue before the review, and repeat it in the PR. If there
+   is no browser here, say so in the PR and compare with the CI screenshots
+   before you report done; if that leads to more than a small CSS fix, run the
+   reviewer once more.
 7. **Check that the design stood still**: if it came from an artifact, read
    it once more. If it changed since step 1, stop and ask me whether to build
    the newer version.
