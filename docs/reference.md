@@ -68,8 +68,9 @@ event list); the reusable CI workflow. Package name `@homegrown-web/core`.
 
 ## Design source (Salonensemble)
 
-- Binding: `design/salonensemble/Startseite - hell.dc.html` (Claude Design
-  export, 11 Dec 2026). Screenshots: `design/salonensemble/reference/*.png`.
+- Historical: `design/salonensemble/Startseite - hell.dc.html` (Claude
+  Design export, 11 Dec 2026) was the binding design for the first build.
+  The code has moved on since; it is the reference now, not this file. Screenshots: `design/salonensemble/reference/*.png`.
 - The `.dc.html` needs Claude Design's runtime (`support.js`) to render.
   That runtime is Anthropic's code and is not kept in the repo (#150), so
   the file does not render on its own. Read it as source for copy, spacing,
@@ -350,10 +351,11 @@ Borrow the patterns, not the code or the look:
   owner shares them.
 - Source of truth: tokens and components in the repo. Claude Design works
   from a copy, the Design System artifact "Schwäbisches Salonensemble" in
-  the owner's Claude account (#145): colour tokens, fonts, the type styles
-  and layout values observed in the components, photos, and per component a
-  guide with screenshots at 390 and 1280 px. A change made only in the
-  artifact does not reach the site.
+  the owner's Claude account (#145): colour tokens with their usage notes
+  (the comment above each colour in `site/src/styles/tokens.css`), fonts,
+  the type styles and layout values observed in the components, photos,
+  and per component a guide with screenshots at 390 and 1280 px. A change
+  made only in the artifact does not reach the site.
 - The artifact records the commit it was built from (`lastChange.via` in
   its `design-system.json`, `meta.ref` in its `tokens.json`); the repo does
   not, so nothing here goes stale.
@@ -361,10 +363,17 @@ Borrow the patterns, not the code or the look:
   if tokens, shared components, fonts or photos changed since that commit
   (`git log <commit>..origin/dev -- site/src/styles site/src/components
   site/src/assets site/astro.config.ts`; the font tokens are defined in
-  `astro.config.ts`).
-  Between designs it may lag behind; that does no harm. Until
-  `/design-sync` exists (#146), the refresh is done by hand: build, new
-  screenshots, changed tokens and guides, both commit fields.
+  `astro.config.ts`). Between designs it may lag behind; that does no harm.
+  The refresh is done by hand with the prompt below; a generator of our own
+  was weighed and dropped (#146): it would cost more to maintain than the
+  rare refresh.
+- The design canvas in Claude Design holds a page "Aktuell", the home page
+  rebuilt from the code (Claude Design reads the repository) right before a
+  new design starts, with the Design System attached, and one page per
+  feature, named like its issue (`190-termine`). A feature page is deleted
+  once `/handoff` has stored the design in the repo; there is no archive on
+  the canvas: old designs on it are mistaken for current ones. Rejected
+  variants are recorded in one sentence in the issue or `HANDOFF.md`.
 - The code has font-family tokens (`--font-display`, `--font-body`) but no
   font-size or spacing tokens; the artifact names the observed sizes and
   layout values for reference only. Those names do not exist in code.
@@ -376,8 +385,6 @@ Borrow the patterns, not the code or the look:
   design in Claude Design, starting from the Design System artifact →
   Export → "Hand off to Claude Code" → `/handoff` stores the bundle in
   `design/<site>/<issue>-<slug>/` with `HANDOFF.md` → `/architect`.
-  For now only this export route; handing off by the design artifact's link
-  instead of an export comes with #146.
 - Bundles are input only, never copied into `site/`. Versions stay side by
   side (`v2/`, …). All of `design/**` is `LicenseRef-AllRightsReserved`.
 - Site owners (artists, clients) review designs in Claude Design via a
@@ -385,6 +392,31 @@ Borrow the patterns, not the code or the look:
 - A site without a design yet (Julia Werner) starts the other way round:
   briefing, two or three directions in Claude Design, the owner chooses by
   share link, and only then a Design System artifact for that site.
+
+### Refreshing the Design System artifact
+
+Run in a Claude Code session on `origin/dev` (the steps the owner tested on
+21 Dec 2026):
+
+1. Read `lastChange.via` in the artifact's `project/design-system.json`
+   and list the changes since that commit (command above). None: stop.
+2. `pnpm build`.
+3. `tokens.json`: colours from `site/src/styles/tokens.css` (name without
+   `--`, value exactly, usage = the comment above), fonts and weights from
+   `astro.config.ts` and the build; keep its structure and keys. Rewrite the
+   artifact's `project/tokens.css` to match (keep line 1). `meta.ref` = short commit.
+4. Fonts: the source files of changed fonts (Fontsource packages) to
+   `project/fonts/`.
+5. Screenshots at 390 and 1280 px from `astro preview` for every changed
+   component, states included; upload them, point the previews and the
+   index records at the new uploads, correct the guides.
+6. Publish only changed files. Delete nothing, uploads included, without
+   asking the owner; list what is stale.
+7. Last: read `design-system.json` again, set `lastChange` (`via`
+   `Claude Code · homegrown-web/schwaebisches-salonensemble@<commit>`),
+   keep every other key, publish it.
+8. Report commit, changed files and open points. Never put the artifact's
+   link in the repo, an issue or a PR.
 
 ## Content rules
 

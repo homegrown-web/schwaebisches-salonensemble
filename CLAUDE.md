@@ -40,8 +40,8 @@ rules below hold for all paths and for steps run by hand.
   accepted the dev site.
 - The repo is the source of the design system. Before a `needs-design`
   design starts, remind me to bring the Design System artifact up to date if
-  tokens or shared components changed since its commit: `/design-sync` once
-  #146 lands, until then by hand (`docs/reference.md`).
+  tokens or shared components changed since its commit, by hand
+  (`docs/reference.md`, "Refreshing the Design System artifact").
 
 ## Hard rules
 
@@ -69,12 +69,14 @@ rules below hold for all paths and for steps run by hand.
   `LicenseRef-AllRightsReserved` via `REUSE.toml`, never MIT.
 <!-- REUSE-IgnoreEnd -->
 - Editorial content belongs to the authors (artists, owners), not to
-  development (ADR 0006). Never write, rewrite or "improve" texts in
-  `src/content/**`. Exceptions: copying texts verbatim from the binding
-  design (they stay `draft: true` until an author confirms), and
-  fixtures or placeholders marked `[PLACEHOLDER]` that fail the build in
-  production. UI microcopy (buttons, form messages) you may draft; I or the
-  author approve it.
+  development (ADR 0006). Never rewrite or "improve" a text an author has
+  confirmed in `src/content/**`; propose a change in the issue or PR
+  instead. Allowed, each marked `draft: true` until an author confirms:
+  texts copied verbatim from the design handed off for the issue being
+  built (`design/<site>/<issue>-<slug>/`), and new texts you propose while
+  building. Also allowed: fixtures or placeholders marked `[PLACEHOLDER]`
+  that fail the build in production. UI microcopy (buttons, form messages)
+  you may draft; I or the author approve it.
 - When clarity and aesthetics conflict, ask.
 
 ## Tools

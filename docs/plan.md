@@ -28,7 +28,7 @@ Domain-Inhaber und Impressums-Verantwortlicher für das Ensemble ist Matthias We
 
 ## Design Salonensemble
 
-Verbindlich ist `Startseite - hell.dc.html` aus dem Claude-Design-Export vom 11.12.2026. Die Seite wird danach neu gebaut; die alte WordPress-Seite wird nicht übernommen.
+Verbindlich für den ersten Bau war `Startseite - hell.dc.html` aus dem Claude-Design-Export vom 11.12.2026; heute ist der Code maßgeblich. Die Seite wurde danach neu gebaut; die alte WordPress-Seite wird nicht übernommen.
 
 - Die Datei, die Fotos aus `uploads/` und Referenz-Screenshots liegen unter `design/salonensemble/` im Repo. Vorstufen aus dem Export (dunkle Fassung, Hero-Varianten, großes Bundle) bleiben draußen.
 - Die Datei läuft auf einer React-Laufzeit von Claude Design. Sie ist Vorlage für Texte, Abstände, Aufbau und Daten, nicht für Code.
@@ -139,7 +139,7 @@ Ein CMS gibt es nur, wo Inhalte regelmäßig gepflegt werden, zunächst bei Juli
 - `src/components/` und `src/pages/`: eigene Abschnitte und Seiten, dazu Impressum und Datenschutz
 - `src/content/`: alle Inhalte, je Sammlung und Sprache ein Ordner
 - `public/admin/`, nur auf Seiten mit CMS: Sveltia CMS, Konfiguration aus dem Core erzeugt
-- `design/`: verbindlicher Entwurf und Handoff-Pakete aus Claude Design
+- `design/`: der erste Entwurf (historisch) und Handoff-Pakete aus Claude Design
 - `wrangler.jsonc`, Weiterleitungen, ein kurzer Workflow, der die CI-Vorlage aufruft, und `CLAUDE.md`
 
 **Inhaltstypen**
@@ -350,7 +350,7 @@ Texte schreiben und veröffentlichen die Künstler:innen bzw. Inhaber selbst, me
 - Keine personenbezogenen Daten in Stilprofilen: keine Empfängerlisten, Kontakte oder Honorare.
 - Ohne CMS (ADR 0008) schicken die Autor:innen ihre Texte; die Entwicklung trägt sie wörtlich per PR ein und ändert nichts daran. Das lohnt sich, wo Texte selten wechseln.
 - Automatische Veröffentlichung (`AUTO_PROMOTE_CONTENT=true`) gibt es nur auf Seiten mit CMS und wird je Seite eingeschaltet, sobald die Prüfungen stabil laufen. Schlägt eine Prüfung fehl, geht die Meldung an die Entwicklung, nicht an die Autorin.
-- Claude Code schreibt keine redaktionellen Texte. Ausnahmen: Texte aus dem verbindlichen Entwurf werden wörtlich übernommen und als Entwurf markiert; Platzhalter tragen `[PLACEHOLDER]` und blockieren den Produktions-Build.
+- Claude Code ändert keine Texte, die Autor:innen bestätigt haben; Änderungen schlägt es im Issue oder PR vor. Erlaubt, jeweils als Entwurf markiert (`draft: true`), bis Autor:innen bestätigen: Texte aus dem per `/handoff` übergebenen Entwurf des Issues, wörtlich übernommen, und neue Textvorschläge während der Entwicklung; Platzhalter tragen `[PLACEHOLDER]` und blockieren den Produktions-Build.
 - Ein Blog ist als optionale Sammlung je Sprache vorgesehen.
 - Zurückgestellt: Prompt- und Skill-Bibliotheken, Newsletter-Dienst, automatisches Posten auf Instagram.
 
@@ -384,7 +384,7 @@ Die Art der Änderung wählt den Weg (ADR 0010): `/feature` für neues Verhalten
 7. `/ship` öffnet den PR nach `dev`; nach `ci-ok` folgt der Squash-Merge.
 8. `/release` öffnet den PR `dev` → `main`, sobald die Dev-Site geprüft ist.
 
-Das Repo ist die Quelle des Designsystems. Claude Design arbeitet mit einer Kopie davon, dem Design-System-Artefakt der Seite (für das Ensemble seit #145). Erneuert wird es aus dem Code, und zwar erst direkt bevor ein neuer Entwurf beginnt, falls sich Tokens oder gemeinsame Bausteine seitdem geändert haben; bis `/design-sync` steht (#146), von Hand. Code aus Handoff-Paketen wird nie kopiert, sondern auf vorhandene Tokens und Bausteine abgebildet. Abnahmen durch Autor:innen laufen über einen Share-Link in Claude Design.
+Das Repo ist die Quelle des Designsystems. Claude Design arbeitet mit einer Kopie davon, dem Design-System-Artefakt der Seite (für das Ensemble seit #145). Erneuert wird es aus dem Code, und zwar erst direkt bevor ein neuer Entwurf beginnt, falls sich Tokens oder gemeinsame Bausteine seitdem geändert haben, von Hand nach `docs/reference.md`. Ein eigener Generator dafür wurde erwogen und verworfen (#146). Auf der Arbeitsfläche in Claude Design liegt die Seite „Aktuell“, vor jedem Entwurf aus dem Code nachgebaut, und je Feature eine Seite, die nach `/handoff` gelöscht wird; ein Archiv gibt es dort nicht. Code aus Handoff-Paketen wird nie kopiert, sondern auf vorhandene Tokens und Bausteine abgebildet. Abnahmen durch Autor:innen laufen über einen Share-Link in Claude Design.
 
 **Tests nur für neuen Code**
 
