@@ -269,7 +269,7 @@ jobs:
             }
             const MARKER = '<!-- review-screenshots';
             const comments = await github.paginate(github.rest.issues.listComments, { ...context.repo, issue_number, per_page: 100 });
-            const existing = comments.find((c) => c.user?.type === 'Bot' && c.body?.startsWith(MARKER));
+            const existing = comments.find((c) => c.user?.login === 'github-actions[bot]' && c.body?.startsWith(MARKER));
             // The last screenshots are kept in the marker, so a later run without them can still point there.
             let last = {};
             try {
@@ -287,6 +287,7 @@ jobs:
               state = last;
               text = `📸 ${short(HEAD_SHA)} does not change the site.` + lastLink();
             } else if (!ARTIFACT_URL) {
+              if (!existing) return; // nothing to link yet; the red run says enough
               state = last;
               text = `📸 No screenshots for ${short(HEAD_SHA)}: not captured (build or capture failed), see the [run](${runUrl}).` + lastLink();
             } else {
