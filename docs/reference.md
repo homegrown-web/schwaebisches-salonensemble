@@ -494,7 +494,13 @@ the Worker runs first and no redirect rule applies.
 - Screenshots for review: on PRs that touch `site/` or `packages/core/`,
   the e2e job captures every built page at 390 and 1280 px as JPEG
   (`site/scripts/screenshots.mjs`) and uploads the artifact `screenshots`,
-  kept 3 days. Open the run on GitHub, download, view on the phone.
+  kept 14 days. The job `screenshots-comment` links it in one PR comment,
+  which later runs update in place (#180); a run whose commit is no longer
+  the PR head leaves it unchanged. It always links the current run's
+  screenshots and notes when `site/` and `packages/core/` have not changed
+  since the screenshots linked before (compared in the job: `changes` sees
+  the whole PR); a run without screenshots keeps the last link. The link downloads a zip
+  (GitHub login). PRs from forks get no comment: their token cannot write.
 - Every job has `timeout-minutes`. Coverage summary goes to the run page
   (`$GITHUB_STEP_SUMMARY`).
 - No test sharding while the repo is private: each extra job costs setup
