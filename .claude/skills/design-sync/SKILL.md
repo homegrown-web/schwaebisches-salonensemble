@@ -1,7 +1,7 @@
 ---
 name: design-sync
 description: Bring the Claude Design "Design System" artifact up to date from the built site — tokens, fonts, live component previews — and mark it synced from code. Use right before a needs-design design starts, when tokens, shared components, fonts or photos changed since the artifact's commit. Only when the user explicitly asks for /design-sync.
-allowed-tools: Read Grep Glob Bash(pnpm build) Bash(pnpm -s design:sync *) Bash(pnpm design:sync *) Bash(git *) Bash(sha256sum *) Bash(ls *) Bash(mkdir *) Bash(cp *)
+allowed-tools: Read Grep Glob Bash(pnpm build) Bash(pnpm -s design:sync *) Bash(pnpm design:sync *) Bash(git rev-parse *) Bash(git status *) Bash(git log *) Bash(sha256sum *) Bash(ls *) Bash(mkdir *) Bash(cp *)
 ---
 The repo is the source of the design system (#146). This skill regenerates
 the artifact's files from `site/dist` and publishes only what changed. It
