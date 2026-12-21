@@ -46,7 +46,8 @@ Check, in this order, and quote file:line for every finding:
    coverage and budget thresholds are BLOCKING unless the issue asks for
    them.
 5. Design (only if the issue links `design/<site>/<n>-<slug>/`): read
-   `HANDOFF.md` and the bundle. Check structure, heading hierarchy, German
+   `HANDOFF.md`, the screenshots in `reference/` and the design files if
+   there are any (ADR 0011: usually none). Check structure, heading hierarchy, German
    text and tokens against it. Hard-coded colours, sizes or fonts instead of
    tokens are BLOCKING; visible deviations from the design without a note in
    the issue are BLOCKING; copied bundle HTML/CSS is BLOCKING.
