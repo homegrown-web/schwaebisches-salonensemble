@@ -403,8 +403,8 @@ Run in a Claude Code session on `origin/dev` (the steps the owner tested on
 2. `pnpm build`.
 3. `tokens.json`: colours from `site/src/styles/tokens.css` (name without
    `--`, value exactly, usage = the comment above), fonts and weights from
-   `astro.config.ts` and the build; keep its structure and keys. Rewrite
-   `tokens.css` to match (keep line 1). `meta.ref` = short commit.
+   `astro.config.ts` and the build; keep its structure and keys. Rewrite the
+   artifact's `project/tokens.css` to match (keep line 1). `meta.ref` = short commit.
 4. Fonts: the source files of changed fonts (Fontsource packages) to
    `project/fonts/`.
 5. Screenshots at 390 and 1280 px from `astro preview` for every changed

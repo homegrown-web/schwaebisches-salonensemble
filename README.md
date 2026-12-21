@@ -44,7 +44,7 @@ Locally Playwright uses Chromium; set `PW_WEBKIT=1` to add WebKit as CI does.
 ```
 site/            the Salonensemble site: pages, components, styles, content, Worker
 packages/core/   shared technology only (no design, fonts or content)
-design/          the binding design export — reference, never imported by code
+design/          design exports and handoff bundles — reference, never imported by code
 docs/            plan (German), reference facts, ADRs, setup steps, glossary
 scripts/         CI helpers (licences, budgets) and the Claude Code command guard
 .claude/         Claude Code agents, skills, hooks and rules

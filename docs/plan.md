@@ -28,7 +28,7 @@ Domain-Inhaber und Impressums-Verantwortlicher für das Ensemble ist Matthias We
 
 ## Design Salonensemble
 
-Verbindlich für den ersten Bau war `Startseite - hell.dc.html` aus dem Claude-Design-Export vom 11.12.2026; heute ist der Code maßgeblich. Die Seite wird danach neu gebaut; die alte WordPress-Seite wird nicht übernommen.
+Verbindlich für den ersten Bau war `Startseite - hell.dc.html` aus dem Claude-Design-Export vom 11.12.2026; heute ist der Code maßgeblich. Die Seite wurde danach neu gebaut; die alte WordPress-Seite wird nicht übernommen.
 
 - Die Datei, die Fotos aus `uploads/` und Referenz-Screenshots liegen unter `design/salonensemble/` im Repo. Vorstufen aus dem Export (dunkle Fassung, Hero-Varianten, großes Bundle) bleiben draußen.
 - Die Datei läuft auf einer React-Laufzeit von Claude Design. Sie ist Vorlage für Texte, Abstände, Aufbau und Daten, nicht für Code.
@@ -139,7 +139,7 @@ Ein CMS gibt es nur, wo Inhalte regelmäßig gepflegt werden, zunächst bei Juli
 - `src/components/` und `src/pages/`: eigene Abschnitte und Seiten, dazu Impressum und Datenschutz
 - `src/content/`: alle Inhalte, je Sammlung und Sprache ein Ordner
 - `public/admin/`, nur auf Seiten mit CMS: Sveltia CMS, Konfiguration aus dem Core erzeugt
-- `design/`: verbindlicher Entwurf und Handoff-Pakete aus Claude Design
+- `design/`: der erste Entwurf (historisch) und Handoff-Pakete aus Claude Design
 - `wrangler.jsonc`, Weiterleitungen, ein kurzer Workflow, der die CI-Vorlage aufruft, und `CLAUDE.md`
 
 **Inhaltstypen**

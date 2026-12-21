@@ -18,7 +18,8 @@
      color-mix with page, surface or transparent); muted text on surface is 68
      % of it, never less (4.5:1). */
   --color-text: #2b241f;
-  /* Eyebrows, step numbers, the focus ring (2px solid, offset 3px).
+  /* Eyebrows, step numbers, the header wordmark, the focus ring (2px solid,
+     offset 3px), 1px borders of outlined actions and step rules, arrows.
      Text only at the eyebrow size and up; 4.5:1 on `color-surface`, 5.1:1 on
      `color-page`. Darkened from the design's #8A6A2E to reach 4.5:1 on
      surface. */
@@ -30,7 +31,8 @@
   /* Underlined text links on `color-page` (10.6:1) and `color-surface`
      (9.4:1); the header's enquiry link. */
   --color-link: #7c1618;
-  /* The hero wordmark over the darkened photo only. Not a UI colour; contrast
+  /* Over the darkened photos only: the hero wordmark and arrow, the video's
+     play button border and focus ring. Not a text colour elsewhere; contrast
      on the photo is checked by hand (8.3:1 against `color-text`, the scrim's
      base). */
   --color-gold-on-photo: #e8b84b;
