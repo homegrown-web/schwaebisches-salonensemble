@@ -8,12 +8,14 @@ import { ui } from "../src/i18n/ui";
 import { readEntry } from "../tests/content";
 import { borderContrasts } from "./support/borders";
 import { lowContrastText } from "./support/contrast";
-import { markSummary as markFocusedSummary } from "./support/enquiry-form";
+import { markSummary as markFocusedSummary, otherOccasion } from "./support/enquiry-form";
 
 // Texts, slugs and labels come from the content entries and the UI strings;
 // none is retyped here (.claude/rules/testing.md).
 const ENQUIRY_URL = new URL("../src/content/enquiry/de/enquiry.yaml", import.meta.url);
 const OCCASIONS_URL = new URL("../src/content/occasions/de/occasions.yaml", import.meta.url);
+/** The calendar button's date input: operated through the button only (#170 AC7). */
+const PICKER_INPUT = 'input[type="date"][aria-hidden="true"]';
 const s = (v: unknown) => String(v).trim();
 const norm = (v: string) => v.replace(/\s+/g, " ").trim();
 
@@ -23,6 +25,7 @@ function content() {
     reassurances: (e["reassurances"] as unknown[]).map(s),
     budgetLabels: e["budgetLabels"] as Record<string, string>,
     lineUpLabels: e["lineUpLabels"] as Record<string, string>,
+    otherOccasionLabel: s(e["otherOccasionLabel"]),
   };
 }
 
@@ -139,9 +142,15 @@ test.describe("mobile", () => {
 
   test.describe("fields (AC2)", () => {
     const groups = () => {
-      const { budgetLabels, lineUpLabels } = content();
+      const { budgetLabels, lineUpLabels, otherOccasionLabel } = content();
       return [
-        { name: "occasion", options: occasions().map((o) => [o.slug, o.kind] as const) },
+        {
+          name: "occasion",
+          options: [
+            ...occasions().map((o) => [o.slug, o.kind] as const),
+            [otherOccasion(), otherOccasionLabel] as const,
+          ],
+        },
         {
           name: "budget",
           options: enquiryOptions.budgets.map((v) => [v, s(budgetLabels[v])] as const),
@@ -154,7 +163,7 @@ test.describe("mobile", () => {
     };
 
     test(
-      "occasion, budget and line-up are fieldsets of radios with a legend and the entries' labels (AC2)",
+      "occasion, budget and line-up are fieldsets of radios with a legend and the entries' labels (AC2, #170 AC1, AC8)",
       { tag: "@structure" },
       async ({ page }) => {
         await page.goto("/");
@@ -263,7 +272,7 @@ for (const [preset, width] of [
       test("every other visible control has a visible label (AC2)", async ({ page }) => {
         await page.goto("/");
         const controls = formOf(page).locator(
-          'input:not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([name="homepage"]), textarea, select',
+          `input:not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([name="homepage"]):not(${PICKER_INPUT}), textarea, select`,
         );
         const found = await controls.evaluateAll((nodes) =>
           nodes
@@ -491,13 +500,15 @@ for (const [preset, width] of [
 
       test("radios, fields and the button are at least 44 x 44 px (AC6)", async ({ page }) => {
         await page.goto("/");
-        const sizes = await formOf(page).evaluate((form) => {
+        const sizes = await formOf(page).evaluate((form, pickerInput) => {
           const rect = (el: Element) => el.getBoundingClientRect();
           const controls = Array.from(
             form.querySelectorAll(
               'input:not([type="hidden"]):not([name="homepage"]), textarea, select, button',
             ),
-          ).filter((el) => el.checkVisibility() || (el as HTMLInputElement).type === "radio");
+          )
+            .filter((el) => !el.matches(pickerInput))
+            .filter((el) => el.checkVisibility() || (el as HTMLInputElement).type === "radio");
           return controls.map((el) => {
             const input = el as HTMLInputElement;
             // A radio is operated through its input or its label, whichever is larger.
@@ -510,7 +521,7 @@ for (const [preset, width] of [
               height: Math.max(0, ...boxes.map((b) => b.height)),
             };
           });
-        });
+        }, PICKER_INPUT);
         expect(sizes.length).toBeGreaterThan(0);
         for (const c of sizes) {
           expect(c.width, `${c.control} width`).toBeGreaterThanOrEqual(43.5);
@@ -534,10 +545,16 @@ for (const [preset, width] of [
       }) => {
         await page.goto("/");
         const controls = formOf(page).locator(
-          'input:not([type="hidden"]):not([type="submit"]):not([name="homepage"]), textarea',
+          `input:not([type="hidden"]):not([type="submit"]):not([name="homepage"]):not([name="occasionOther"]):not(${PICKER_INPUT}), textarea`,
         );
         expect(await controls.count()).toBeGreaterThan(0);
         for (const c of await borderContrasts(controls)) {
+          expect(c.ratio, c.control).toBeGreaterThanOrEqual(3);
+        }
+        // Visible only while the other occasion is chosen (#170 AC2).
+        await radio(page, "occasion", otherOccasion()).check();
+        await expect(field(page, "occasionOther")).toBeVisible();
+        for (const c of await borderContrasts(field(page, "occasionOther"))) {
           expect(c.ratio, c.control).toBeGreaterThanOrEqual(3);
         }
       });

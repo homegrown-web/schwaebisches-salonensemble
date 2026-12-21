@@ -12,6 +12,13 @@ const OCCASIONS_URL = new URL("../../src/content/occasions/de/occasions.yaml", i
 // fill and confirmation helpers below serve enquiry-form-results.spec.ts
 // (#91, #92).
 
+/** The occasion value outside the cards („Sonstiges“, #170). */
+export function otherOccasion(): string {
+  const value = (enquiryOptions as { otherOccasion?: string }).otherOccasion;
+  if (!value) throw new Error("enquiryOptions has no otherOccasion");
+  return value;
+}
+
 /**
  * Waits until the error summary has focus: the focused element (or an
  * ancestor of it) holds in-page links and lies outside the form.
