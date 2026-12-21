@@ -54,7 +54,7 @@ otherOccasionLabel: "Sonstiges"
 budgetLabels:
   900-1800: "900–1.800 €"
   1800-2700: "1.800–2.700 €"
-  ueber-2700: "mehr als 2.700 €"
+  ueber-2700: "mehr als 2.700\u00a0€" # no line break before the € (#170)
   offen: "noch offen"
 lineUpLabels:
   duo: "Duo"
