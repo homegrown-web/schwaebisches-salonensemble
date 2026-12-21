@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: Take a Claude Design handoff bundle for an issue, file it under design/, and link it from the issue. Use after /po for any issue labelled needs-design, before /architect. Only when the user explicitly asks for /handoff.
+description: Take a Claude Design handoff bundle for an issue, file it under design/, and link it from the issue. Use after /po for an issue labelled needs-design whose change needs /feature (otherwise /design-build, ADR 0011), before /architect. Only when the user explicitly asks for /handoff.
 allowed-tools: Read Grep Glob Bash(gh api *) Bash(git add *) Bash(git commit *) Bash(unzip *) Bash(ls *) Bash(mkdir *)
 ---
 Input: the issue number and either a handoff bundle (from Claude Design →

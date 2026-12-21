@@ -371,7 +371,8 @@ Borrow the patterns, not the code or the look:
   rebuilt from the code (Claude Design reads the repository) right before a
   new design starts, with the Design System attached, and one page per
   feature, named like its issue (`190-termine`). A feature page is deleted
-  once `/handoff` has stored the design in the repo; there is no archive on
+  once its `/design-build` PR is merged or `/handoff` has stored the design
+  in the repo; there is no archive on
   the canvas: old designs on it are mistaken for current ones. Rejected
   variants are recorded in one sentence in the issue or `HANDOFF.md`.
 - The code has font-family tokens (`--font-display`, `--font-body`) but no
@@ -383,10 +384,15 @@ Borrow the patterns, not the code or the look:
   issue if useful.
 - New page, section, component, layout or token: label `needs-design` →
   design in Claude Design, starting from the Design System artifact →
-  Export → "Hand off to Claude Code" → `/handoff` stores the bundle in
-  `design/<site>/<issue>-<slug>/` with `HANDOFF.md` → `/architect`.
-- Bundles are input only, never copied into `site/`. Versions stay side by
-  side (`v2/`, …). All of `design/**` is `LicenseRef-AllRightsReserved`.
+  `/design-build <issue>` with the artifact's link in the session (ADR 0011).
+  Its one PR holds the code and, in `design/<site>/<issue>-<slug>/`,
+  screenshots of the final version and a short `HANDOFF.md`. The link itself
+  never goes into the repo, an issue or a PR.
+- Larger designs (ADR, core API, built later or by someone else): Export →
+  "Hand off to Claude Code" → `/handoff` stores the bundle in the same
+  folder → `/architect`. There, versions stay side by side (`v2/`, …).
+- Designs are input only, never copied into `site/`. All of `design/**` is
+  `LicenseRef-AllRightsReserved`.
 - Site owners (artists, clients) review designs in Claude Design via a
   share link, not on GitHub.
 - A site without a design yet (Julia Werner) starts the other way round:

@@ -350,7 +350,7 @@ Texte schreiben und veröffentlichen die Künstler:innen bzw. Inhaber selbst, me
 - Keine personenbezogenen Daten in Stilprofilen: keine Empfängerlisten, Kontakte oder Honorare.
 - Ohne CMS (ADR 0008) schicken die Autor:innen ihre Texte; die Entwicklung trägt sie wörtlich per PR ein und ändert nichts daran. Das lohnt sich, wo Texte selten wechseln.
 - Automatische Veröffentlichung (`AUTO_PROMOTE_CONTENT=true`) gibt es nur auf Seiten mit CMS und wird je Seite eingeschaltet, sobald die Prüfungen stabil laufen. Schlägt eine Prüfung fehl, geht die Meldung an die Entwicklung, nicht an die Autorin.
-- Claude Code ändert keine Texte, die Autor:innen bestätigt haben; Änderungen schlägt es im Issue oder PR vor. Erlaubt, jeweils als Entwurf markiert (`draft: true`), bis Autor:innen bestätigen: Texte aus dem per `/handoff` übergebenen Entwurf des Issues, wörtlich übernommen, und neue Textvorschläge während der Entwicklung; Platzhalter tragen `[PLACEHOLDER]` und blockieren den Produktions-Build.
+- Claude Code ändert keine Texte, die Autor:innen bestätigt haben; Änderungen schlägt es im Issue oder PR vor. Erlaubt, jeweils als Entwurf markiert (`draft: true`), bis Autor:innen bestätigen: Texte aus dem per `/design-build` oder `/handoff` übergebenen Entwurf des Issues, wörtlich übernommen, und neue Textvorschläge während der Entwicklung; Platzhalter tragen `[PLACEHOLDER]` und blockieren den Produktions-Build.
 - Ein Blog ist als optionale Sammlung je Sprache vorgesehen.
 - Zurückgestellt: Prompt- und Skill-Bibliotheken, Newsletter-Dienst, automatisches Posten auf Instagram.
 
@@ -373,7 +373,7 @@ Nur Tester und Reviewer laufen als eigene Agenten, weil ihre Unabhängigkeit den
 
 **Ablauf je Änderung**
 
-Die Art der Änderung wählt den Weg (ADR 0010): `/feature` für neues Verhalten (Ablauf unten), `/small` für kleine Änderungen und Fehler (ein kurzes Issue, Tester nur bei benannten Prüfstellen), `/chore` für alles, was Besucher nicht sehen (kein Issue außer bei Guardrail-Dateien). Der Reviewer läuft auf jedem Weg. Ablauf für `/feature`:
+Die Art der Änderung wählt den Weg (ADR 0010): `/feature` für neues Verhalten (Ablauf unten), `/small` für kleine Änderungen und Fehler (ein kurzes Issue, Tester nur bei benannten Prüfstellen), `/chore` für alles, was Besucher nicht sehen (kein Issue außer bei Guardrail-Dateien). Für einen fertigen Entwurf aus Claude Design gibt es `/design-build` (ADR 0011): ein Kurzplan zur Freigabe, dann Code, Screenshot-Vergleich, Review und ein einziger PR, der auch Bilder und Entscheidungen des Entwurfs festhält. Der Reviewer läuft auf jedem Weg. Ablauf für `/feature`:
 
 1. `/po` fragt nach und schreibt ein Issue mit Akzeptanzkriterien.
 2. Nur bei `needs-design` (neue Seite, neuer Abschnitt, neuer Baustein, neues Layout oder Token): Entwurf in Claude Design (in der Claude-App, auch mobil) auf Grundlage des Designsystems der Seite, Export „Hand off to Claude Code“, `/handoff` legt das Paket unter `design/<seite>/<issue>-<slug>/` mit `HANDOFF.md` ab. Kleine Anpassungen überspringen diesen Schritt; ein Screenshot im Issue reicht.
@@ -384,7 +384,7 @@ Die Art der Änderung wählt den Weg (ADR 0010): `/feature` für neues Verhalten
 7. `/ship` öffnet den PR nach `dev`; nach `ci-ok` folgt der Squash-Merge.
 8. `/release` öffnet den PR `dev` → `main`, sobald die Dev-Site geprüft ist.
 
-Das Repo ist die Quelle des Designsystems. Claude Design arbeitet mit einer Kopie davon, dem Design-System-Artefakt der Seite (für das Ensemble seit #145). Erneuert wird es aus dem Code, und zwar erst direkt bevor ein neuer Entwurf beginnt, falls sich Tokens oder gemeinsame Bausteine seitdem geändert haben, von Hand nach `docs/reference.md`. Ein eigener Generator dafür wurde erwogen und verworfen (#146). Auf der Arbeitsfläche in Claude Design liegt die Seite „Aktuell“, vor jedem Entwurf aus dem Code nachgebaut, und je Feature eine Seite, die nach `/handoff` gelöscht wird; ein Archiv gibt es dort nicht. Code aus Handoff-Paketen wird nie kopiert, sondern auf vorhandene Tokens und Bausteine abgebildet. Abnahmen durch Autor:innen laufen über einen Share-Link in Claude Design.
+Das Repo ist die Quelle des Designsystems. Claude Design arbeitet mit einer Kopie davon, dem Design-System-Artefakt der Seite (für das Ensemble seit #145). Erneuert wird es aus dem Code, und zwar erst direkt bevor ein neuer Entwurf beginnt, falls sich Tokens oder gemeinsame Bausteine seitdem geändert haben, von Hand nach `docs/reference.md`. Ein eigener Generator dafür wurde erwogen und verworfen (#146). Auf der Arbeitsfläche in Claude Design liegt die Seite „Aktuell“, vor jedem Entwurf aus dem Code nachgebaut, und je Feature eine Seite, die nach dem Merge des `/design-build`-PRs oder nach `/handoff` gelöscht wird; ein Archiv gibt es dort nicht. Code aus Entwürfen wird nie kopiert, sondern auf vorhandene Tokens und Bausteine abgebildet. Abnahmen durch Autor:innen laufen über einen Share-Link in Claude Design.
 
 **Tests nur für neuen Code**
 
@@ -491,7 +491,7 @@ Julias Design entsteht neu; die Wix-Seite liefert nur Inhalte, nicht die Gestalt
 2. Briefing mit Julia: Ziele, Publikum (Veranstalter, Presse, Konzertpublikum), was bleibt, was stört, Vorbilder. Fest vorgegeben sind WCAG 2.2 AA, Nutzbarkeit ohne JavaScript, 390 und 1280 px.
 3. In Claude Design entstehen aus Briefing, Inhalten und Fotos zwei bis drei Richtungen; Julia wählt per Share-Link eine aus, die dann ausgearbeitet wird.
 4. Erst aus der gewählten Richtung entsteht ihr Designsystem (Tokens, Schriften, Bausteine) als Design-System-Artefakt.
-5. Danach der normale Ablauf ab `/handoff`.
+5. Danach der normale Ablauf ab `/design-build` oder `/handoff`.
 
 **Kalender**
 

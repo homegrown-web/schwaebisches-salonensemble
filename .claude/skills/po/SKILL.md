@@ -46,7 +46,8 @@ short formats (ADR 0010); they borrow only the parts they name from here.
    - **Core vs site**
    - **Design needed?** Propose one and let me decide:
      - `needs-design` → new page, new section, new component, changed layout
-       or a new token. Next step: Claude Design + `/handoff`.
+       or a new token. Next step: Claude Design, then `/design-build`, or
+       `/handoff` if the change needs `/feature` (ADR 0011).
      - No design → text, images, spacing or colour within existing tokens,
        a variant of an existing component, bug fixes. Describe the visible
        result in the acceptance criteria (breakpoint, token names); a
