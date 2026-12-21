@@ -22,7 +22,7 @@ Use this path only if ALL of these hold; otherwise say why and switch to
    input: `HANDOFF.md`, the screenshots in `reference/` and the design source.
    Those files do not render on their own; do not try to.
 2. **Short plan** (about 15 lines), with the issue draft on top if there is
-   no issue yet:
+   no issue yet (What, Why, Done when, as in `/small`):
    - files to change, and each screen mapped to existing components and tokens
    - every colour or font outside the tokens, with a proposal: nearest token,
      or a new token that needs my approval
@@ -54,8 +54,9 @@ Use this path only if ALL of these hold; otherwise say why and switch to
    again. Note every difference you keep on purpose, with the reason, in a
    comment on the issue before the review, and repeat it in the PR. If there
    is no browser here, say so in the PR and compare with the CI screenshots
-   before you report done; if that leads to more than a small CSS fix, run the
-   reviewer once more.
+   before you report done. They show pages in their default state only, so list
+   the states you could not compare. If that leads to more than a small CSS
+   fix, run the reviewer once more.
 7. **Check that the design stood still**: if it came from an artifact, read
    it once more. If it changed since step 1, stop and ask me whether to build
    the newer version.
@@ -68,8 +69,6 @@ Use this path only if ALL of these hold; otherwise say why and switch to
    whole suite; CI runs all of it. There is no further gate, the PR is mine.
    Then wait for `ci-ok` and fix failures on the branch; a locked test that
    looks wrong goes to `/flag-test`.
-
-Remove the label `needs-design` from the issue when the PR is open.
 
 End with the PR URL, the differences from the design that you kept, and what
 I still have to do. Remind me that the feature page on the canvas can be

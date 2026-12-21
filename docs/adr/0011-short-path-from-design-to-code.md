@@ -29,7 +29,7 @@ must outlive it.
 3. **Tests** come first, written by the `tester` and locked, only for criteria
    with behaviour.
 4. **Review** is one round in a fresh context; a second only after BLOCKING
-   findings.
+   findings, or after larger fixes that followed the review.
 5. **The full e2e suite** runs in CI; locally only the specs the change
    adds or touches.
 
