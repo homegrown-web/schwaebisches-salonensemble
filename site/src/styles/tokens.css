@@ -1,16 +1,44 @@
 /*
  * Design tokens of the Salonensemble site (docs/reference.md, "Design source").
  * Fonts (--font-display, --font-body) are defined by the Astro Fonts API.
+ * The comment above each colour is its usage note; the Design System for
+ * Claude Design copies it (docs/reference.md, "Design workflow").
  */
 :root {
+  /* Page background (white sections, cards on surface, form controls). Carries
+     `color-text` (15.3:1), `color-link` (10.6:1), `color-accent` (5.1:1),
+     `color-action` (8.7:1). */
   --color-page: #ffffff;
+  /* Warm band background: fact band, quotes, listen, enquiry area, footer,
+     mobile bar. Carries `color-text` (13.6:1), `color-link` (9.4:1),
+     `color-accent` (4.5:1, the floor), `color-action` (7.8:1). */
   --color-surface: #f7f1e8;
+  /* Body text and headings on `color-page` and `color-surface`. Secondary
+     text, hairlines and the hero scrim are tints of this colour (code:
+     color-mix with page, surface or transparent); muted text on surface is 68
+     % of it, never less (4.5:1). */
   --color-text: #2b241f;
+  /* Eyebrows, step numbers, the focus ring (2px solid, offset 3px).
+     Text only at the eyebrow size and up; 4.5:1 on `color-surface`, 5.1:1 on
+     `color-page`. Darkened from the design's #8A6A2E to reach 4.5:1 on
+     surface. */
   --color-accent: #89692e;
+  /* Primary buttons (hero action, submit, mobile bar), selected chips, error
+     borders and messages. Text on it is `color-ivory` (7.1:1) or `color-page`
+     (8.7:1). */
   --color-action: #94191b;
+  /* Underlined text links on `color-page` (10.6:1) and `color-surface`
+     (9.4:1); the header's enquiry link. */
   --color-link: #7c1618;
+  /* The hero wordmark over the darkened photo only. Not a UI colour; contrast
+     on the photo is checked by hand (8.3:1 against `color-text`, the scrim's
+     base). */
   --color-gold-on-photo: #e8b84b;
+  /* Text on dark or photo areas: hero heading and lead, text on `color-action`
+     buttons and selected chips (7.1:1 on action). */
   --color-ivory: #f0e7da;
+  /* Borders of form controls and chips, 1px. 3.4:1 on `color-page`, 3.0:1 on
+     `color-surface` (UI floor 3:1). Not a text colour. */
   --color-border: #918a84;
   /* Weight of every text set in --font-display (#151). */
   --font-weight-display: 500;
