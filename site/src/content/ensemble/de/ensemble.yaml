@@ -1,7 +1,8 @@
 # Copied verbatim from the binding design; draft until an ensemble author confirms.
 # The intro is the authors' wording from feedback (issue #153); its first
 # sentence is the owner's wording (issue #158).
-# The author removed the organ from a member's role (#157).
+# The author removed the organ from a member's role (#157); the owner removed
+# the voice type from another (#184).
 # Roles and their focus are split verbatim at the dash (#163).
 # The photo credit is copied verbatim from the former footer credit line (#176).
 draft: true
@@ -17,7 +18,7 @@ members:
     role: "Violine und Gesang"
     website: "https://www.julia-werner.com"
   - name: "Philipp Nicklaus"
-    role: "Klavier und Gesang (Tenor)"
+    role: "Klavier und Gesang"
     website: "https://www.philipp-nicklaus.com"
   - name: "Lukas Brenner"
     role: "Violine und Klavier"

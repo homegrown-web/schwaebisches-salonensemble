@@ -1,33 +1,54 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import CardAction from "./CardAction.astro";
+import CollapsibleCards from "./CollapsibleCards.astro";
 
 interface Props {
-  /** Group heading and programmes of the locale's listen entry, in display order. */
+  /** Group heading, programmes in display order and example evening of the locale's listen entry. */
   programmes: CollectionEntry<"listen">["data"]["programmes"];
 }
 
 const { programmes } = Astro.props;
+const { mix } = programmes;
 ---
 
 <div class="programmes">
   <h3>{programmes.heading}</h3>
   <ul class="grid">
     {programmes.items.map((programme) => (
-      <li>
-        <h4>{programme.title}</h4>
-        <p class="description">{programme.description}</p>
-        <ul class="works">
-          {programme.works.map((work) => (
-            <li>
-              <span>{work.title}</span>
-              <span class="composer">{work.composer}</span>
-            </li>
-          ))}
-        </ul>
-        <p class="closing">{programme.closing}</p>
+      <li data-collapsible>
+        <div data-collapsible-head>
+          <h4>{programme.title}</h4>
+        </div>
+        <div class="content" data-collapsible-content>
+          <p class="description">{programme.description}</p>
+          <ul class="works">
+            {programme.works.map((work) => (
+              <li>
+                <span>{work.title}</span>
+                <span class="composer">{work.composer}</span>
+              </li>
+            ))}
+          </ul>
+          <p class="closing">{programme.closing}</p>
+        </div>
       </li>
     ))}
+    <li class="mix">
+      <h4>{mix.title}</h4>
+      <p class="description">{mix.description}</p>
+      <ul class="works">
+        {mix.parts.map(({ part, style }) => (
+          <li>
+            <span>{part}</span>
+            <span class="style">{style}</span>
+          </li>
+        ))}
+      </ul>
+      <CardAction href="/#anfrage" label={mix.action} />
+    </li>
   </ul>
+  <CollapsibleCards />
 </div>
 
 <style>
@@ -50,7 +71,7 @@ const { programmes } = Astro.props;
   /* 1 px gaps on a tinted background draw the lines between the programmes. */
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1px;
     margin: 0;
     padding: 0;
@@ -59,10 +80,14 @@ const { programmes } = Astro.props;
     border: 1px solid color-mix(in srgb, var(--color-text) 14%, var(--color-page));
   }
 
-  .grid > li {
+  .grid > li,
+  .content {
     display: flex;
     flex-direction: column;
     gap: 12px;
+  }
+
+  .grid > li {
     min-width: 0;
     padding: clamp(20px, 2.4vw, 28px);
     background: var(--color-page);
@@ -75,6 +100,10 @@ const { programmes } = Astro.props;
     font-size: clamp(1.3125rem, 2vw, 1.625rem);
     font-weight: var(--font-weight-display);
     color: var(--color-accent);
+  }
+
+  h4:has(button) {
+    line-height: 1.25;
   }
 
   /* The description keeps the design's 70 %. The design's 46 % misses 4.5:1
@@ -111,9 +140,30 @@ const { programmes } = Astro.props;
     color: color-mix(in srgb, var(--color-text) 64%, var(--color-page));
   }
 
+  .style {
+    text-align: right;
+  }
+
   .closing {
     margin: 0;
     font-size: 0.875rem;
     color: color-mix(in srgb, var(--color-text) 64%, var(--color-page));
+  }
+
+  /* The example evening (#184): on surface, with one shade for its texts. */
+  .grid > .mix {
+    background: var(--color-surface);
+  }
+
+  .mix > .description,
+  .mix > .works {
+    color: color-mix(in srgb, var(--color-text) 72%, var(--color-surface));
+  }
+
+  /* The width up to which the programmes collapse (CollapsibleCards.astro). */
+  @media (max-width: 700px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>

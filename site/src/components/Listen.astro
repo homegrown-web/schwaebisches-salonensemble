@@ -99,10 +99,9 @@ const { content, strings } = Astro.props;
   }
 
   .media {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-    gap: clamp(24px, 3vw, 44px);
-    align-items: start;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
     max-width: 1180px;
     margin-top: clamp(26px, 3vw, 40px);
   }
@@ -185,15 +184,29 @@ const { content, strings } = Astro.props;
   }
 
   .recordings {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 14px;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
+  /* In one row only where three players fit: from 880 px of content (#184). */
+  @media (min-width: 960px) {
+    .recordings {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* Title and composer share a line, like the works of the programmes; a pair
+     that is too long wraps (#184). */
   .recordings li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 10px;
+    align-items: baseline;
+    justify-content: space-between;
     min-width: 0;
     padding: 14px 16px;
     border: 1px solid color-mix(in srgb, var(--color-text) 18%, transparent);
@@ -208,13 +221,13 @@ const { content, strings } = Astro.props;
   }
 
   .composer {
-    margin: 2px 0 0;
+    margin: 0;
     font-size: 0.875rem;
     color: color-mix(in srgb, var(--color-text) 68%, var(--color-surface));
   }
 
   audio {
-    display: block;
+    flex: 0 0 100%;
     width: 100%;
     margin-top: 12px;
   }

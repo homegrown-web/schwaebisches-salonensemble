@@ -120,3 +120,20 @@ terms, #157). Keep the site's tints and markup.
    (other fields, no list of works).
 7. **Client JS:** new, small; the PR has to state the reason.
 8. **Not designed:** the opened state remembered between visits; the English locale.
+
+## Decisions (22 Dec 2026, on the open points above)
+
+1. The HTML ships every card open; a small inline script right after each list
+   collapses the cards before they are normally painted.
+2. One breakpoint, 700px, for both groups. Above it: no show/hide buttons, two
+   programme columns. Cards keep their open state when the width changes.
+3. No `aria-controls`: the content follows the button directly.
+4. "Mischung anfragen" links to `/#anfrage` and preselects nothing.
+5. The example evening holds plain text.
+6. It is `programmes.mix` in the `listen` entry.
+7. The whole heading row is clickable, but only the title is inside the `<button>`;
+   the kind stays a separate line above the heading.
+8. Recordings: three in a row from 960px viewport width (880px of content).
+9. Recordings, after the design: title and composer on one line, as the works in the
+   programme cards, with surnames only (`von Géczy`, `Brahms`; `traditionell` stays).
+   `reference/` still shows two lines.

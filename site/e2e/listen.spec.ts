@@ -17,7 +17,8 @@ function entry() {
     title: s(r["title"]),
     composer: s(r["composer"]),
   }));
-  return { videoId: s(e["videoId"]), recordings };
+  const programmesHeading = s((e["programmes"] as Record<string, unknown>)["heading"]);
+  return { videoId: s(e["videoId"]), recordings, programmesHeading };
 }
 
 const section = (page: Page): Locator => page.locator("main section#hoeren");
@@ -128,10 +129,15 @@ test(
     await page.goto("/");
     await expect(section(page)).toHaveCount(1);
     // Scoped to this section (other sections and the enquiry form check their own).
-    // Everything in it except the video component is free of client JavaScript.
-    const own = section(page).locator(
-      ":scope > :not(:has(.click-to-load)), :scope .media > :not(.click-to-load):not(script)",
-    );
+    // Everything in it is free of client JavaScript except the video component
+    // and the programmes block, whose cards collapse on phones (#184 AC2).
+    const own = section(page)
+      .locator(
+        ":scope > :not(:has(.click-to-load)), :scope .media > :not(.click-to-load):not(script)",
+      )
+      .filter({
+        hasNot: page.getByRole("heading", { name: entry().programmesHeading, exact: true }),
+      });
     const count = await own.count();
     expect(count).toBeGreaterThan(0);
     for (let i = 0; i < count; i++) await expectNoScriptIn(own.nth(i));
