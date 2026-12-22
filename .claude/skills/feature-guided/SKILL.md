@@ -14,6 +14,7 @@ finish and rules. Only steps 1 and 2 differ: they wait for me.
    GATE: I approve the plan. Then write the ADR, if the plan has one, post
    the plan as a comment on the issue and go on with step 3 of `/feature`.
 
-What I approved in the issue or the plan (an ADR, a change to the core's
+The stop conditions that propose this path do not apply here, and a needed
+ADR is decided in the plan; it does not stop step 1. What I approved in the issue or the plan (an ADR, a change to the core's
 public API, a new dependency) needs no second stop. There is no gate before
 the push: the pull request is the gate.

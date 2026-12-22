@@ -60,7 +60,7 @@ behaviour is involved.
    needs the owner's decision, never the agent's.
 4. **Short records:** `/small` issues and `/chore` PR bodies stay within
    about ten lines. "Why now", "Seams for the tester" and "Core vs site" are
-   sections of `/feature` issues only.
+   sections of `/feature` and `/feature-guided` issues only.
 5. **Unchanged:** the hard rules in CLAUDE.md, all blocking CI jobs, the fresh
    reviewer on every path, ADR 0006 (editorial content), ADR 0009 (test
    levels); `mutation` stays non-blocking and core-only until phase 5.
