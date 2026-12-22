@@ -24,6 +24,8 @@ const MAIL_TEXT = {
     name: "Name",
     email: "E-Mail",
     message: "Nachricht",
+    occasionOther: "Welcher Anlass",
+    musicStyle: "Musikstil",
   },
 };
 
@@ -76,7 +78,11 @@ function setup(overrides: Partial<EnquiryHandlerDeps> = {}) {
   return { handler, send, allow, log };
 }
 
-function post(fields: Record<string, string>, json = false, headers: HeadersInit = {}) {
+function post(
+  fields: Record<string, string> | [string, string][],
+  json = false,
+  headers: HeadersInit = {},
+) {
   return new Request("https://example.test/api/enquiry", {
     method: "POST",
     headers: {
@@ -275,6 +281,59 @@ describe("enquiry handler", () => {
         if (name === "kind" || name === "locale") continue;
         expect(logged).not.toContain(value);
       }
+    });
+  });
+
+  describe("with another occasion and music styles (#170)", () => {
+    const options = {
+      occasions: ["hochzeit", "konzert"],
+      otherOccasion: "sonstiges",
+      budgets: ["klein", "gross"],
+      lineUps: ["duo", "trio"],
+      musicStyles: ["salonmusik", "tanzmusik", "jazz-latin"],
+      locales: ["de"],
+    };
+    const occasionOther = "Vereinsjubiläum";
+
+    it("puts the text of the other occasion in the mail text, never in the subject (#170 AC3)", async () => {
+      const { handler, send } = setup({ options });
+      await handler(post({ ...full, occasion: "sonstiges", occasionOther }));
+      expect(send).toHaveBeenCalledTimes(1);
+      const mail = send.mock.calls[0]![0];
+      expect(mail.text).toContain(occasionOther);
+      expect(mail.subject).toBe(`${MAIL_TEXT.subject.full}: sonstiges`);
+    });
+
+    it("leaves that text out of the mail when a listed occasion was sent (#170 AC3)", async () => {
+      const { handler, send } = setup({ options });
+      await handler(post({ ...full, occasionOther }));
+      expect(send).toHaveBeenCalledTimes(1);
+      expect(JSON.stringify(send.mock.calls[0]![0])).not.toContain(occasionOther);
+    });
+
+    it("puts every chosen music style in the mail text (#170 AC9)", async () => {
+      const { handler, send } = setup({ options });
+      await handler(
+        post([...Object.entries(full), ["musicStyle", "salonmusik"], ["musicStyle", "jazz-latin"]]),
+      );
+      expect(send).toHaveBeenCalledTimes(1);
+      const { text } = send.mock.calls[0]![0];
+      expect(text).toContain("salonmusik");
+      expect(text).toContain("jazz-latin");
+      expect(text).not.toContain("tanzmusik");
+    });
+
+    it("answers 400 naming musicStyle when one of the chosen styles is unknown (#170 AC9)", async () => {
+      const { handler, send } = setup({ options });
+      const response = await handler(
+        post(
+          [...Object.entries(full), ["musicStyle", "salonmusik"], ["musicStyle", "unbekannt"]],
+          true,
+        ),
+      );
+      expect(response.status).toBe(400);
+      expect(await response.json()).toMatchObject({ invalid: ["musicStyle"] });
+      expect(send).not.toHaveBeenCalled();
     });
   });
 

@@ -92,6 +92,8 @@ describe("enquiry content schema: option labels (AC2)", () => {
   const groups = [
     ["budgetLabels", enquiryOptions.budgets],
     ["lineUpLabels", enquiryOptions.lineUps],
+    // #170 AC9
+    ["musicStyleLabels", enquiryOptions.musicStyles],
   ] as const;
 
   for (const [name, values] of groups) {

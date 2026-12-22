@@ -99,3 +99,47 @@ describe("createEnquirySchema", () => {
     expect(schema.safeParse({ ...short, occasion: "unknown" }).success).toBe(false);
   });
 });
+
+// Every test above runs on options without `otherOccasion` and `musicStyles`,
+// so it also proves that both are optional.
+describe("createEnquirySchema with another occasion and music styles (#170)", () => {
+  const extended = createEnquirySchema({
+    ...options,
+    otherOccasion: "sonstiges",
+    musicStyles: ["salonmusik", "tanzmusik", "jazz-latin"],
+  });
+  const other = { ...full, occasion: "sonstiges" };
+
+  it("accepts the other occasion with and without its text, and still rejects an unknown one (#170 AC1)", () => {
+    expect(extended.parse({ ...other, occasionOther: "Vereinsjubiläum" })).toMatchObject({
+      occasion: "sonstiges",
+      occasionOther: "Vereinsjubiläum",
+    });
+    expect(extended.safeParse(other).success).toBe(true);
+    expect(extended.safeParse({ ...other, occasionOther: "" }).success).toBe(true);
+    expect(extended.safeParse({ ...full, occasion: "unknown" }).success).toBe(false);
+  });
+
+  it("limits the text of the other occasion to 100 characters (#170 AC2)", () => {
+    expect(extended.safeParse({ ...other, occasionOther: "x".repeat(100) }).success).toBe(true);
+    expect(extended.safeParse({ ...other, occasionOther: "x".repeat(101) }).success).toBe(false);
+  });
+
+  it("drops the text of the other occasion when a listed occasion is chosen (#170 AC3)", () => {
+    const listed = extended.parse({ ...full, occasionOther: "Vereinsjubiläum" });
+    expect(listed.occasion).toBe("hochzeit");
+    expect(JSON.stringify(listed)).not.toContain("Vereinsjubiläum");
+  });
+
+  it("keeps several known music styles and rejects an unknown one (#170 AC9)", () => {
+    const musicStyle = ["salonmusik", "jazz-latin"];
+    expect(extended.parse({ ...full, musicStyle })).toMatchObject({ musicStyle });
+    const unknown = { ...full, musicStyle: ["salonmusik", "unknown"] };
+    expect(extended.safeParse(unknown).success).toBe(false);
+  });
+
+  it("accepts an enquiry with no music style chosen (#170 AC9)", () => {
+    expect(extended.safeParse(full).success).toBe(true);
+    expect(extended.safeParse({ ...full, musicStyle: [] }).success).toBe(true);
+  });
+});

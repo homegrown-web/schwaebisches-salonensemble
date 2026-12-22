@@ -1,0 +1,75 @@
+---
+/**
+ * Calendar button inside a text field of the enquiry form (#170). It opens
+ * the browser's own date picker through a date input that has no name (never
+ * posted) and is hidden from keyboard and assistive technology: they use the
+ * button or type. Hidden until `enhanceEnquiryForm` finds `showPicker()`.
+ */
+interface Props {
+  /** Name of the text field that receives the picked date. */
+  field: string;
+  /** Accessible name from the UI strings. */
+  label: string;
+}
+
+const { field, label } = Astro.props;
+---
+
+<span class="calendar" data-enquiry-calendar={field} hidden>
+  <input type="date" tabindex="-1" aria-hidden="true" />
+  <button type="button" aria-label={label}>
+    <svg
+      aria-hidden="true"
+      width="22"
+      height="22"
+      viewBox="0 0 22 22"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+    >
+      <path d="M3 5h16v14H3zM3 9.5h16M7 2.5v4M15 2.5v4"></path>
+      <path d="M7 13h2M13 13h2M7 16h2M13 16h2"></path>
+    </svg>
+  </button>
+</span>
+
+<style>
+  /* Values from the design (design/salonensemble/170-enquiry-form/v2). */
+  .calendar {
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    bottom: 1px;
+    width: 52px;
+  }
+
+  .calendar[hidden] {
+    display: none;
+  }
+
+  /* Rendered, but invisible: browsers place their picker at this input. */
+  input {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  button {
+    display: grid;
+    place-content: center;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    color: var(--color-text);
+    background: var(--color-page);
+    border: 0;
+    border-left: 1px solid var(--color-border);
+    cursor: pointer;
+  }
+</style>

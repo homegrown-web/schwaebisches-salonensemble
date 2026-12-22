@@ -6,6 +6,8 @@
 # authors' wording from feedback (issue #153; before: „Angebot“, owner, 15 Dec 2026).
 # The privacy note and contactEmail are the owner's wording (issue #158). The intro and the
 # budget ranges are the author's wording without a fixed price (#157).
+# „Sonstiges“, „Welcher Anlass?“, the line-up chips and „Musikstil“ come from the
+# design of issue #170 (drafts).
 draft: true
 eyebrow: "Anfrage"
 heading: "Ihre Terminreservierung"
@@ -17,6 +19,10 @@ reassurances:
 fields:
   occasion:
     label: "Anlass"
+  occasionOther:
+    label: "Welcher Anlass?"
+    hint: "— optional"
+    placeholder: "z. B. Vereinsjubiläum"
   date:
     label: "Datum"
     hint: "— auch „noch offen“ ist ok"
@@ -33,6 +39,9 @@ fields:
   lineUp:
     label: "Besetzung"
     hint: "— wir beraten gern"
+  musicStyle:
+    label: "Musikstil"
+    hint: "— optional, mehrere möglich"
   name:
     label: "Name"
   email:
@@ -41,16 +50,23 @@ fields:
     label: "Was noch wichtig ist"
     hint: "— optional"
     placeholder: "Ablauf, Wünsche, Besonderheiten der Location …"
+otherOccasionLabel: "Sonstiges"
 budgetLabels:
   900-1800: "900–1.800 €"
   1800-2700: "1.800–2.700 €"
-  ueber-2700: "mehr als 2.700 €"
+  ueber-2700: "mehr als 2.700\u00a0€" # no line break before the € (#170)
   offen: "noch offen"
 lineUpLabels:
   duo: "Duo"
-  trio-quartett: "Trio / Quartett"
+  trio: "Trio"
+  quartett: "Quartett"
   quintett: "Quintett"
   sextett: "Sextett"
+  offen: "noch offen"
+musicStyleLabels:
+  salonmusik: "Salonmusik"
+  tanzmusik: "Tanzmusik"
+  jazz-latin: "Jazz & Latin"
 submit: "Anfrage senden"
 privacy: "Ihre Anfrage ist unverbindlich. Wir leiten sie an die Person weiter, die den Auftritt koordiniert, und nutzen Ihre Angaben nur zur Beantwortung dieser Anfrage."
 contactEmail: "info@schwaebisches-salonensemble.com"

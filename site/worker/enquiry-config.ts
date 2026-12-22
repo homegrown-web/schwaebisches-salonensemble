@@ -10,11 +10,13 @@ export const enquiryMailText = {
   subject: { full: "Anfrage", short: "Kurzanfrage" },
   fields: {
     occasion: "Anlass",
+    occasionOther: "Welcher Anlass",
     date: "Datum",
     place: "Ort",
     guests: "Gäste",
     budget: "Budgetrahmen",
     lineUp: "Besetzung",
+    musicStyle: "Musikstil",
     name: "Name",
     email: "E-Mail",
     message: "Nachricht",

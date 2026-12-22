@@ -20,7 +20,7 @@ export function createOccasionsSchema() {
     })
     // Strict: a leftover `fee` (removed in #157) fails the build instead of vanishing.
     .strict();
-  /** The last card: invites any occasion; its link opens the form without a preselection (#157). */
+  /** The last card: invites any occasion; its link preselects „Sonstiges“ (#157, #170). */
   const anyOccasion = z.object({ kind: text, title: text, description: text, action: text });
   return z.object({
     /** Copied from the design; true until an ensemble author confirms the texts. */

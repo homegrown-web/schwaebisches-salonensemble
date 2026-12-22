@@ -77,16 +77,20 @@ export interface UiStrings {
     readonly requiredMarker: string;
     /** Label of the hidden spam trap that people never see. */
     readonly honeypot: string;
+    /** Accessible name of the calendar button in the date field (#170). */
+    readonly openCalendar: string;
     /** Heading of the error summary above the form. */
     readonly summaryHeading: string;
     /** Message per form field, shown at the field and in the summary. */
     readonly errors: {
       readonly occasion: string;
+      readonly occasionOther: string;
       readonly date: string;
       readonly place: string;
       readonly guests: string;
       readonly budget: string;
       readonly lineUp: string;
+      readonly musicStyle: string;
       readonly name: string;
       readonly email: string;
       readonly message: string;
@@ -166,14 +170,17 @@ export const ui = {
     enquiry: {
       requiredMarker: "(Pflichtangabe)",
       honeypot: "Bitte dieses Feld leer lassen",
+      openCalendar: "Datum im Kalender wählen",
       summaryHeading: "Bitte prüfen Sie diese Angaben",
       errors: {
         occasion: "Bitte wählen Sie einen Anlass.",
+        occasionOther: "Bitte kürzen Sie die Angabe zum Anlass.",
         date: "Bitte nennen Sie ein Datum – auch „noch offen“ ist ok.",
         place: "Bitte nennen Sie den Ort.",
         guests: "Bitte kürzen Sie die Angabe zu den Gästen.",
         budget: "Bitte wählen Sie einen der Budgetrahmen.",
         lineUp: "Bitte wählen Sie eine der Besetzungen.",
+        musicStyle: "Bitte wählen Sie aus den angezeigten Musikstilen.",
         name: "Bitte nennen Sie Ihren Namen.",
         email: "Bitte geben Sie eine E-Mail-Adresse an, z. B. name@beispiel.de.",
         message: "Bitte kürzen Sie Ihre Nachricht.",

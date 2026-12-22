@@ -10,9 +10,13 @@ import { siteConfig } from "../src/site.config";
 export const enquiryOptions = {
   /** Slugs of `src/content/occasions/<locale>/occasions.yaml`, in card order. */
   occasions: ["firmenfeier", "hochzeit", "konzert", "privatfeier", "gala-dinner"],
+  /** „Sonstiges“: no card of its own, so not in the occasions entry (#170). */
+  otherOccasion: "sonstiges",
   /** Budget ranges of the enquiry entry (`budgetLabels`, #157). */
   budgets: ["900-1800", "1800-2700", "ueber-2700", "offen"],
-  /** Line-ups of the design (`sizeLabels`). */
-  lineUps: ["duo", "trio-quartett", "quintett", "sextett"],
+  /** Line-ups of the enquiry entry (`lineUpLabels`, #170); `offen` is the neutral choice. */
+  lineUps: ["duo", "trio", "quartett", "quintett", "sextett", "offen"],
+  /** Music styles of the enquiry entry (`musicStyleLabels`, #170). */
+  musicStyles: ["salonmusik", "tanzmusik", "jazz-latin"],
   locales: siteConfig.locales,
 } as const satisfies EnquiryOptions;

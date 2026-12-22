@@ -4,7 +4,7 @@ import { desktop, mobile } from "./support/viewport";
 import { enquiryOptions } from "../worker/enquiry-options";
 import { readEntry } from "../tests/content";
 import { expectNoAxeViolations } from "./support/axe";
-import { waitForFocusedSummary } from "./support/enquiry-form";
+import { otherOccasion, waitForFocusedSummary } from "./support/enquiry-form";
 
 // Axe scans of the enquiry form's client-side error states (issue #87).
 // The initial state is covered by the page gate (a11y.spec.ts); these tests
@@ -79,6 +79,17 @@ for (const preset of [mobile, desktop]) {
         await submit(page).click();
         await waitForFocusedSummary(page);
         expect(await invalidNames(page)).toEqual(["email"]);
+        await expectNoAxeViolations(page);
+      },
+    );
+
+    test(
+      "the state with the other occasion chosen and its field visible has no critical or serious axe violations (#170 AC2)",
+      { tag: "@a11y" },
+      async ({ page }) => {
+        await page.goto("/");
+        await radio(page, "occasion", otherOccasion()).check();
+        await expect(field(page, "occasionOther")).toBeVisible();
         await expectNoAxeViolations(page);
       },
     );

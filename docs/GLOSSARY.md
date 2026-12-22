@@ -26,8 +26,8 @@ Terms agreed with /po (German term — meaning — code name).
 - **Anlass-Karte** — card in the section „Anlässe“ (`#anlaesse`):
   kind, title, description, line-up, duration and an enquiry link; no
   fee since #157. The last card (`anyOccasion`) invites any occasion and
-  links to the form without a preselection; content collection
-  `occasions`; issues #46, #157 — occasion card (`Occasions.astro`)
+  links to the form with „Sonstiges“ preselected; content collection
+  `occasions`; issues #46, #157, #170 — occasion card (`Occasions.astro`)
 - **Anlass-Slug** — URL value of an occasion (`hochzeit`, `gala-dinner`),
   stored with the occasion; the enquiry form preselects it from
   `?anlass=<slug>` — occasion slug

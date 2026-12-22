@@ -2,7 +2,8 @@
 /**
  * Enquiry section „Anfrage“ with the full enquiry form (issue #55). It posts
  * to `/api/enquiry` and works without JavaScript; `enhanceEnquiryForm` adds
- * the error summary, the inline confirmation and the occasion preselection.
+ * the error summary, the inline confirmation, the occasion preselection and the
+ * calendar button.
  * Texts come from the `enquiry` entry and the UI strings, the occasion labels
  * from the occasions entry, option values and limits from the endpoint.
  */
@@ -11,6 +12,7 @@ import { HONEYPOT_FIELD, STARTED_FIELD } from "../enquiry/handler";
 import { ENQUIRY_LIMITS } from "../enquiry/schema";
 import type { UiStrings } from "../i18n/ui";
 import { enquiryOptions } from "../../worker/enquiry-options";
+import EnquiryCalendarButton from "./EnquiryCalendarButton.astro";
 import EnquiryChoice from "./EnquiryChoice.astro";
 import EnquiryField from "./EnquiryField.astro";
 
@@ -32,7 +34,7 @@ const fields = content.fields;
 
 /** Props of a text field; texts come from the entry and the UI strings. */
 const textField = (
-  name: "date" | "place" | "guests" | "name" | "email" | "message",
+  name: "occasionOther" | "date" | "place" | "guests" | "name" | "email" | "message",
   extra: { required: boolean; type?: "email"; autocomplete?: string; multiline?: boolean },
 ) => ({
   name,
@@ -45,11 +47,11 @@ const textField = (
   ...extra,
 });
 
-/** Props of a radio group. */
+/** Props of a choice group. */
 const choice = (
-  name: "occasion" | "budget" | "lineUp",
+  name: "occasion" | "budget" | "lineUp" | "musicStyle",
   required: boolean,
-  options: readonly { value: string; label: string }[],
+  options: readonly { value: string; label: string; reveals?: boolean }[],
 ) => ({
   name,
   label: fields[name].label,
@@ -59,6 +61,11 @@ const choice = (
   required,
   options,
 });
+/** The cards' occasions, then „Sonstiges“, which reveals its text field. */
+const allOccasions = [
+  ...occasions,
+  { value: enquiryOptions.otherOccasion, label: content.otherOccasionLabel, reveals: true },
+];
 const labelled = (values: readonly string[], labels: Record<string, string>) =>
   values.map((value) => ({ value, label: labels[value] ?? value }));
 ---
@@ -114,8 +121,12 @@ const labelled = (values: readonly string[], labels: Record<string, string>) =>
           />
         </div>
 
-        <EnquiryChoice {...choice("occasion", true, occasions)} wide minChipWidth={140} />
-        <EnquiryField {...textField("date", { required: true })} />
+        <EnquiryChoice {...choice("occasion", true, allOccasions)} wide minChipWidth={140}>
+          <EnquiryField {...textField("occasionOther", { required: false })} />
+        </EnquiryChoice>
+        <EnquiryField {...textField("date", { required: true })}>
+          <EnquiryCalendarButton field="date" label={strings.openCalendar} />
+        </EnquiryField>
         <div class="pair">
           <EnquiryField {...textField("place", { required: true })} />
           <EnquiryField {...textField("guests", { required: false })} />
@@ -126,6 +137,16 @@ const labelled = (values: readonly string[], labels: Record<string, string>) =>
         />
         <EnquiryChoice
           {...choice("lineUp", false, labelled(enquiryOptions.lineUps, content.lineUpLabels))}
+          threeColumns
+        />
+        <EnquiryChoice
+          {...choice(
+            "musicStyle",
+            false,
+            labelled(enquiryOptions.musicStyles, content.musicStyleLabels),
+          )}
+          multiple
+          threeColumns
         />
         <EnquiryField {...textField("name", { required: true, autocomplete: "name" })} />
         <EnquiryField
@@ -166,6 +187,7 @@ const labelled = (values: readonly string[], labels: Record<string, string>) =>
   /* Values from the binding design (design/salonensemble, section #anfrage).
      Text shades of 68 % on surface: the design's 64 %, 52 % and 44 % miss 4.5:1. */
   .enquiry {
+    container-type: inline-size;
     padding: clamp(44px, 6vw, 96px) clamp(20px, 4vw, 56px) clamp(56px, 7vw, 104px);
     background: var(--color-surface);
     border-top: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
@@ -235,6 +257,17 @@ const labelled = (values: readonly string[], labels: Record<string, string>) =>
     display: flex;
     flex-direction: column;
     gap: 18px;
+  }
+
+  /* Compact form on phones (#170); chips and fields read these sizes. */
+  @container (max-width: 660px) {
+    form {
+      --chip-height: 44px;
+      --chip-gap: 8px;
+      --field-height: 48px;
+
+      gap: 14px;
+    }
   }
 
   .pair {

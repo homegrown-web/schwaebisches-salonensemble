@@ -1,7 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Matthias Werner
 // SPDX-License-Identifier: MIT
 
-import { createEnquirySchema, type Enquiry, type EnquiryKind, type EnquiryOptions } from "./schema";
+import {
+  ENQUIRY_LIST_FIELDS,
+  createEnquirySchema,
+  type Enquiry,
+  type EnquiryKind,
+  type EnquiryOptions,
+} from "./schema";
 
 /** One composed mail. The handler never sends anything else. */
 export interface EnquiryMail {
@@ -93,7 +99,7 @@ export function createEnquiryHandler(
       return new Response(null, { status: 429 });
     }
 
-    const fields = await parseFields(body, request.headers.get("content-type"));
+    const { fields, lists } = await parseFields(body, request.headers.get("content-type"));
     const json = (request.headers.get("accept") ?? "").includes("application/json");
     const locale = deps.options.locales.includes(fields["locale"] ?? "")
       ? (fields["locale"] as string)
@@ -106,7 +112,7 @@ export function createEnquiryHandler(
 
     if (isSpam(fields, deps.now(), minFillMs)) return success();
 
-    const result = schema.safeParse(fields);
+    const result = schema.safeParse({ ...fields, ...lists });
     if (!result.success) {
       const invalid = [...new Set(result.error.issues.map((issue) => String(issue.path[0] ?? "")))];
       return failure(400, { invalid });
@@ -163,12 +169,16 @@ async function readCapped(request: Request, max: number): Promise<Uint8Array<Arr
   return bytes;
 }
 
-/** Text fields of a form body, first value per name; files and unreadable bodies are ignored. */
+/**
+ * Text fields of a form body: the first value per name, and every value of
+ * the list fields. Files and unreadable bodies are ignored.
+ */
 async function parseFields(
   body: Uint8Array<ArrayBuffer>,
   contentType: string | null,
-): Promise<Record<string, string>> {
+): Promise<{ fields: Record<string, string>; lists: Record<string, string[]> }> {
   const fields: Record<string, string> = {};
+  const lists: Record<string, string[]> = {};
   try {
     const data = await new Response(body, {
       headers: { "content-type": contentType ?? "" },
@@ -176,10 +186,13 @@ async function parseFields(
     for (const [name, value] of data) {
       if (typeof value === "string" && !(name in fields)) fields[name] = value;
     }
+    for (const name of ENQUIRY_LIST_FIELDS) {
+      lists[name] = data.getAll(name).filter((value) => typeof value === "string");
+    }
   } catch {
     // Not a form body: validation reports the missing fields.
   }
-  return fields;
+  return { fields, lists };
 }
 
 /**
@@ -197,12 +210,14 @@ function isSpam(fields: Record<string, string>, now: number, minFillMs: number):
   return elapsed >= 0 && elapsed < minFillMs;
 }
 
-/** One line per submitted field in label order. The visitor's locale is not part of the mail. */
+/** One line per submitted field in label order, several values separated by commas. The visitor's locale is not part of the mail. */
 function mailBody(enquiry: Enquiry, text: EnquiryMailText): string {
-  const values = enquiry as unknown as Readonly<Record<string, string | undefined>>;
+  const values = enquiry as unknown as Readonly<
+    Record<string, string | readonly string[] | undefined>
+  >;
   const lines = Object.entries(text.fields)
     .filter(([name]) => values[name] !== undefined)
-    .map(([name, label]) => `${label}: ${values[name]}`);
+    .map(([name, label]) => `${label}: ${[values[name]].flat().join(", ")}`);
   return `${lines.join("\n")}\n`;
 }
 

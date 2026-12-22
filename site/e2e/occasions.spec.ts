@@ -2,6 +2,7 @@ import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./support/test";
 import { desktop, mobile } from "./support/viewport";
 import { readEntry } from "../tests/content";
+import { otherOccasion } from "./support/enquiry-form";
 import { ui } from "../src/i18n/ui";
 import { expectNoScriptIn } from "./support/no-script";
 
@@ -114,7 +115,7 @@ test.describe("mobile", () => {
   );
 
   test(
-    "after the example cards one card from the entry invites any occasion; its link opens the form with no occasion preselected (#157 AC2)",
+    "after the example cards one card from the entry invites any occasion; its link opens the form with the other occasion chosen (#157 AC2, #170 AC4)",
     { tag: "@structure" },
     async ({ page }) => {
       const count = occasions().length;
@@ -132,18 +133,14 @@ test.describe("mobile", () => {
       const link = card.getByRole("link");
       await expect(link).toHaveCount(1);
       await expect(link).toHaveAccessibleName(any.action);
-      const href = new URL((await link.getAttribute("href")) ?? "", page.url());
-      expect(href.pathname).toBe("/");
-      expect(href.hash).toBe("#anfrage");
-      expect(href.searchParams.has("anlass")).toBe(false);
+      const other = otherOccasion();
+      await expect(link).toHaveAttribute("href", `/?anlass=${other}#anfrage`);
 
       await link.click();
       await expect(page).toHaveURL(/#anfrage$/);
-      const radios = page.locator('main section#anfrage input[type="radio"][name="occasion"]');
-      expect(await radios.count()).toBeGreaterThan(0);
-      await expect(page.locator('main section#anfrage input[name="occasion"]:checked')).toHaveCount(
-        0,
-      );
+      const checked = page.locator('main section#anfrage input[name="occasion"]:checked');
+      await expect(checked).toHaveCount(1);
+      await expect(checked).toHaveValue(other);
     },
   );
 
