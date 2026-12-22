@@ -6,9 +6,11 @@
  * inside the control, at its right edge (calendar button, #170). Texts come from the
  * caller; ids follow `enquiry-<name>`, which the script and the summary use.
  */
+import type { EnquiryField as FieldName } from "../enquiry/schema";
+
 interface Props {
-  /** Field name posted to the endpoint. */
-  name: string;
+  /** Field name posted to the endpoint, which drops names its schema does not know. */
+  name: FieldName;
   label: string;
   hint?: string | undefined;
   placeholder?: string | undefined;

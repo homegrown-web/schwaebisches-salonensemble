@@ -7,9 +7,11 @@
  * and shows only while an option with `reveals` is chosen, by CSS alone (#170).
  * Texts come from the caller; ids follow `enquiry-<name>`.
  */
+import type { EnquiryField as FieldName } from "../enquiry/schema";
+
 interface Props {
-  /** Field name posted to the endpoint. */
-  name: string;
+  /** Field name posted to the endpoint, which drops names its schema does not know. */
+  name: FieldName;
   label: string;
   hint?: string | undefined;
   /** Required marker from the UI strings; shown only for a required group. */
