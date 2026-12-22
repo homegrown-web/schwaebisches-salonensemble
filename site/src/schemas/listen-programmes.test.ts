@@ -79,3 +79,47 @@ describe("listen schema, programmes (AC2)", () => {
     });
   }
 });
+
+describe("listen schema, example evening (#184 AC5)", () => {
+  const mix = (): Rec => ({
+    title: "Title",
+    description: "Description",
+    parts: [{ part: "Part", style: "Style" }],
+    action: "Action",
+  });
+  const parse = (value: unknown) => {
+    const e = entry();
+    programmes(e)["mix"] = value;
+    return schema.safeParse(e);
+  };
+
+  it("keeps the example evening of the entry (#184 AC5)", () => {
+    const result = parse(mix());
+    expect(result.error?.issues ?? []).toEqual([]);
+    expect(result.data?.programmes).toMatchObject({ mix: mix() });
+  });
+
+  it("rejects programmes without an example evening (#184 AC5)", () => {
+    expect(parse(undefined).success).toBe(false);
+  });
+
+  for (const field of ["title", "description", "action"]) {
+    it(`rejects an example evening with a missing or empty ${field} (#184 AC5)`, () => {
+      expect(parse(withoutKey(mix(), field)).success).toBe(false);
+      expect(parse({ ...mix(), [field]: "  " }).success).toBe(false);
+    });
+  }
+
+  it("rejects an example evening without parts (#184 AC5)", () => {
+    expect(parse(withoutKey(mix(), "parts")).success).toBe(false);
+    expect(parse({ ...mix(), parts: [] }).success).toBe(false);
+  });
+
+  for (const field of ["part", "style"]) {
+    it(`rejects a part of the evening with a missing or empty ${field} (#184 AC5)`, () => {
+      const row = { part: "Part", style: "Style" };
+      expect(parse({ ...mix(), parts: [withoutKey(row, field)] }).success).toBe(false);
+      expect(parse({ ...mix(), parts: [{ ...row, [field]: " " }] }).success).toBe(false);
+    });
+  }
+});

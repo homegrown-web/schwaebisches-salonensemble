@@ -4,7 +4,6 @@ import { desktop, mobile } from "./support/viewport";
 import { readEntry } from "../tests/content";
 import { otherOccasion } from "./support/enquiry-form";
 import { ui } from "../src/i18n/ui";
-import { expectNoScriptIn } from "./support/no-script";
 
 // Texts come from the content entry and the UI strings; none is retyped here
 // (.claude/rules/testing.md).
@@ -144,6 +143,27 @@ test.describe("mobile", () => {
     },
   );
 
+  test("cards stack in one column at 390 px (AC6)", async ({ page }) => {
+    await page.goto("/");
+    const items = section(page).getByRole("listitem");
+    const boxes = await items.evaluateAll((nodes) =>
+      nodes.map((n) => {
+        const r = n.getBoundingClientRect();
+        return { left: r.left, top: r.top, bottom: r.bottom };
+      }),
+    );
+    expect(boxes.length).toBeGreaterThan(1);
+    for (let i = 1; i < boxes.length; i++) {
+      expect(Math.abs(boxes[i]!.left - boxes[0]!.left)).toBeLessThanOrEqual(1);
+      expect(boxes[i]!.top).toBeGreaterThanOrEqual(boxes[i - 1]!.bottom - 1);
+    }
+  });
+});
+
+test.describe("desktop", () => {
+  // Up to 700 px these cards have a show/hide button and hidden links (#184 AC2).
+  test.use(desktop);
+
   test(
     "each example card ends in a distinct plain link to the enquiry with its slug (AC3, #157 AC3)",
     { tag: "@structure" },
@@ -174,27 +194,6 @@ test.describe("mobile", () => {
       }
     },
   );
-
-  test("the section loads no client JavaScript (AC6)", { tag: "@structure" }, async ({ page }) => {
-    await page.goto("/");
-    await expectNoScriptIn(section(page));
-  });
-
-  test("cards stack in one column at 390 px (AC6)", async ({ page }) => {
-    await page.goto("/");
-    const items = section(page).getByRole("listitem");
-    const boxes = await items.evaluateAll((nodes) =>
-      nodes.map((n) => {
-        const r = n.getBoundingClientRect();
-        return { left: r.left, top: r.top, bottom: r.bottom };
-      }),
-    );
-    expect(boxes.length).toBeGreaterThan(1);
-    for (let i = 1; i < boxes.length; i++) {
-      expect(Math.abs(boxes[i]!.left - boxes[0]!.left)).toBeLessThanOrEqual(1);
-      expect(boxes[i]!.top).toBeGreaterThanOrEqual(boxes[i - 1]!.bottom - 1);
-    }
-  });
 });
 
 for (const [preset, width] of [
