@@ -193,7 +193,8 @@ jobs:
         # --root-dir resolves root-relative links such as /_astro/fonts/… against dist.
         with: { args: "--offline --no-progress --root-dir ${{ github.workspace }}/site/dist 'site/dist/**/*.html'" }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: { name: dist, path: site/dist, retention-days: 3 }
+        # Hidden files: dist/.well-known/security.txt (#201).
+        with: { name: dist, path: site/dist, retention-days: 3, include-hidden-files: true }
 
   e2e:
     needs: [build, changes]

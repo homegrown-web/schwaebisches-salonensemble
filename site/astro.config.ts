@@ -1,4 +1,5 @@
 import { defineConfig, fontProviders } from "astro/config";
+import { securityHeaders } from "./src/build/headers";
 import { siteConfig } from "./src/site.config";
 
 const PLAYFAIR = "@fontsource-variable/playfair-display";
@@ -41,6 +42,7 @@ function variants(
 // (see wrangler.jsonc). No adapter.
 export default defineConfig({
   output: "static",
+  integrations: [securityHeaders()],
   i18n: {
     defaultLocale: siteConfig.defaultLocale,
     locales: [...siteConfig.locales],

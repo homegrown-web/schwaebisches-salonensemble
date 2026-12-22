@@ -1,0 +1,5 @@
+# Renew Expires every year, always less than a year ahead (docs/reference.md).
+Contact: https://github.com/homegrown-web/schwaebisches-salonensemble/security/advisories/new
+Expires: 2027-11-30T23:59:59+01:00
+Preferred-Languages: de, en
+Policy: https://github.com/homegrown-web/schwaebisches-salonensemble/blob/main/SECURITY.md
