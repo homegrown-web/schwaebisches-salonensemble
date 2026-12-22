@@ -62,7 +62,8 @@ commas) so tests can `JSON.parse` it.
 
 Core (`packages/core`) contains: content schemas (Zod) plus the matching
 Sveltia field definitions from one source; calendar module; media module; form
-handler; OAuth routes (sites with a CMS); SEO (meta, OG, sitemap, JSON-LD, `llms.txt`); unstyled
+handler; OAuth routes (sites with a CMS); SEO (meta, OG, sitemap, JSON-LD, `llms.txt`;
+until phase 5 in the site, `site/src/seo/`, without `llms.txt`); unstyled
 building blocks (two-click video, gallery/lightbox, audio player, form fields,
 event list); the reusable CI workflow. Package name `@homegrown-web/core`.
 
@@ -117,6 +118,14 @@ event list); the reusable CI workflow. Package name `@homegrown-web/core`.
   `site/src/assets/ensemble/`. Website links open in a new tab and say so in
   a visually hidden UI string. The design's fixed two member columns become
   `auto-fit` columns, one on phones.
+- Collection `pages` (`site/src/content/pages/<locale>/<page>.yaml`, schema
+  `site/src/schemas/pages.ts`) for search and link previews (#200): a
+  description and an optional title. A page is indexable exactly when it has an
+  entry: `Base.astro` takes the entry's name as `page` and renders
+  `PageMeta.astro` (canonical, Open Graph, `MusicGroup` JSON-LD on the home
+  page); `page={null}` gives `noindex`. `/sitemap.xml` lists the same entries.
+  URLs use `siteOrigin` (`site/src/site.config.ts`) in every build. The preview
+  image is cropped from the hero photo.
 - Collection `listen` (`site/src/content/listen/<locale>/listen.yaml`, schema
   `site/src/schemas/listen.ts`) for the section `#hoeren` after the quotes
   (#49): intro texts, YouTube video id and title, poster (the
@@ -555,6 +564,8 @@ the Worker runs first and no redirect rule applies.
   no logging of form contents. OAuth (sites with a CMS): `state` check, own-domain
   callback.
 - `/.well-known/security.txt`.
+- The JSON-LD block on the home page is data, not a script that runs; the CSP
+  needs no hash for it (#200).
 - There is no `_headers` file yet. The CSP added in phase 3 must allow the
   inline script of `CollapsibleCards.astro` by hash (#184) and
   `frame-src https://www.youtube-nocookie.com` for the video in `#hoeren`

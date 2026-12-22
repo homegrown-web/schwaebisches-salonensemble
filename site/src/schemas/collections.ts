@@ -10,6 +10,7 @@ import { createHeroSchema } from "./hero";
 import { createLegalSchema } from "./legal";
 import { createListenSchema } from "./listen";
 import { createOccasionsSchema } from "./occasions";
+import { createPagesSchema } from "./pages";
 import { createQuotesSchema } from "./quotes";
 import { createReferencesSchema } from "./references";
 
@@ -34,6 +35,7 @@ export function collectionSchemas(buildEnv: BuildEnv) {
     frame: () => guard(createFrameSchema()),
     ensemble: <I extends z.ZodType>(image: () => I) => guard(createEnsembleSchema(image)),
     footer: () => guard(createFooterSchema()),
+    pages: () => guard(createPagesSchema()),
     // Guards placeholders itself (#57).
     legal: () => confirmed(createLegalSchema(buildEnv)),
     // Guards placeholders itself: it also allows them for the contact address (#55).

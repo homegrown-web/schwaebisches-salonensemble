@@ -1,0 +1,53 @@
+---
+/**
+ * Search and preview metadata of an indexable page, for the document head
+ * (#200): description, canonical URL, Open Graph, Twitter card and, on the
+ * home page, the ensemble's structured data. The preview image is cropped
+ * from the hero photo.
+ */
+import { getImage } from "astro:assets";
+import { getEntry, type CollectionEntry } from "astro:content";
+import type { Locale } from "../i18n/ui";
+import { HOME_PAGE, musicGroupJsonLd, OG_LOCALES, pageUrl } from "../seo/metadata";
+import { siteConfig, siteOrigin } from "../site.config";
+
+interface Props {
+  lang: Locale;
+  /** Full document title of the page. */
+  title: string;
+  entry: CollectionEntry<"pages">;
+}
+
+const { lang, title, entry } = Astro.props;
+const { description } = entry.data;
+const url = pageUrl(entry.id);
+
+const hero = await getEntry("hero", `${lang}/hero`);
+if (!hero) throw new Error(`Missing hero entry for locale "${lang}"`);
+// The size link previews expect (1.91:1); JPEG because not every service reads WebP or AVIF.
+const preview = { width: 1200, height: 630 };
+const image = await getImage({ src: hero.data.image, ...preview, fit: "cover", format: "jpg" });
+const imageUrl = new URL(image.src, siteOrigin).href;
+---
+
+<meta name="description" content={description} />
+<link rel="canonical" href={url} />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={siteConfig.name} />
+<meta property="og:locale" content={OG_LOCALES[lang]} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={url} />
+<meta property="og:image" content={imageUrl} />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content={String(preview.width)} />
+<meta property="og:image:height" content={String(preview.height)} />
+<meta property="og:image:alt" content={hero.data.imageAlt} />
+<meta name="twitter:card" content="summary_large_image" />
+{entry.id === `${lang}/${HOME_PAGE}` && (
+  <script
+    is:inline
+    type="application/ld+json"
+    set:html={musicGroupJsonLd({ name: siteConfig.name, url, description, image: imageUrl })}
+  />
+)}
