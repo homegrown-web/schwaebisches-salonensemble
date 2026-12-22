@@ -67,12 +67,35 @@ describe("every content folder has a guarded schema and vice versa (AC3)", () =>
 });
 
 describe.each(names)("collection %s", (name) => {
-  it("validates its real entries in both build environments, unless they hold a placeholder (AC4)", () => {
+  it("validates its real entries, in production only if neither a draft nor holding a placeholder (AC4, #198 AC2)", () => {
     for (const { file, data } of entries(name)) {
       const development = schemaFor("development", name).safeParse(data).success;
       const production = schemaFor("production", name).safeParse(data).success;
       expect(development, file).toBe(true);
-      expect(production, file).toBe(findPlaceholders(data).length === 0);
+      expect(production, file).toBe(data["draft"] !== true && findPlaceholders(data).length === 0);
+    }
+  });
+
+  it("fails in production with an issue at draft when an entry is a draft (#198 AC1)", () => {
+    for (const { file, data } of entries(name)) {
+      const result = schemaFor("production", name).safeParse({ ...data, draft: true });
+      expect(result.success, file).toBe(false);
+      const at = result.error?.issues.map((i) => i.path.join("."));
+      expect(at, file).toContain("draft");
+    }
+  });
+
+  it("accepts a confirmed entry without a placeholder in production (#198 AC2)", () => {
+    for (const { file, data } of entries(name)) {
+      const result = schemaFor("production", name).safeParse({ ...data, draft: false });
+      expect(result.success, file).toBe(findPlaceholders(data).length === 0);
+    }
+  });
+
+  it("accepts a draft in development (#198 AC3)", () => {
+    for (const { file, data } of entries(name)) {
+      const result = schemaFor("development", name).safeParse({ ...data, draft: true });
+      expect(result.success, file).toBe(true);
     }
   });
 
