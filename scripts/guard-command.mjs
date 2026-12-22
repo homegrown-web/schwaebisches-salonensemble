@@ -133,6 +133,10 @@ function checkGit(args) {
   if (rest.some((a) => /^(-[a-zA-Z]*[fd]|--(fo(?!l)|m|al|b|de|pru)|[+:])/.test(a))) {
     return { decision: "deny", reason: "Force, mirror, delete and --all pushes are not allowed." };
   }
+  // splitCommands stops at "$(", so flags after a substitution are not seen.
+  if (rest.some((a) => a.endsWith("$"))) {
+    return { decision: "ask", reason: "Push with a substitution; name the branch instead." };
+  }
   if (rest.some((a) => a === "--tags" || a === "--follow-tags")) {
     return { decision: "ask", reason: "Pushing tags needs the owner." };
   }
@@ -172,7 +176,8 @@ function checkGh(args) {
     else if (/^(-f|-F|--field|--raw-field|--input)$/.test(a)) {
       hasFields = true;
       i++;
-    } else if (/^(--jq|-q|--template|-t|-H|--header|--hostname|--preview|-p|--cache)$/.test(a)) i++;
+    } else if (/^(-[fF].|--(raw-)?field=|--input=)/.test(a)) hasFields = true;
+    else if (/^(--jq|-q|--template|-t|-H|--header|--hostname|--preview|-p|--cache)$/.test(a)) i++;
     else if (!a.startsWith("-") && path === null) path = a;
   }
   method ??= hasFields ? "POST" : "GET";
@@ -224,8 +229,15 @@ export function decide(line) {
     let verdict = null;
     const git = argsOf(words, "git");
     const gh = argsOf(words, "gh");
+    const pnpm = argsOf(words, "pnpm");
     if (git) verdict = checkGit(git);
     else if (gh) verdict = checkGh(gh);
+    else if (
+      pnpm &&
+      /^(i|install)$/.test(pnpm[0] ?? "") &&
+      pnpm.slice(1).some((a) => /^[@a-zA-Z]/.test(a))
+    )
+      verdict = { decision: "ask", reason: "Installing a named package adds a dependency." };
     else if (
       words.some((w) => /^(eval|bash|sh|zsh|xargs)$/.test(w)) &&
       /\b(git\s+push|gh\s+api)\b/.test(line)

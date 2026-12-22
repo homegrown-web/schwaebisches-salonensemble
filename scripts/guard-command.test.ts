@@ -41,7 +41,11 @@ describe("decide: git", () => {
     expect(decide(command).decision).toBe("deny");
   });
 
-  it.each(["git push --tags origin", "git branch -D feat/old"])("asks for %s", (command) => {
+  it.each([
+    "git push --tags origin",
+    "git branch -D feat/old",
+    "git push origin $(git branch --show-current) -f",
+  ])("asks for %s", (command) => {
     expect(decide(command).decision).toBe("ask");
   });
 });
@@ -68,6 +72,7 @@ describe("decide: gh", () => {
   it.each([
     `gh api -X PUT ${R}/pulls/7/merge`,
     `gh api -X PUT ${R}/pulls/7/ccr/auto_merge -f merge_method=squash`,
+    `gh api ${R}/merges -fbase=dev -fhead=feat/x`,
     `gh api --method POST ${R}/merges -f base=dev -f head=feat/x`,
     `gh api -X PUT ${R}/contents/README.md -f message=x -f content=eA== -f branch=dev`,
     `gh api --method PATCH ${R}/git/refs/heads/dev -f sha=abc`,
@@ -96,6 +101,11 @@ describe("decide: gh", () => {
 describe("decide: other commands", () => {
   it("has no objection to ordinary commands", () => {
     expect(decide("pnpm verify && git add -A && git commit -m 'feat: x'").decision).toBe("allow");
+  });
+
+  it("asks for a named package, not for a lockfile install", () => {
+    expect(decide("pnpm install left-pad").decision).toBe("ask");
+    expect(decide("pnpm install --frozen-lockfile 2>&1").decision).toBe("allow");
   });
 
   it("asks for indirect pushes", () => {
