@@ -29,6 +29,7 @@ const { content, strings } = Astro.props;
       videoId={content.videoId}
       title={content.videoTitle}
       poster={content.poster}
+      posterSizes="(min-width: 1292px) 1180px, 92vw"
       loadLabel={strings.loadVideo}
       fallbackLabel={strings.watchOnYouTube}
       class="video"
@@ -70,14 +71,6 @@ const { content, strings } = Astro.props;
     align-items: flex-end;
     justify-content: space-between;
     max-width: 1180px;
-  }
-
-  .eyebrow {
-    margin: 0 0 12px;
-    font-size: 0.8125rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--color-accent);
   }
 
   h2 {

@@ -280,8 +280,8 @@ the site's styles so the move is mechanical.
   `site/src/i18n/ui.ts`, typed so every locale has every string. They are
   UI microcopy (ADR 0006): development drafts, the maintainer approves,
   editors do not change them (on sites with a CMS, not in the CMS either).
-- Form: labels and messages per locale; the mail to the owner states the
-  visitor's locale. iCal and JSON outputs carry the language.
+- Form: labels and messages per locale; the mail to the owner does not state
+  the visitor's locale (#172). iCal and JSON outputs carry the language.
 - Not now: right-to-left scripts, per-locale domains, translation tooling.
 
 ## Accessibility (ADR 0005)
