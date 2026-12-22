@@ -38,6 +38,7 @@ interface TextBox {
   /** Normalised text of the innermost element that holds the value. */
   text: string;
   left: number;
+  right: number;
   top: number;
   bottom: number;
 }
@@ -54,7 +55,7 @@ interface ItemParts {
 
 /**
  * Finds the innermost element of a list item that holds each value and
- * measures where its text starts and ends (first and last line box). Locates
+ * measures where its text starts and ends (line boxes). Locates
  * by text, not by class, so the markup stays free.
  */
 async function parts(item: Locator, m: Member, hint: string): Promise<ItemParts> {
@@ -91,6 +92,7 @@ async function parts(item: Locator, m: Member, hint: string): Promise<ItemParts>
         return {
           text: norm(el.textContent),
           left: rects[0]!.left,
+          right: Math.max(...rects.map((r) => r.right)),
           top: rects[0]!.top,
           bottom: rects[rects.length - 1]!.bottom,
         };
@@ -218,7 +220,31 @@ test.describe("mobile", () => {
     },
   );
 
-  test("each member's role starts below the name (#163 AC3)", async ({ page }) => {
+  test("at 390 px each role sits to the right of the name, all at one position (#194 AC1)", async ({
+    page,
+  }) => {
+    const expected = members();
+    await page.goto("/");
+    const items = section(page).getByRole("listitem");
+    await expect(items).toHaveCount(expected.length);
+    const lefts: number[] = [];
+    for (const [i, m] of expected.entries()) {
+      const p = await parts(items.nth(i), m, newTab());
+      expect(p.name && p.role, m.name).toBeTruthy();
+      // Beside the name: starts after its text and shares its height.
+      expect(p.role!.left, m.name).toBeGreaterThanOrEqual(p.name!.right);
+      expect(p.role!.top, m.name).toBeLessThan(p.name!.bottom);
+      expect(p.role!.bottom, m.name).toBeGreaterThan(p.name!.top);
+      lefts.push(p.role!.left);
+    }
+    expect(Math.max(...lefts) - Math.min(...lefts), lefts.join(", ")).toBeLessThanOrEqual(1);
+  });
+
+  test("at 320 px each member's role starts below the name, without horizontal scrolling (#194 AC2)", async ({
+    page,
+  }) => {
+    // 320 px, the narrowest supported width, is not covered by the presets.
+    await page.setViewportSize({ width: 320, height: 844 });
     const expected = members();
     await page.goto("/");
     const items = section(page).getByRole("listitem");
@@ -228,6 +254,10 @@ test.describe("mobile", () => {
       expect(p.role, m.name).not.toBeNull();
       expect(p.role!.top, m.name).toBeGreaterThanOrEqual(p.name!.bottom - 1);
     }
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
   });
 
   test("the section loads no client JavaScript (AC6)", { tag: "@structure" }, async ({ page }) => {
