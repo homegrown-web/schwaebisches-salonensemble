@@ -19,14 +19,14 @@ interface Props {
    * or null for a page that search engines must not index (#200).
    */
   page: string | null;
-  /** Full document title; defaults to the title of the `pages` entry. */
+  /** Full document title, unless the `pages` entry sets one. */
   title?: string;
 }
 
 const { lang = siteConfig.defaultLocale, page } = Astro.props;
 const meta = page === null ? undefined : await getEntry("pages", `${lang}/${page}`);
 if (page !== null && !meta) throw new Error(`Missing pages entry "${page}" for locale "${lang}"`);
-const title = Astro.props.title ?? meta?.data.title;
+const title = meta?.data.title ?? Astro.props.title;
 if (!title) throw new Error(`No title for ${Astro.url.pathname}: pass one or add it to its entry`);
 const footer = await getEntry("footer", `${lang}/footer`);
 if (!footer) throw new Error(`Missing footer entry for locale "${lang}"`);
