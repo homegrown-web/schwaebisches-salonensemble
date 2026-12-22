@@ -9,7 +9,7 @@ site is the one in this repo's `site/` (`site/src/site.config.ts`). Its job
 shapes every answer: artists want bookings and press, a business wants
 visitors in its shop or enquiries.
 
-This full template is for `/feature`. `/small` and `/chore` use their own
+This full template is for `/feature` and `/feature-guided`. `/small` and `/chore` use their own
 short formats (ADR 0010); they borrow only the parts they name from here.
 
 1. Interview me. If the `grill-with-docs` skill is installed, use it;

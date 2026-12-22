@@ -21,8 +21,9 @@ site's UI strings.
 ## Workflow (every change, ADR 0010 and 0011)
 
 I pick the path by the kind of change: `/feature` (new behaviour;
-runs through to the PR and stops only for decisions), `/small` (small behaviour change
-or fix), `/design-build` (a finished design to code in one PR), `/chore`
+runs through to the PR and stops only for decisions), `/feature-guided`
+(complex features: I approve issue and plan first), `/small` (small
+behaviour change or fix), `/design-build` (a finished design to code in one PR), `/chore`
 (no difference for visitors: config, CI, docs, prompts);
 you may propose `/chore`, never downgrade. Each skill holds its steps; the
 rules below hold for all paths and for steps run by hand.
@@ -31,8 +32,9 @@ rules below hold for all paths and for steps run by hand.
   component, layout or token); I can override either way. Map designs to
   existing tokens and components; never copy their HTML/CSS.
 - `/architect` plans in this session; ADR only for a real trade-off. Run on
-  its own it uses plan mode and I approve the plan; within `/feature` the
-  plan goes on the issue as a comment and work continues.
+  its own it uses plan mode and I approve the plan, as in
+  `/feature-guided`; within `/feature` the plan goes on the issue as a
+  comment and work continues.
 - `tester` agent: brief it with the issue number and the "Seams for the
   tester" only. After its `test(...)` commit, test files are locked.
 - `reviewer` agent, on every path: brief it with the issue number (none for

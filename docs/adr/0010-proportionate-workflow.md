@@ -68,7 +68,9 @@ behaviour is involved.
    pull request without approvals for issue, plan or push, and stops only
    for decisions that are the owner's. Opening a PR and pushing to it never
    needs confirmation, on any path; the owner's merge is the acceptance.
-   The price: a wrong plan shows up in the PR, not before. Force pushes stay
+   The price: a wrong plan shows up in the PR, not before. Where that would
+   be costly, the owner picks `/feature-guided`: the same path, with the
+   issue and the plan approved first. Force pushes stay
    blocked, because rewriting history could hide a change to locked tests.
 
 ## Consequences
