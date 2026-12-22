@@ -56,7 +56,7 @@ scripts/         CI helpers (licences, budgets) and the Claude Code command guar
 `dev` is the default branch and feeds the protected dev site; `main` is
 production and only receives merges from `dev` (ADR 0001). The kind of
 change picks the path (ADR 0010): `/feature` for new behaviour (issue,
-failing tests first), `/small` for a small change or fix (one short issue),
+failing tests first; `/feature-guided` if the plan needs approval first), `/small` for a small change or fix (one short issue),
 `/design-build` for a finished design (ADR 0011), `/chore` for changes
 visitors do not see (no issue). Every path gets a
 review and a pull request into `dev` that must pass the `ci-ok` check.

@@ -35,6 +35,9 @@ approval, the text here wins. The pull request is the gate: I review it
 Stop, and do nothing in the meantime, when:
 - the honest "Why now" is "little", or the issue needs a decision (ADR) or
   should be split before anything can be built (po skill, Size);
+- I should see the plan before you build, because a wrong one would be costly
+  (several pages or components, unclear requirements): propose
+  `/feature-guided <issue>`;
 - the issue needs `needs-design` (new page, section, component, layout, or
   a new or changed design token) and has no handoff yet. If the change fits
   `.claude/skills/design-build/SKILL.md`, propose that path: I design first,
