@@ -10,9 +10,10 @@
 # {{NEXT_YEAR}} in a placeholder becomes the year after the build's (#192).
 # „Sonstiges“, „Welcher Anlass?“, the line-up chips and „Musikstil“ come from the
 # design of issue #170 (drafts).
+# The owner replaced the heading „Ihre Terminreservierung“ (#205).
 draft: true
 eyebrow: "Anfrage"
-heading: "Ihre Terminreservierung"
+heading: "Ihre unverbindliche Anfrage"
 intro: "Sie bekommen einen konkreten Vorschlag für Besetzung, Programm und Honorar."
 reassurances:
   - "Unverbindlich — Sie bekommen ein Angebot, keine Rechnung."
