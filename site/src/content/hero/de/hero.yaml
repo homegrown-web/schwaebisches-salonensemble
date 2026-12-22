@@ -2,7 +2,8 @@
 draft: true
 tagline: "Stuttgart · Salonmusik, Tanzmusik, Jazz"
 heading: "Ein Abend, der nachklingt"
-lead: "Zeitlose Klassiker und unvergessliche Melodien — der ganze Abend aus einer Hand."
+# Proposed in the text review of 22 Dec 2026, not confirmed yet.
+lead: "Vom Czárdás zum Empfang bis zum letzten Walzer: ein Ensemble für Ihren ganzen Abend."
 actionLabel: "Anlass & Termin prüfen"
 actionHref: "#anfrage"
 image: "../../../assets/hero/hero-3.jpeg"
