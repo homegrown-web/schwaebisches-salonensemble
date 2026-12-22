@@ -97,14 +97,18 @@ test("a recording is loaded when played (#201 AC2)", async ({ page }) => {
   const file = "/_astro/recording.mp3";
   await page.route(`**${file}`, (route) => route.fulfill({ contentType: "audio/mpeg", body: "" }));
   await page.goto("/");
-  const requested = page.waitForRequest((r) => r.resourceType() === "media", { timeout: 5000 });
-  await page
-    .locator("main section#hoeren audio")
-    .first()
-    .evaluate((audio: HTMLAudioElement, fallback) => {
-      if (!audio.currentSrc && !audio.src && !audio.querySelector("source")) audio.src = fallback;
-      audio.play().catch(() => undefined);
-    }, file);
+  const audio = page.locator("main section#hoeren audio").first();
+  // The recording's own files, or the stand-in. Known by URL, because
+  // Playwright reports no resource type "media" in WebKit.
+  const urls = await audio.evaluate((el: HTMLAudioElement, fallback) => {
+    const own = [el, ...el.querySelectorAll("source")].map(({ src }) => src).filter(Boolean);
+    return own.length > 0 ? own : [new URL(fallback, document.baseURI).href];
+  }, file);
+  const requested = page.waitForRequest((r) => urls.includes(r.url()), { timeout: 5000 });
+  await audio.evaluate((el: HTMLAudioElement, [url]) => {
+    if (!el.src && !el.querySelector("source[src]")) el.src = url ?? "";
+    el.play().catch(() => undefined);
+  }, urls);
   await requested;
   expect(await violations(page)).toEqual([]);
 });
