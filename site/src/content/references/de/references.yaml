@@ -1,6 +1,6 @@
-# Copied verbatim from the binding design; confirmed by the owner on 22 Dec 2026,
-# except the ball photo's caption: its last sentence was dropped afterwards at the
-# owner's request (#226). Draft until the shorter caption is confirmed.
+# Copied verbatim from the binding design; confirmed by the owner on 22 Dec 2026.
+# The ball photo's caption was shortened (last sentence dropped) at the owner's
+# request and confirmed by the owner (#226).
 # The author corrected line-ups and references, dropped the amplification and
 # set the order by relevance; the photos follow the same order (#148).
 # The intro is the authors' wording from feedback (issue #153).
@@ -8,7 +8,7 @@
 # Reworded in the text review and approved by the owner (#205): the caption
 # of the Laupheim matinee.
 # One client is described by industry, in the owner's wording (22 Dec 2026).
-draft: true
+draft: false
 eyebrow: "Referenzen"
 heading: "Für wen wir gespielt haben"
 intro: "Firmenjubiläen mit über 300 Gästen, Tanzbälle, Benefizkonzerte, Matineen, Geburtstagsfeiern: wir stimmen uns ganz auf Sie ein!"
