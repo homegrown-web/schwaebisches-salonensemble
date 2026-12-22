@@ -138,7 +138,7 @@ const { content, strings, photoStrings } = Astro.props;
     color: color-mix(in srgb, var(--color-text) 66%, var(--color-page));
   }
 
-  /* One column on phones: each member's name above role and focus (#163). */
+  /* On the narrowest screens each member's name stands above role and focus. */
   ul {
     display: grid;
     gap: 12px 32px;
@@ -157,17 +157,32 @@ const { content, strings, photoStrings } = Astro.props;
     overflow-wrap: anywhere;
   }
 
-  /* Two list columns where they fit. Each member spans a name and a role
+  /* Role to the right of the name (#194). Each member spans a name and a role
      track of the list (subgrid), so all names of a column share one width
-     and the roles start on one line (#163). */
-  @media (min-width: 960px) {
+     and the roles start on one line (#163). In em, 360 px at the default font
+     size: with a larger one the names need the whole width. */
+  @media (min-width: 22.5em) {
     ul {
-      grid-template-columns: max-content 1fr max-content 1fr;
+      grid-template-columns: max-content minmax(0, 1fr);
+      gap: 0 18px;
     }
 
     li {
       grid-column: span 2;
       grid-template-columns: subgrid;
+      padding: 4px 0;
+    }
+  }
+
+  /* Two list columns where they fit. */
+  @media (min-width: 960px) {
+    ul {
+      grid-template-columns: max-content 1fr max-content 1fr;
+      gap: 12px 32px;
+    }
+
+    li {
+      padding: 0 0 12px;
     }
   }
 
