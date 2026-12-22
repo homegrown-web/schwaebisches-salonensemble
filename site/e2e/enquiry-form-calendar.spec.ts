@@ -7,7 +7,10 @@ import { tabTo } from "./support/keyboard";
 // The calendar button at the date field (issue #170). The browser's own
 // picker is outside the page, so `showPicker` is replaced by a recorder.
 
-type Recorder = typeof globalThis & { pickerValues: string[] };
+type Recorder = typeof globalThis & { pickerValues: string[]; pickerMins: string[] };
+
+/** The browser's time in every test, so that the dates typed below are still to come. */
+const NOW = "2026-08-01T10:00:00Z";
 
 const formOf = (page: Page): Locator => page.locator("main section#anfrage form");
 const dateText = (page: Page): Locator => formOf(page).locator('[name="date"]');
@@ -19,14 +22,18 @@ function calendarButton(page: Page): Locator {
   return formOf(page).getByRole("button", { name, exact: true });
 }
 
-/** Records the value of the form's date input at each `showPicker()` call. */
+/** Fixes the clock and records value and `min` of the form's date input at each `showPicker()` call. */
 async function recordPicker(page: Page): Promise<void> {
+  await page.clock.setFixedTime(NOW);
   await page.addInitScript(() => {
     const recorder = globalThis as Recorder;
     recorder.pickerValues = [];
+    recorder.pickerMins = [];
     HTMLInputElement.prototype.showPicker = function () {
-      if (this.type === "date" && this.closest("#anfrage form"))
+      if (this.type === "date" && this.closest("#anfrage form")) {
         recorder.pickerValues.push(this.value);
+        recorder.pickerMins.push(this.min);
+      }
     };
   });
 }
@@ -70,6 +77,29 @@ test("the picker opens at a typed date and empty for other text (#170 AC5)", asy
   }
   await expect.poll(() => pickerValues(page)).toEqual(["2026-09-14", ""]);
   await expect(dateText(page)).toHaveValue("Herbst 2026");
+});
+
+test.describe("in a browser west of Germany", () => {
+  test.use({ timezoneId: "America/New_York" });
+
+  test("the picker offers no day before today in Germany and does not open at a typed past date (#190 AC1)", async ({
+    page,
+  }) => {
+    await recordPicker(page);
+    // Loaded at 23:30 on 31 July in Berlin, opened at 00:30 on 1 August.
+    await page.clock.setFixedTime("2026-07-31T21:30:00Z");
+    await page.goto("/");
+    await page.clock.setFixedTime("2026-07-31T22:30:00Z");
+    for (const text of ["31.07.2026", "01.08.2026"]) {
+      await dateText(page).fill(text);
+      await calendarButton(page).click();
+    }
+    await expect.poll(() => pickerValues(page)).toEqual(["", "2026-08-01"]);
+    expect(await page.evaluate(() => (globalThis as Recorder).pickerMins)).toEqual([
+      "2026-08-01",
+      "2026-08-01",
+    ]);
+  });
 });
 
 test("there is a button only with JavaScript and showPicker(); the text field works without (#170 AC6)", async ({

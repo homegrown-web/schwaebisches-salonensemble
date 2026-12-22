@@ -95,7 +95,7 @@ export async function fillValidEnquiry(page: Page): Promise<void> {
     place: "Stuttgart",
     guests: "80",
     name: "Test Person",
-    email: "test@example.org",
+    contact: "test@example.org",
     message: "Eine Nachricht.",
   };
   for (const [name, value] of Object.entries(values)) {

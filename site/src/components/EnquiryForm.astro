@@ -34,8 +34,8 @@ const fields = content.fields;
 
 /** Props of a text field; texts come from the entry and the UI strings. */
 const textField = (
-  name: "occasionOther" | "date" | "place" | "guests" | "name" | "email" | "message",
-  extra: { required: boolean; type?: "email"; autocomplete?: string; multiline?: boolean },
+  name: "occasionOther" | "date" | "place" | "guests" | "name" | "contact" | "message",
+  extra: { required: boolean; autocomplete?: string; literal?: boolean; multiline?: boolean },
 ) => ({
   name,
   label: fields[name].label,
@@ -150,7 +150,7 @@ const labelled = (values: readonly string[], labels: Record<string, string>) =>
         />
         <EnquiryField {...textField("name", { required: true, autocomplete: "name" })} />
         <EnquiryField
-          {...textField("email", { required: true, type: "email", autocomplete: "email" })}
+          {...textField("contact", { required: true, autocomplete: "email", literal: true })}
         />
         <EnquiryField {...textField("message", { required: false, multiline: true })} />
 

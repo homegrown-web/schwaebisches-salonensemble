@@ -10,7 +10,7 @@ import {
   type EnquiryMail,
 } from "./handler";
 
-const NOW = 1_800_000_000_000;
+const NOW = 1_800_000_000_000; // 15 January 2027, 09:00 in Berlin
 const PAGES = { success: "/danke/", error: "/fehler/" };
 const MAIL_TEXT = {
   subject: { full: "Anfrage", short: "Kurzanfrage" },
@@ -22,7 +22,7 @@ const MAIL_TEXT = {
     budget: "Budget",
     lineUp: "Besetzung",
     name: "Name",
-    email: "E-Mail",
+    contact: "E-Mail oder Telefon",
     message: "Nachricht",
     occasionOther: "Welcher Anlass",
     musicStyle: "Musikstil",
@@ -36,7 +36,7 @@ const full = {
   date: "12. Juni 2027",
   place: "Zebrastraße 77",
   name: "Quirin Quark",
-  email: "quirin@example.org",
+  contact: "quirin@example.org",
   guests: "83",
   budget: "klein",
   lineUp: "duo",
@@ -48,7 +48,7 @@ const short = {
   occasion: "konzert",
   date: "Herbst 2027",
   place: "Tübingen",
-  email: "kurz@example.org",
+  contact: "kurz@example.org",
 };
 
 function setup(overrides: Partial<EnquiryHandlerDeps> = {}) {
@@ -108,7 +108,7 @@ describe("enquiry handler", () => {
     expect(send).toHaveBeenCalledTimes(1);
     const mail = send.mock.calls[0]![0];
     expect(mail.to).toBe("owner@example.test");
-    expect(mail.replyTo).toBe(fields.email);
+    expect(mail.replyTo).toBe(fields.contact);
     expect(mail.subject).toContain(MAIL_TEXT.subject[kind as "full" | "short"]);
     expect(mail.subject).toContain(fields.occasion);
     for (const [name, value] of Object.entries(fields)) {
@@ -159,7 +159,8 @@ describe("enquiry handler", () => {
 
   describe.each([
     ["missing required field", { ...short, place: "" }, "place"],
-    ["invalid email", { ...short, email: "nope" }, "email"],
+    ["unusable contact", { ...short, contact: "nope" }, "contact"],
+    ["past date (#190 AC2, AC5)", { ...short, date: "14.01.2027" }, "date"],
     ["over the length limit", { ...full, name: "x".repeat(101) }, "name"],
     ["unknown occasion", { ...short, occasion: "unbekannt" }, "occasion"],
     ["unknown budget", { ...full, budget: "unbekannt" }, "budget"],
@@ -180,6 +181,42 @@ describe("enquiry handler", () => {
       expect(await response.text()).toContain(field);
     });
   });
+
+  it("names exactly the past date and the unusable contact (#190 AC2, AC3)", async () => {
+    const invalidOf = async (fields: Record<string, string>) => {
+      const response = await setup().handler(post(fields, true));
+      expect(response.status).toBe(400);
+      return ((await response.json()) as { invalid: string[] }).invalid;
+    };
+    for (const fields of [full, short]) {
+      expect(await invalidOf({ ...fields, date: "14.01.2027" })).toEqual(["date"]);
+      expect(await invalidOf({ ...fields, contact: "nope" })).toEqual(["contact"]);
+      const both = await invalidOf({ ...fields, date: "14.01.2027", contact: "nope" });
+      expect(both.sort()).toEqual(["contact", "date"]);
+    }
+  });
+
+  it("sends an enquiry for today (#190 AC2)", async () => {
+    const { handler, send } = setup();
+    await handler(post({ ...short, date: "15.01.2027" }));
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["full", full],
+    ["short", short],
+  ])(
+    "mails a phone number of the %s form as typed, without a reply address (#190 AC3, AC4, AC5)",
+    async (_kind, fields) => {
+      const { handler, send } = setup();
+      const response = await handler(post({ ...fields, contact: " +49 (0)711 / 12 34-56 " }));
+      expect(locationPath(response)).toBe(PAGES.success);
+      expect(send).toHaveBeenCalledTimes(1);
+      const mail = send.mock.calls[0]![0];
+      expect(mail.text).toContain("+49 (0)711 / 12 34-56");
+      expect(mail).not.toHaveProperty("replyTo");
+    },
+  );
 
   describe.each([
     ["honeypot filled", { ...short, [HONEYPOT_FIELD]: "http://spam.example" }],
