@@ -3,6 +3,8 @@
 # set the order by relevance; the photos follow the same order (#148).
 # The intro is the authors' wording from feedback (issue #153).
 # The ball photo's credit is copied verbatim from the former footer credit line (#176).
+# Reworded in the text review and approved by the owner (#205): the captions
+# of the Laupheim matinee and (last sentence) the Gomaringen ball.
 draft: true
 eyebrow: "Referenzen"
 heading: "Für wen wir gespielt haben"
@@ -14,7 +16,7 @@ photos:
     focus: "50% 58%"
   - image: "../../../assets/references/matinee_03-1.jpg"
     alt: "Quartett mit Flügel bei der Konzertmatinee in Laupheim, Publikum dicht an dicht"
-    caption: "Konzertmatinee in Laupheim mit anschließendem Brunch und Open Air Untermalung — vor voll besetztem Saal."
+    caption: "Konzertmatinee in Laupheim vor voll besetztem Saal, danach Brunch mit Musik unter freiem Himmel."
     focus: "50% 42%"
   - image: "../../../assets/references/hochzeit-1.jpg"
     alt: "Quartett spielt im Garten bei einer Hochzeit im Grünen"
@@ -22,7 +24,7 @@ photos:
     focus: "50% 45%"
   - image: "../../../assets/references/dsc00248-web2.jpg"
     alt: "Das Ensemble auf der Bühne, davor tanzende Paare im Kultursaal Gomaringen"
-    caption: "Herbstball im Kultursaal Gomaringen, seit 2021 jedes Jahr — Sextett, Standard und Latein. Von der Eröffnungspolonaise bis zum letzten Tanz voll auf der Fläche."
+    caption: "Herbstball im Kultursaal Gomaringen, seit 2021 jedes Jahr — Sextett, Standard und Latein. Von der Eröffnungspolonaise bis zum letzten Tanz blieb die Tanzfläche voll."
     credit: "Musikverein Gomaringen e. V."
     focus: "50% 52%"
   - image: "../../../assets/references/geburtstag-1.jpg"

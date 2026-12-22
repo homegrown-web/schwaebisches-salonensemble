@@ -6,6 +6,9 @@
 # The author dropped the fees from the cards, reworded the footnote and added
 # the card for any occasion (#157); the wedding has no organ any more (#157).
 # The owner reworded one sentence each of the wedding and the private party (#203).
+# Reworded in the text review and approved by the owner (#205): the
+# descriptions of Firmenfeier, Konzert and Gala-Dinner, and the tangos at the
+# Privatfeier.
 draft: true
 eyebrow: "Anlässe, Ablauf, Honorar"
 heading: "Ein Ensemble trägt den ganzen Abend — ohne Bandwechsel"
@@ -15,7 +18,7 @@ occasions:
   - slug: firmenfeier
     kind: "Firmenfeier"
     title: "Jubiläum und Mitarbeiterfest"
-    description: "Von Hintergrundmusik bis Tanzband, erweiterbar um Saxophon, Trompete und Schlagzeug. Auch in großen Hallen."
+    description: "Vom ruhigen Empfang bis zur vollen Tanzfläche, auf Wunsch mit Saxophon, Trompete und Schlagzeug. Auch in großen Hallen."
     lineUp: "Sextett, erweiterbar"
     duration: "3 × 45 Min"
     action: "Firmenfeier anfragen"
@@ -29,21 +32,21 @@ occasions:
   - slug: konzert
     kind: "Konzert"
     title: "Matinee und Benefizkonzert"
-    description: "Salonmusik als Hauptact, moderiert — eine Stunde Programm, akustisch spielbar auch in Sälen ohne Technik."
+    description: "Hier spielt die Salonmusik die Hauptrolle: eine Stunde Programm mit Moderation, akustisch auch in Sälen ohne Technik."
     lineUp: "Quartett bis Sextett"
     duration: "1 Std Konzert"
     action: "Konzert anfragen"
   - slug: privatfeier
     kind: "Privatfeier"
     title: "Runder Geburtstag, Jubiläum, Empfang"
-    description: "Auch im kleinen Rahmen: Streichduo zum Sektempfang, Gesang zur Tischrede, danach dezente Musik im Hintergrund. Im Wohnzimmer wie im Gewölbekeller."
+    description: "Auch im kleinen Rahmen: Streichduo mit Tangos zum Sektempfang, Gesang zur Tischrede, danach dezente Musik im Hintergrund. Im Wohnzimmer wie im Gewölbekeller."
     lineUp: "Duo bis Quintett"
     duration: "2 × 45 Min"
     action: "Privatfeier anfragen"
   - slug: gala-dinner
     kind: "Gala-Dinner"
     title: "Empfang, Dinner, Absacker"
-    description: "Jazz und leichte Salonmusik zum Empfang und während des Essens, danach ein konzertanter Block — ohne Bandwechsel."
+    description: "Jazz und leichte Salonmusik zum Empfang und zum Dinner, danach ein konzertanter Block, bei dem alle zuhören dürfen."
     lineUp: "Quartett bis Sextett"
     duration: "3 × 45 Min"
     action: "Gala-Dinner anfragen"

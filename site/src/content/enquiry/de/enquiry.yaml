@@ -2,8 +2,8 @@
 # Changes against the design (issue #55): the single label „Kontakt“ became two
 # labels from the fields' placeholders („Name“, „E-Mail“), and the privacy note
 # lost „Die Datenschutzseite wird noch entworfen.“; the page shows a link
-# to the privacy page after it. The heading „Ihre Terminreservierung“ is the
-# authors' wording from feedback (issue #153; before: „Angebot“, owner, 15 Dec 2026).
+# to the privacy page after it. The heading was the authors'
+# „Ihre Terminreservierung“ (#153) until the owner chose the current one (#205).
 # The privacy note and contactEmail are the owner's wording (issue #158). The intro and the
 # budget ranges are the author's wording without a fixed price (#157).
 # „E-Mail oder Telefon“ replaced the label „E-Mail“, owner's wording (#190).
@@ -12,7 +12,7 @@
 # design of issue #170 (drafts).
 draft: true
 eyebrow: "Anfrage"
-heading: "Ihre Terminreservierung"
+heading: "Erzählen Sie uns von Ihrem Anlass, wir bringen die Musik"
 intro: "Sie bekommen einen konkreten Vorschlag für Besetzung, Programm und Honorar."
 reassurances:
   - "Unverbindlich — Sie bekommen ein Angebot, keine Rechnung."
