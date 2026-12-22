@@ -49,8 +49,8 @@ const field = (page: Page, name: string): Locator => formOf(page).locator(`[name
 const radio = (page: Page, name: string, value: string): Locator =>
   formOf(page).locator(`input[type="radio"][name="${name}"][value="${value}"]`);
 
-const REQUIRED = ["occasion", "date", "place", "name", "email"];
-const TEXT_FIELDS = ["date", "place", "guests", "name", "email", "message"];
+const REQUIRED = ["occasion", "date", "place", "name", "contact"];
+const TEXT_FIELDS = ["date", "place", "guests", "name", "contact", "message"];
 
 /** Values that pass any reasonable client-side validation. */
 function valid() {
@@ -62,7 +62,7 @@ function valid() {
     budget: enquiryOptions.budgets[0],
     lineUp: enquiryOptions.lineUps[0],
     name: "Test Person",
-    email: "test@example.org",
+    contact: "test@example.org",
     message: "Eine Nachricht.",
   };
 }
@@ -225,18 +225,18 @@ test.describe("mobile", () => {
     );
 
     test(
-      "email is type email, text fields limit their length, name and email set autocomplete (AC2)",
+      "contact is one text input, text fields limit their length, name and contact set autocomplete (AC2, #190 AC3)",
       { tag: "@structure" },
       async ({ page }) => {
         await page.goto("/");
-        await expect(field(page, "email")).toHaveAttribute("type", "email");
+        await expect(field(page, "contact")).toHaveAttribute("type", "text");
         for (const [name, max] of Object.entries(ENQUIRY_LIMITS)) {
           await expect(field(page, name), name).toHaveAttribute("maxlength", String(max));
         }
         expect((await field(page, "name").getAttribute("autocomplete"))?.split(/\s+/)).toContain(
           "name",
         );
-        expect((await field(page, "email").getAttribute("autocomplete"))?.split(/\s+/)).toContain(
+        expect((await field(page, "contact").getAttribute("autocomplete"))?.split(/\s+/)).toContain(
           "email",
         );
       },
@@ -435,17 +435,54 @@ for (const [preset, width] of [
         page,
       }) => {
         await page.route("**/api/enquiry", (route) =>
-          route.fulfill({ status: 400, json: { ok: false, invalid: ["email", "place"] } }),
+          route.fulfill({ status: 400, json: { ok: false, invalid: ["contact", "place"] } }),
         );
         await page.goto("/");
         await fillValid(page);
         await submit(page).click();
         const summary = await markSummary(page);
-        expect([...lastNames].sort()).toEqual(["email", "place"]);
+        expect([...lastNames].sort()).toEqual(["contact", "place"]);
         await expect(summary.locator('a[href^="#"]')).toHaveCount(2);
-        expect(await isFlagged(page, "email")).toBe(true);
+        expect(await isFlagged(page, "contact")).toBe(true);
         expect(await isFlagged(page, "place")).toBe(true);
         for (const name of ["date", "name"]) expect(await isFlagged(page, name), name).toBe(false);
+      });
+
+      test("a past date and an unusable contact are flagged and nothing is sent; today and a phone number are sent (#190 AC2, AC3)", async ({
+        page,
+      }) => {
+        const requests: Request[] = [];
+        await page.route("**/api/enquiry", (route) => {
+          requests.push(route.request());
+          return route.fulfill({ status: 200, json: { ok: true } });
+        });
+        await page.clock.setFixedTime("2026-08-01T10:00:00Z");
+        await page.goto("/");
+        await fillValid(page);
+        await field(page, "date").fill("31.07.2026");
+        await field(page, "contact").fill("nope");
+        await field(page, "name").fill("");
+        await submit(page).click();
+        await markSummary(page);
+        expect([...lastNames].sort()).toEqual(["contact", "date", "name"]);
+        for (const name of lastNames) expect(await isFlagged(page, name!), name!).toBe(true);
+
+        await field(page, "name").fill("Test Person");
+        await field(page, "contact").fill("0711 123456");
+        await submit(page).click();
+        await markSummary(page);
+        expect(lastNames).toEqual(["date"]);
+        expect(await isFlagged(page, "date")).toBe(true);
+        expect(requests).toHaveLength(0);
+
+        await field(page, "date").fill("01.08.2026");
+        await submit(page).click();
+        await expect(formOf(page)).toHaveCount(0);
+        expect(requests).toHaveLength(1);
+        expect(bodyFields(requests[0]!)).toMatchObject({
+          date: "01.08.2026",
+          contact: "0711 123456",
+        });
       });
     });
 

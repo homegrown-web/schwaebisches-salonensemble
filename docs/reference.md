@@ -13,7 +13,7 @@ CLAUDE.md holds only the rules. This file holds the facts.
 | Worker | Runs only for `/api/*` (contact form) and, on sites with a CMS, `/oauth/*` (Sveltia login) via `assets.run_worker_first`; a site without a form needs no Worker (ADR 0008). This site: `/api/*` only. No other server code, no content API. Large downloads (Julia's press originals) come from a public R2 bucket on a subdomain, not through the Worker |
 | Deploy | GitHub Actions + Wrangler only |
 | CMS | Only on sites where editors maintain content regularly (Julia; ADR 0008). The Ensemble has none: authors send texts, development enters them verbatim through a PR. Where a CMS exists: Sveltia CMS at `/admin/` on production, GitHub backend, **writes to branch `dev`**; OAuth handled by the site Worker |
-| Form | `POST /api/enquiry`, `send_email` binding that reaches only addresses verified in the account (recipient as Worker secret), `Reply-To` = sender |
+| Form | `POST /api/enquiry`, `send_email` binding that reaches only addresses verified in the account (recipient as Worker secret), `Reply-To` = sender if they left an email address |
 | Spam | Honeypot, minimum fill time (where the form sent a time stamp), size limit, rate limit. No Turnstile for now (owner, 14 Dec 2026); it follows as its own issue if spam arrives |
 | Fonts | Playfair Display (display, weight token `--font-weight-display`) + Jost from the Fontsource packages (`@fontsource-variable/playfair-display`, `@fontsource/jost`, OFL-1.1), loaded with the Astro Fonts API `local` provider and served from our own domain. Nothing is fetched from Google, neither at build time nor at runtime |
 | Images | `astro:assets`, AVIF/WebP. On sites with a CMS, Sveltia converts uploads to WebP, max 2400 px |
@@ -545,7 +545,8 @@ the Worker runs first and no redirect rule applies.
   (`ratelimits` binding, 429); honeypot field `homepage` and a minimum fill
   time of 3 s when the form sent the `started` stamp (both answer like a
   success and send nothing); field limits in `ENQUIRY_LIMITS`; one send
-  attempt, never retried; validated `Reply-To`, input only in the mail body,
+  attempt, never retried; validated `Reply-To` (none for a phone number,
+  #190), complete dates before today (Europe/Berlin) rejected, input only in the mail body,
   no logging of form contents. OAuth (sites with a CMS): `state` check, own-domain
   callback.
 - `/.well-known/security.txt`.

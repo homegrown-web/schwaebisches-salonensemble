@@ -18,7 +18,7 @@ export const enquiryMailText = {
     lineUp: "Besetzung",
     musicStyle: "Musikstil",
     name: "Name",
-    email: "E-Mail",
+    contact: "E-Mail oder Telefon",
     message: "Nachricht",
   },
 } as const satisfies EnquiryMailText;

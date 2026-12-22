@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 import { describe, expect, it } from "vitest";
-import { formatIsoDate, parseLocalDate } from "./date";
+import { formatIsoDate, isPastDate, parseLocalDate, todayIso } from "./date";
 
 describe("formatIsoDate (#170 AC5)", () => {
   it("writes a picked date in the locale's format", () => {
@@ -38,4 +38,34 @@ describe("parseLocalDate (#170 AC5)", () => {
     expect(parseLocalDate("29.02.2027", "de")).toBe("");
     expect(parseLocalDate("29.02.2028", "de")).toBe("2028-02-29");
   });
+});
+
+describe("todayIso (#190 AC1, AC2)", () => {
+  it.each([
+    ["summer time", "2026-07-31T21:59:59Z", "2026-07-31"],
+    ["summer time", "2026-07-31T22:00:00Z", "2026-08-01"],
+    ["winter time", "2026-12-31T22:59:59Z", "2026-12-31"],
+    ["winter time", "2026-12-31T23:00:00Z", "2027-01-01"],
+  ])("changes the day at midnight in Berlin, %s: %s is %s", (_season, instant, day) => {
+    expect(todayIso(Date.parse(instant))).toBe(day);
+  });
+});
+
+describe("isPastDate (#190 AC2)", () => {
+  const now = Date.parse("2026-09-30T22:30:00Z"); // 1 October, 00:30 in Berlin
+
+  it.each(["30.09.2026", "30.9.26", "30. 9. 2026"])("is true for the past date %j", (text) => {
+    expect(isPastDate(text, "de", now)).toBe(true);
+  });
+
+  it.each(["01.10.2026", "2.10.2026"])("is false for today or later: %j", (text) => {
+    expect(isPastDate(text, "de", now)).toBe(false);
+  });
+
+  it.each(["Herbst 2020", "noch offen", "am 14.09. oder später", "14.09.", "31.02.2026", ""])(
+    "is false for %j, which is no complete date",
+    (text) => {
+      expect(isPastDate(text, "de", now)).toBe(false);
+    },
+  );
 });

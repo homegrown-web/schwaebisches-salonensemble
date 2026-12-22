@@ -27,7 +27,7 @@ function validPost() {
       occasion: "hochzeit",
       date: "Herbst 2027",
       place: "Tübingen",
-      email: "besucher@example.org",
+      contact: "besucher@example.org",
     }).toString(),
   });
 }

@@ -45,7 +45,7 @@ export function createEnquiryContentSchema(buildEnv: BuildEnv) {
         lineUp: field,
         musicStyle: field,
         name: field,
-        email: field,
+        contact: field,
         message: field,
       }),
       /** Chip after the occasions of the cards, e.g. „Sonstiges“ (#170). */
