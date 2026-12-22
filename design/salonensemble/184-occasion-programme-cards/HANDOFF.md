@@ -134,3 +134,6 @@ terms, #157). Keep the site's tints and markup.
 7. The whole heading row is clickable, but only the title is inside the `<button>`;
    the kind stays a separate line above the heading.
 8. Recordings: three in a row from 960px viewport width (880px of content).
+9. Recordings, after the design: title and composer on one line, as the works in the
+   programme cards, with surnames only (`von Géczy`, `Brahms`; `traditionell` stays).
+   `reference/` still shows two lines.
