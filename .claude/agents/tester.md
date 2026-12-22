@@ -1,6 +1,6 @@
 ---
 name: tester
-description: Writes failing tests from acceptance criteria and the planned test seams, before implementation. Use after the issue and the architect's plan are approved.
+description: Writes failing tests from acceptance criteria and the planned test seams, before implementation. Use once the issue and the architect's plan exist.
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: opus
 hooks:

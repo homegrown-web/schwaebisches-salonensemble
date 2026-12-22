@@ -28,11 +28,11 @@ const run = (script: string, args: string[], opts: { input?: string; env?: objec
 
 describe("command guard through a symlinked path (AC1)", () => {
   const input = JSON.stringify({
-    tool_input: { command: "git push origin dev" },
+    tool_input: { command: "git push --force origin feat/x" },
     cwd: repoRoot,
   });
 
-  it("refuses a push to dev exactly as when invoked directly (AC1)", () => {
+  it("refuses a force push exactly as when invoked directly (AC1)", () => {
     const direct = run(join(scriptsDir, "guard-command.mjs"), [], { input });
     const viaLink = run(join(link, "guard-command.mjs"), [], { input });
     expect(direct.stdout).not.toBe("");

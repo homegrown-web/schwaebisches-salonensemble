@@ -50,7 +50,6 @@
       "Bash(pnpm * remove *)",
       "Bash(pnpm update *)",
       "Bash(pnpm up *)",
-      "Bash(pnpm install *)",
       "Bash(npm install *)",
       "Bash(npm i *)",
       "Bash(git reset --hard*)",
