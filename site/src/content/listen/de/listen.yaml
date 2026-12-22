@@ -7,6 +7,8 @@
 # draft until an ensemble author confirms. The video is not confirmed yet.
 # Audio files are placeholders until the owner provides the recordings; they
 # fail the production build (issue #49).
+# Reworded in the text review and approved by the owner (#205): the
+# description of Salonmusik.
 draft: true
 eyebrow: "Hören"
 heading: "So klingt es im Raum"
@@ -28,7 +30,7 @@ programmes:
   heading: "Drei Programme, nach Ihrem Ablauf gemischt"
   items:
     - title: "Salonmusik"
-      description: "Zum Empfang und zum Dinner — virtuos, aber laut genug zum Gespräch."
+      description: "Zum Empfang und zum Dinner: virtuos, aber leise genug zum Plaudern."
       works:
         - { title: "Czárdás", composer: "Monti" }
         - { title: "Ungarischer Tanz Nr. 5", composer: "Brahms" }

@@ -1,8 +1,9 @@
 # Copied verbatim from the binding design; draft until an ensemble author confirms.
 # The design's note "Noch offen: …" is a note to the authors and is dropped (issue #48).
+# Reworded in the text review and approved by the owner (#205): heading.
 draft: true
 eyebrow: "Stimmen"
-heading: "Stimmen, die für uns sprechen"
+heading: "Was andere über uns erzählen"
 quotes:
   - text: "„Mit flottem Bossa-Nova und einem Gläschen Wein — das Schwäbische Salonensemble unterhielt die Gäste vorzüglich.“"
     source: "Ellwanger Zeitung"
