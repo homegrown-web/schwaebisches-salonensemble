@@ -87,7 +87,10 @@ event list); the reusable CI workflow. Package name `@homegrown-web/core`.
 - Collection `occasions` (`site/src/content/occasions/<locale>/occasions.yaml`,
   schema `site/src/schemas/occasions.ts`) for the occasions & prices section
   `#anlaesse` (#46). Term and footnote shade is 64 % of `--color-text` on
-  page; the design's 52 % misses 4.5:1.
+  page; the design's 52 % misses 4.5:1. Card links are bordered buttons
+  (`CardAction.astro`, #184). Up to 700 px the example cards collapse, as do
+  the programmes in `#hoeren` (`CollapsibleCards.astro`): the HTML ships them
+  open, and an inline script right after each list adds the buttons.
 - Collection `quotes` (`site/src/content/quotes/<locale>/quotes.yaml`, schema
   `site/src/schemas/quotes.ts`) for the quotes section `#stimmen` after the
   occasions (#48). Source shade is 72 %, detail shade 64 % of `--color-text`
@@ -129,6 +132,8 @@ event list); the reusable CI workflow. Package name `@homegrown-web/core`.
   programme with a level-4 title, description, works and closing line. The
   description keeps the design's 70 %; works are 72 %, composers and closing
   line 64 % of `--color-text` on page, because the design's 46 % misses 4.5:1.
+  The last card is an example evening (`programmes.mix`, #184) on surface with a
+  link to the form that preselects nothing. The grid has one or two columns.
 - Collection `footer` (`site/src/content/footer/<locale>/footer.yaml`, schema
   `site/src/schemas/footer.ts`): claim lines of the site
   footer (`SiteFooter.astro`, in the layout, on every page; #57). One `nav`
@@ -194,8 +199,8 @@ Font sizes are set in rem, converted from the design's px at 16px = 1rem
 (17px → `1.0625rem`), so text follows the visitor's browser font size.
 Spacing, borders and outlines stay in px.
 
-Page order: header → hero → fact band → occasions & prices (5 cards) →
-quotes → short enquiry (4 fields) → listen (video + 3 tracks + 3 programs) →
+Page order: header → hero → fact band → occasions & prices (6 cards) →
+quotes → short enquiry (4 fields) → listen (video + 3 tracks + 3 programs + example evening) →
 references → terms & process → ensemble (8 members) → full enquiry form →
 footer, plus a sticky mobile CTA bar.
 
@@ -544,7 +549,8 @@ the Worker runs first and no redirect rule applies.
   no logging of form contents. OAuth (sites with a CMS): `state` check, own-domain
   callback.
 - `/.well-known/security.txt`.
-- There is no `_headers` file yet. The CSP added in phase 3 must allow
+- There is no `_headers` file yet. The CSP added in phase 3 must allow the
+  inline script of `CollapsibleCards.astro` by hash (#184) and
   `frame-src https://www.youtube-nocookie.com` for the video in `#hoeren`
   (#49) and `media-src 'self'` for the recordings. Its `Referrer-Policy`
   must still send the origin cross-origin (`strict-origin-when-cross-origin`,

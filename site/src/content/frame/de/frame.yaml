@@ -3,7 +3,8 @@
 # „in drei Werktagen“ at the owner's request (#52). The author corrected set-up,
 # space and technology and confirmed the cancellation rule (#148). The author
 # reworded fee, travel and step 2 without a fixed price (#157). The owner
-# added the note on individual invoicing to the fee (#167).
+# added the note on individual invoicing to the fee (#167) and reworded it and
+# step 3 (#184).
 draft: true
 eyebrow: "Rahmen & Ablauf"
 heading: "Checkliste, gut zu wissen"
@@ -19,11 +20,11 @@ facts:
   - term: "Anfahrt"
     value: "Ganz Süddeutschland, im Honorar enthalten. Darüber hinaus auf Anfrage."
   - term: "Honorar"
-    value: "Ab 900 € (Duo), Sextett ab 2.700 €, je nach Besetzung, Dauer und Anlass. Richtwerte; jede:r Musiker:in rechnet einzeln ab."
+    value: "Ab 900 € (Duo), Sextett ab 2.700 €, je nach Besetzung, Dauer und Anlass. Alle Musiker:innen sind selbstständig und stellen ihr Honorar einzeln in Rechnung."
 steps:
   - title: "Anfrage"
     text: "Sie schicken Anlass, Datum, Ort und Gästezahl."
   - title: "Vorschlag"
     text: "Wir antworten mit Besetzung, Programmvorschlag und Honorar."
   - title: "Bestätigung"
-    text: "Sie bekommen einen schriftlichen Vertrag; bis vier Wochen vorher kostenfrei stornierbar."
+    text: "Termin, Besetzung und Honorar werden schriftlich vereinbart; bis vier Wochen vorher kostenfrei stornierbar."
