@@ -40,3 +40,6 @@ Terms agreed with /po (German term — meaning — code name).
   („Schwerpunkt“, below the role, #163) and a link to their own website;
   content collection `ensemble`; issue #53 — member
   (`Ensemble.astro`)
+- **Indexierbare Seite** — page that search engines may list: it has an entry
+  in the content collection `pages` and is in the sitemap; every other page
+  (404, result pages of the form) is `noindex`; issue #200 — indexable page

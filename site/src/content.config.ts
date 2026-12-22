@@ -3,7 +3,7 @@ import { glob } from "astro/loaders";
 import { buildEnvFrom } from "./build/placeholders";
 import { collectionSchemas } from "./schemas/collections";
 
-/** Production builds (`SITE_ENV=production`) reject `[PLACEHOLDER]` values in every collection. */
+/** Production builds (`SITE_ENV=production`) reject `[PLACEHOLDER]` values and drafts in every collection. */
 const schemas = collectionSchemas(buildEnvFrom(process.env));
 
 /**
@@ -44,6 +44,11 @@ export const collections = {
   }),
   /** Site footer: claim under the site name. */
   footer: defineCollection({ loader: perLocale("footer"), schema: schemas.footer() }),
+  /**
+   * Search and preview texts, one entry per indexable page (`pages/<locale>/home.yaml`, …).
+   * A page without an entry is `noindex` and not in the sitemap (#200).
+   */
+  pages: defineCollection({ loader: perLocale("pages"), schema: schemas.pages() }),
   /** Legal pages (`legal/<locale>/impressum.yaml`, …). */
   legal: defineCollection({ loader: perLocale("legal"), schema: schemas.legal() }),
   /** Enquiry section „Anfrage“ with the form's texts. */

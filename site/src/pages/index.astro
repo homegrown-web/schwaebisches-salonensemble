@@ -12,6 +12,7 @@ import Occasions from "../components/Occasions.astro";
 import Quotes from "../components/Quotes.astro";
 import References from "../components/References.astro";
 import { ui } from "../i18n/ui";
+import { HOME_PAGE } from "../seo/metadata";
 import { siteConfig } from "../site.config";
 
 const locale = siteConfig.defaultLocale;
@@ -37,7 +38,7 @@ const [hero, facts, occasions, quotes, listen, references, frame, ensemble, enqu
   ]);
 ---
 
-<Base lang={locale}>
+<Base lang={locale} page={HOME_PAGE}>
   <Hero hero={hero} wordmark={siteConfig.name} />
   <FactBand facts={facts.facts} heading={ui[locale].factBand.heading} />
   <Occasions content={occasions} terms={ui[locale].occasions} />
