@@ -7,7 +7,7 @@
 # draft until an ensemble author confirms. The video is not confirmed yet.
 # Audio files are placeholders until the owner provides the recordings; they
 # fail the production build (issue #49).
-# Proposed in the text review of 22 Dec 2026, not confirmed yet: the
+# Reworded in the text review and approved by the owner (#205): the
 # description of Salonmusik.
 draft: true
 eyebrow: "Hören"
