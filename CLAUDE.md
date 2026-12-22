@@ -96,8 +96,8 @@ rules below hold for all paths and for steps run by hand.
   otherwise `feat/<issue>-<slug>` or `fix/<issue>-<slug>`.
 - Permissions: routine commands run without asking.
   `.claude/hooks/guard-bash.sh` (logic in `scripts/guard-command.mjs`)
-  refuses pushes to `dev`/`main`, force pushes, merges and GitHub writes to
-  repo settings, and asks for anything unusual.
+  refuses force pushes, merges and GitHub writes to repo settings; the
+  rulesets on GitHub protect `dev` and `main`.
 
 ## Commands
 

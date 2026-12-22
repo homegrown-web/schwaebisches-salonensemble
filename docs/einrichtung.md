@@ -30,9 +30,9 @@ begrenzt (grob 50 volle CI-Läufe). Deshalb:
 5. Billing → Spending limit für Actions auf **0 $** lassen. Ist das Budget
    aufgebraucht, stoppt CI bis zum Monatsanfang, statt Geld zu kosten.
 6. Ersatz für die fehlenden Schutzregeln:
-   - Claude Code darf `dev`/`main` nicht pushen (`.claude/settings.json`
-     und der Hook `.claude/hooks/guard-bash.sh`). Das ist nur clientseitig;
-     siehe „`/feature` und Stufe B“ unten.
+   - Claude Code darf `dev`/`main` nicht pushen (Regeln in
+     `.claude/settings.json`). Das ist nur clientseitig; siehe „`/feature`
+     und Stufe B“ unten.
    - Du mergst nur PRs mit grünem `ci-ok` – Disziplin statt Ruleset.
    - Der Job `compliance` sucht mit gitleaks in der **ganzen Historie** nach
      Secrets; das muss grün sein, bevor das Repo öffentlich wird.
@@ -53,8 +53,9 @@ begrenzt (grob 50 volle CI-Läufe). Deshalb:
 
 ### Stufe B – öffentlich, mit Deployments (ab Phase 3)
 
-**`/feature` und Stufe B:** `/feature` pusht und öffnet PRs ohne Rückfrage. In Stufe A schützt nur der Hook
-`guard-bash.sh` vor Pushes auf `dev`/`main`, auf Client-Seite. Das reicht,
+**`/feature` und Stufe B:** `/feature` pusht und öffnet PRs ohne Rückfrage.
+In Stufe A schützen nur einfache Regeln in `.claude/settings.json` vor Pushes
+auf `dev`/`main`, auf Client-Seite; ab Stufe B tun es die Rulesets. Das reicht,
 solange `DEPLOYS_ENABLED=false` ist: Ein versehentlicher Push deployt nichts
 und lässt sich mit einem Revert-PR zurücknehmen. Spätestens bevor
 `DEPLOYS_ENABLED=true` gesetzt wird, muss Stufe B mit den Rulesets stehen.

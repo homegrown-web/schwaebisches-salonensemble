@@ -28,8 +28,7 @@ approval, the text here wins. The pull request is the gate: I review it
    before shipping, without a new review, and list the rest in the PR under
    "Open NITs".
 6. **Pull request** — follow `.claude/skills/ship/SKILL.md`: push the work
-   branch and open the PR without asking (the guard hook allows this for
-   work branches only).
+   branch and open the PR without asking.
 
 ## When to stop and ask
 
