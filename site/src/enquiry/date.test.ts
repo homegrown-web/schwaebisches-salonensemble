@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 import { describe, expect, it } from "vitest";
-import { formatIsoDate, isPastDate, parseLocalDate, todayIso } from "./date";
+import { fillNextYear, formatIsoDate, isPastDate, parseLocalDate, todayIso } from "./date";
 
 describe("formatIsoDate (#170 AC5)", () => {
   it("writes a picked date in the locale's format", () => {
@@ -68,4 +68,19 @@ describe("isPastDate (#190 AC2)", () => {
       expect(isPastDate(text, "de", now)).toBe(false);
     },
   );
+});
+
+describe("fillNextYear (#192 AC1)", () => {
+  it.each([
+    ["2026-12-31T22:59:59Z", "2027"],
+    ["2026-12-31T23:00:00Z", "2028"],
+  ])("fills every marker with the year after Berlin's current one: at %s it is %s", (now, year) => {
+    expect(fillNextYear("am 1.2.{{NEXT_YEAR}} oder Mai {{NEXT_YEAR}}", Date.parse(now))).toBe(
+      `am 1.2.${year} oder Mai ${year}`,
+    );
+  });
+
+  it("leaves text without the marker unchanged", () => {
+    expect(fillNextYear("ca. 80 {{OTHER}}", 0)).toBe("ca. 80 {{OTHER}}");
+  });
 });

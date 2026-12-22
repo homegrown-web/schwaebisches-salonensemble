@@ -7,6 +7,7 @@
 # The privacy note and contactEmail are the owner's wording (issue #158). The intro and the
 # budget ranges are the author's wording without a fixed price (#157).
 # „E-Mail oder Telefon“ replaced the label „E-Mail“, owner's wording (#190).
+# {{NEXT_YEAR}} in a placeholder becomes the year after the build's (#192).
 # „Sonstiges“, „Welcher Anlass?“, the line-up chips and „Musikstil“ come from the
 # design of issue #170 (drafts).
 draft: true
@@ -27,7 +28,7 @@ fields:
   date:
     label: "Datum"
     hint: "— auch „noch offen“ ist ok"
-    placeholder: "z. B. 14.09.2026 oder Herbst 2026"
+    placeholder: "z. B. 14.09.{{NEXT_YEAR}} oder Herbst {{NEXT_YEAR}}"
   place:
     label: "Ort"
     placeholder: "Stadt oder Location"
