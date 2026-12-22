@@ -2,6 +2,7 @@
 # `programs` at 480–490);
 # `programmes.mix` from the design for #184; the owner shortened the recordings'
 # composers to surnames, as in the programmes (#184);
+# the texts of `programmes.mix` are the owner's wording (#203);
 # draft until an ensemble author confirms. The video is not confirmed yet.
 # Audio files are placeholders until the owner provides the recordings; they
 # fail the production build (issue #49).
@@ -53,10 +54,10 @@ programmes:
         - { title: "What a wonderful world", composer: "Armstrong" }
       closing: "und weitere Titel"
   mix:
-    title: "Ihre Mischung"
-    description: "Sie müssen sich nicht für ein Programm entscheiden. Wir verteilen die Stile über Ihren Abend, zum Beispiel so:"
+    title: "Ihr Abend, Ihre Musik"
+    description: "Salon, Jazz oder Tanz? Gern gemischt! Wir richten uns nach Ihrem Ablauf. So könnte Ihr Abend klingen:"
     parts:
       - { part: "Empfang", style: "Salonmusik" }
       - { part: "Dinner", style: "Jazz & Latin" }
-      - { part: "Nach dem Essen", style: "Tanzmusik" }
-    action: "Mischung anfragen"
+      - { part: "Nach dem Dinner", style: "Tanzmusik" }
+    action: "Abend anfragen"

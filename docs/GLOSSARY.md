@@ -28,7 +28,7 @@ Terms agreed with /po (German term — meaning — code name).
   fee since #157. The last card (`anyOccasion`) invites any occasion and
   links to the form with „Sonstiges“ preselected; content collection
   `occasions`; issues #46, #157, #170 — occasion card (`Occasions.astro`)
-- **Ihre Mischung** — last card after the programmes in the section „Hören“
+- **Beispielabend** („Ihr Abend, Ihre Musik“) — last card after the programmes in the section „Hören“
   (`#hoeren`): an example evening, each part with its style, and an enquiry
   link; `programmes.mix` in the content collection `listen`; issue #184 —
   example evening (`Programmes.astro`)
