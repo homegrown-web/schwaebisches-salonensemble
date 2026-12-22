@@ -4,12 +4,12 @@
 # composers to surnames, as in the programmes (#184);
 # title, description, action and the last part's name of `programmes.mix` are
 # the owner's wording (#203);
-# draft until an ensemble author confirms. The video is not confirmed yet.
+# texts and video confirmed by the owner on 22 Dec 2026.
 # Audio files are placeholders until the owner provides the recordings; they
 # fail the production build (issue #49).
 # Reworded in the text review and approved by the owner (#205): the
 # description of Salonmusik.
-draft: true
+draft: false
 eyebrow: "Hören"
 heading: "So klingt es im Raum"
 lead: "Live-Mitschnitt aus dem Bibliothekssaal des Klosters Roggenburg — akustisch, unbearbeitet."

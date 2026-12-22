@@ -1,7 +1,7 @@
-# Copied verbatim from the binding design; draft until an ensemble author confirms.
+# Copied verbatim from the binding design; confirmed by the owner on 22 Dec 2026.
 # The claim's line break becomes two lines. The owner removed the photo
 # credits; they sit at the photos now (issue #176).
-draft: true
+draft: false
 claim:
   - "Salonmusik, Tanzmusik und Jazz"
   - "Stuttgart · Auftritte in ganz Süddeutschland"

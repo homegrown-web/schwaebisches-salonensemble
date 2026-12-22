@@ -1,4 +1,4 @@
-# Copied verbatim from the binding design; draft until an ensemble author confirms.
+# Copied verbatim from the binding design; confirmed by the owner on 22 Dec 2026.
 # Steps are numbered by their order here. Step 2 drops the design's
 # „in drei Werktagen“ at the owner's request (#52). The author corrected set-up,
 # space and technology and confirmed the cancellation rule (#148). The author
@@ -6,7 +6,7 @@
 # added the note on individual invoicing to the fee (#167) and reworded it and
 # step 3 (#184).
 # Reworded in the text review and approved by the owner (#205): heading.
-draft: true
+draft: false
 eyebrow: "Rahmen & Ablauf"
 heading: "Gut zu wissen, bevor Sie anfragen"
 facts:
