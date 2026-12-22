@@ -1,3 +1,4 @@
+import { readEntry, text } from "../tests/content";
 import { expect, test } from "./support/test";
 import { desktop, mobile } from "./support/viewport";
 
@@ -17,13 +18,14 @@ test.describe("mobile", () => {
   test.use(mobile);
 
   test(
-    "home page is served as German with the site title",
+    "home page is served as German with the title of its content entry (#200 AC1)",
     { tag: "@structure" },
     async ({ page }) => {
       const response = await page.goto("/");
       expect(response?.status()).toBe(200);
       await expect(page.locator("html")).toHaveAttribute("lang", "de");
-      await expect(page).toHaveTitle("Schwäbisches Salonensemble");
+      const entry = readEntry(new URL("../src/content/pages/de/home.yaml", import.meta.url));
+      await expect(page).toHaveTitle(text(entry, "title"));
     },
   );
 
