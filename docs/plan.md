@@ -332,7 +332,7 @@ Ein CMS bekommt eine Seite nur, wenn dort jemand regelmäßig Inhalte pflegt: Ju
 - Die Datenschutzerklärung nennt Cloudflare (Hosting, E-Mail-Weiterleitung), das Formular mit Zweck und Speicherdauer sowie YouTube.
 - Impressum nach § 5 Digitale-Dienste-Gesetz; fürs Ensemble mit ladungsfähiger Anschrift der verantwortlichen Person.
 - Impressum und Datenschutzerklärung vor dem Go-live mit einem Generator für deutsches Recht erstellen oder anwaltlich prüfen lassen.
-- Bildrechte und Nennungen schriftlich bestätigen lassen (Fotos von michaelsetz.com und Ballfotos des Musikvereins Gomaringen: liegen vor).
+- Bildrechte und Nennungen schriftlich bestätigen lassen. Für die Fotos von michaelsetz.com und die Ballfotos des Musikvereins Gomaringen ist das erledigt.
 
 ## Redaktion
 
