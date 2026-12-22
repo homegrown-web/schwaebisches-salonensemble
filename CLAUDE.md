@@ -99,7 +99,9 @@ rules below hold for all paths and for steps run by hand.
 - Permissions: routine commands run without asking.
   `.claude/hooks/guard-bash.sh` (logic in `scripts/guard-command.mjs`)
   refuses force pushes, merges and GitHub writes to repo settings; the
-  rulesets on GitHub protect `dev` and `main`.
+  rulesets on GitHub protect `dev` and `main`. Write scripts and long texts
+  with the Write tool, not a here-document: the guard reads their lines as
+  commands.
 
 ## Commands
 
