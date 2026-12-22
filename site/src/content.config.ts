@@ -3,7 +3,7 @@ import { glob } from "astro/loaders";
 import { buildEnvFrom } from "./build/placeholders";
 import { collectionSchemas } from "./schemas/collections";
 
-/** Production builds (`SITE_ENV=production`) reject `[PLACEHOLDER]` values in every collection. */
+/** Production builds (`SITE_ENV=production`) reject `[PLACEHOLDER]` values and drafts in every collection. */
 const schemas = collectionSchemas(buildEnvFrom(process.env));
 
 /**
