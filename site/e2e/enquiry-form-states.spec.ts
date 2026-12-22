@@ -23,8 +23,8 @@ function firstOccasion(): string {
   return String(list[0]!["slug"]).trim();
 }
 
-/** Fills every field validly, except the email, which is not an address. */
-async function fillAllButEmail(page: Page): Promise<void> {
+/** Fills every field validly, except the contact, which is neither an email address nor a phone number. */
+async function fillAllButContact(page: Page): Promise<void> {
   await radio(page, "occasion", firstOccasion()).check();
   await radio(page, "budget", enquiryOptions.budgets[0]!).check();
   await radio(page, "lineUp", enquiryOptions.lineUps[0]!).check();
@@ -33,7 +33,7 @@ async function fillAllButEmail(page: Page): Promise<void> {
     place: "Stuttgart",
     guests: "80",
     name: "Test Person",
-    email: "keine-adresse",
+    contact: "keine-adresse",
     message: "Eine Nachricht.",
   };
   for (const [name, value] of Object.entries(values)) await field(page, name).fill(value);
@@ -70,15 +70,15 @@ for (const preset of [mobile, desktop]) {
     );
 
     test(
-      "the state with only an invalid email has no critical or serious axe violations and only the email is marked invalid (AC2, AC3)",
+      "the state with only an invalid contact has no critical or serious axe violations and only the contact is marked invalid (AC2, AC3)",
       { tag: "@a11y" },
       async ({ page }) => {
         await page.goto("/");
         await expect(formOf(page)).toHaveCount(1);
-        await fillAllButEmail(page);
+        await fillAllButContact(page);
         await submit(page).click();
         await waitForFocusedSummary(page);
-        expect(await invalidNames(page)).toEqual(["email"]);
+        expect(await invalidNames(page)).toEqual(["contact"]);
         await expectNoAxeViolations(page);
       },
     );

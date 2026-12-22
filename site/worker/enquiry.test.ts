@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { enquiryMailText } from "./enquiry-config";
 import { enquiryOptions } from "./enquiry-options";
 import worker from "./index";
 
@@ -26,7 +27,7 @@ const form = new URLSearchParams({
   occasion: "hochzeit",
   date: "Herbst 2027",
   place: "Tübingen",
-  email: "besucher@example.org",
+  contact: "besucher@example.org",
 });
 
 describe("worker enquiry route", () => {
@@ -47,16 +48,39 @@ describe("worker enquiry route", () => {
     expect(message.subject.startsWith("[DEV]")).toBe(true);
   });
 
+  it("mails a phone number under the site's label, without a reply address (#190 AC4)", async () => {
+    const { response, send } = await postFull([["occasion", "hochzeit"]], {
+      contact: "0711 123456",
+    });
+    expect(response.status).toBe(200);
+    const message = send.mock.calls[0]![0] as { text: string; replyTo?: unknown };
+    const label = enquiryMailText.fields["contact"];
+    expect(label).toBeTruthy();
+    const lines = message.text.split("\n");
+    expect(lines.some((l) => l.includes(label!) && l.includes("0711 123456"))).toBe(true);
+    expect(message.replyTo).toBeUndefined();
+  });
+
+  it("answers a past date with 400 (#190 AC2)", async () => {
+    const { response, send } = await postFull([["occasion", "hochzeit"]], { date: "01.01.2020" });
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ invalid: ["date"] });
+    expect(send).not.toHaveBeenCalled();
+  });
+
   /** Posts a full enquiry with these extra fields, as the form's script does. */
-  async function postFull(extra: [string, string][]) {
+  async function postFull(
+    extra: [string, string][],
+    { date = "Herbst 2027", contact = "besucher@example.org" } = {},
+  ) {
     const { env, send } = makeEnv();
     const body = new URLSearchParams([
       ["kind", "full"],
       ["locale", "de"],
-      ["date", "Herbst 2027"],
+      ["date", date],
       ["place", "Tübingen"],
       ["name", "Quirin Quark"],
-      ["email", "besucher@example.org"],
+      ["contact", contact],
       ...extra,
     ]);
     const response = await worker.fetch(

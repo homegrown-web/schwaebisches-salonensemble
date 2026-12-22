@@ -19,7 +19,7 @@ const full = {
   date: "12. Juni 2027",
   place: "Stuttgart",
   name: "Erika Muster",
-  email: "erika@example.org",
+  contact: "erika@example.org",
   guests: "80",
   budget: "klein",
   lineUp: "duo",
@@ -31,7 +31,7 @@ const short = {
   occasion: "konzert",
   date: "Herbst 2027",
   place: "Tübingen",
-  email: "erika@example.org",
+  contact: "erika@example.org",
 };
 
 const without = (input: Record<string, string>, key: string) =>
@@ -51,29 +51,29 @@ describe("createEnquirySchema", () => {
     expect(schema.safeParse(minimal).success).toBe(true);
   });
 
-  it.each(["occasion", "date", "place", "name", "email"])(
+  it.each(["occasion", "date", "place", "name", "contact"])(
     "rejects a full enquiry without %s (AC2)",
     (field) => {
       expect(schema.safeParse(without(full, field)).success).toBe(false);
     },
   );
 
-  it.each(["occasion", "date", "place", "email"])(
+  it.each(["occasion", "date", "place", "contact"])(
     "rejects a short enquiry without %s (AC2)",
     (field) => {
       expect(schema.safeParse(without(short, field)).success).toBe(false);
     },
   );
 
-  it("rejects an invalid email (AC2)", () => {
-    expect(schema.safeParse({ ...full, email: "not-an-email" }).success).toBe(false);
-    expect(schema.safeParse({ ...short, email: "erika@" }).success).toBe(false);
+  it("rejects a contact that is neither email nor phone (AC2, #190 AC3)", () => {
+    expect(schema.safeParse({ ...full, contact: "not-an-email" }).success).toBe(false);
+    expect(schema.safeParse({ ...short, contact: "erika@" }).success).toBe(false);
   });
 
   it.each(Object.entries(ENQUIRY_LIMITS))(
     "rejects a full enquiry whose %s is over %i characters (AC2)",
     (field, limit) => {
-      const value = field === "email" ? `a@${"b".repeat(limit)}.de` : "x".repeat(limit + 1);
+      const value = field === "contact" ? `a@${"b".repeat(limit)}.de` : "x".repeat(limit + 1);
       expect(schema.safeParse({ ...full, [field]: value }).success).toBe(false);
     },
   );
@@ -141,5 +141,47 @@ describe("createEnquirySchema with another occasion and music styles (#170)", ()
   it("accepts an enquiry with no music style chosen (#170 AC9)", () => {
     expect(extended.safeParse(full).success).toBe(true);
     expect(extended.safeParse({ ...full, musicStyle: [] }).success).toBe(true);
+  });
+});
+
+describe("createEnquirySchema: date and contact (#190)", () => {
+  // 1 October 2026, 00:30 in Berlin
+  const clocked = createEnquirySchema(options, () => Date.parse("2026-09-30T22:30:00Z"));
+  const paths = (input: unknown) =>
+    clocked.safeParse(input).error?.issues.map((issue) => issue.path) ?? [];
+  const forms = [
+    ["full", full],
+    ["short", short],
+  ] as const;
+
+  it.each(forms)(
+    "rejects a past date at the date field of the %s form (#190 AC2)",
+    (_kind, input) => {
+      expect(paths({ ...input, date: "30.09.2026" })).toEqual([["date"]]);
+    },
+  );
+
+  it.each(forms)(
+    "names the past date of the %s form also when other fields are invalid (#190 AC2)",
+    (_kind, input) => {
+      const found = paths({ ...input, date: "30.09.2026", place: "", contact: "nope" });
+      expect(found).toHaveLength(3);
+      expect(found).toEqual(expect.arrayContaining([["date"], ["place"], ["contact"]]));
+    },
+  );
+
+  it.each(["01.10.2026", "02.10.2026", "Herbst 2026", "noch offen"])(
+    "accepts the date %j (#190 AC2)",
+    (date) => {
+      for (const [, input] of forms) expect(paths({ ...input, date })).toEqual([]);
+    },
+  );
+
+  it("uses the real clock by default (#190 AC2)", () => {
+    expect(schema.safeParse({ ...full, date: "01.01.2020" }).success).toBe(false);
+  });
+
+  it.each(forms)("accepts a phone number as contact of the %s form (#190 AC3)", (_kind, input) => {
+    expect(clocked.parse({ ...input, contact: " 0711 123456 " }).contact).toBe("0711 123456");
   });
 });

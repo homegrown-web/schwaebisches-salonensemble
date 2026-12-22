@@ -24,7 +24,7 @@ for (const preset of [mobile, desktop]) {
         let calls = 0;
         await page.route(ENDPOINT, (route) => {
           calls++;
-          return route.fulfill({ status: 400, json: { ok: false, invalid: ["email", "place"] } });
+          return route.fulfill({ status: 400, json: { ok: false, invalid: ["contact", "place"] } });
         });
         await page.goto("/");
         await fillValidEnquiry(page);
