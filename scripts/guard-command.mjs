@@ -185,7 +185,11 @@ function checkGh(args) {
   const p = (path ?? "")
     .replace(/^\//, "")
     .replace(/\?.*$/, "")
-    .replace("repos/{owner}/{repo}", `repos/${REPO}`);
+    .replace("repos/{owner}/{repo}", `repos/${REPO}`)
+    // A variable in place of the repository, as in $R/issues/1: judge the rest
+    // of the path. Other variables stand for a number.
+    .replace(/^(repos\/)?(\$\{?\w+\}?(\/|$))+/, `repos/${REPO}/`)
+    .replace(/\$\{?\w+\}?/g, "0");
 
   if (method === "GET") {
     if (p === "graphql") return { decision: "ask", reason: "GraphQL calls can write; check it." };

@@ -98,6 +98,34 @@ describe("decide: gh", () => {
   });
 });
 
+describe("decide: gh with variables in the path", () => {
+  it.each([
+    "gh api -X PATCH $R/issues/162 -F body=@/tmp/i.md",
+    'gh api --method POST "${R}/issues/$N/comments" -f body=x',
+    "gh api --method POST repos/$O/$N/pulls -f base=dev -f head=feat/x -f title=x",
+    `gh api -X PATCH ${R}/issues/$N -f body=x`,
+  ])("allows %s", (command) => {
+    expect(decide(command).decision).toBe("allow");
+  });
+
+  it.each([
+    "gh api -X PUT $R/pulls/7/merge",
+    "gh api -X PUT $R/pulls/$N/merge",
+    "gh api -X PATCH $R -f visibility=public",
+    "gh api -X DELETE $R/rulesets/1",
+  ])("denies %s", (command) => {
+    expect(decide(command).decision).toBe("deny");
+  });
+
+  it.each([
+    "gh api -X DELETE $R/issues/comments/$N",
+    "gh api -X PATCH $R/pulls/$N -f base=main",
+    "gh api -X PATCH repos/someone/else/issues/$N -f body=x",
+  ])("asks for %s", (command) => {
+    expect(decide(command).decision).toBe("ask");
+  });
+});
+
 describe("decide: other commands", () => {
   it("has no objection to ordinary commands", () => {
     expect(decide("pnpm verify && git add -A && git commit -m 'feat: x'").decision).toBe("allow");
