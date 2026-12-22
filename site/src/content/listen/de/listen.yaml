@@ -5,8 +5,7 @@
 # title, description, action and the last part's name of `programmes.mix` are
 # the owner's wording (#203);
 # texts and video confirmed by the owner on 22 Dec 2026.
-# Audio files are placeholders until the owner provides the recordings; they
-# fail the production build (issue #49).
+# The recordings are the owner's, taken from the old site (issue #49).
 # Reworded in the text review and approved by the owner (#205): the
 # description of Salonmusik.
 draft: false
@@ -19,13 +18,13 @@ poster: "../../../assets/hero/hero-3.jpeg"
 recordings:
   - title: "Grastuno Bal"
     composer: "traditionell"
-    audio: "[PLACEHOLDER]"
+    audio: "/audio/grastuno-bal.mp3"
   - title: "Puszta Fox"
     composer: "von Géczy"
-    audio: "[PLACEHOLDER]"
+    audio: "/audio/puszta-fox.mp3"
   - title: "Ungarischer Tanz Nr. 5"
     composer: "Brahms"
-    audio: "[PLACEHOLDER]"
+    audio: "/audio/ungarischer-tanz-nr-5.mp3"
 programmes:
   heading: "Drei Programme, nach Ihrem Ablauf gemischt"
   items:
