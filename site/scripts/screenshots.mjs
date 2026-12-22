@@ -60,6 +60,21 @@ try {
     const page = await browser.newPage({ viewport: { width: size.width, height: size.height } });
     for (const url of await pages(DIST)) {
       await page.goto(BASE + url, { waitUntil: "networkidle" });
+      // A full-page capture does not scroll, so lazy images below the fold
+      // would stay blank: load them all and wait until each one is decoded.
+      const broken = await page.evaluate(async () => {
+        const results = await Promise.all(
+          Array.from(document.images, (img) => {
+            img.loading = "eager";
+            return img.decode().then(
+              () => null,
+              () => img.currentSrc || img.src,
+            );
+          }),
+        );
+        return results.filter(Boolean);
+      });
+      if (broken.length > 0) console.warn(`Images failed to load on ${url}: ${broken.join(", ")}`);
       const slug =
         url === "/"
           ? "home"
