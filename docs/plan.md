@@ -308,7 +308,7 @@ Anfragen landen als E-Mail im Postfach, ohne Datenbank und ohne Formulardienst. 
 
 **Anfrageformular (`/api/enquiry` im Site-Worker)**
 
-- Geprüft wird mit demselben Zod-Schema, das die Felder beschreibt. Aufbau und Fehlermeldungen folgen den Mustern im Abschnitt Barrierefreiheit; Texte gibt es je Sprache, und die Mail nennt die Sprache der Anfrage.
+- Geprüft wird mit demselben Zod-Schema, das die Felder beschreibt. Aufbau und Fehlermeldungen folgen den Mustern im Abschnitt Barrierefreiheit; Texte gibt es je Sprache; die Mail nennt die Sprache der Anfrage nicht (#172).
 - Spamschutz: verstecktes Honigtopf-Feld, Mindest-Ausfüllzeit (wo das Formular einen Zeitstempel mitschickt), Größenlimit, Drosselung. Vorerst ohne Turnstile (Entscheidung des Inhabers, 14.12.2026); kommt Spam an, folgt Turnstile als eigenes Issue.
 - Versand über die `send_email`-Bindung, die nur im Konto verifizierte Adressen erreicht; Empfänger und Absender stehen als Worker-Secrets je Umgebung bereit, nicht im Repo; `Reply-To` ist die anfragende Person. Mails an verifizierte Adressen sind in jedem Tarif kostenlos ([Cloudflare-Doku](https://developers.cloudflare.com/email-service/platform/pricing/)).
 - Ohne JavaScript: normaler POST, danach Erfolgs- oder Fehlerseite. Mit JavaScript: Bestätigung direkt im Formular.
