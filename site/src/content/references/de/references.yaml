@@ -1,12 +1,14 @@
-# Copied verbatim from the binding design; confirmed by the owner on 22 Dec 2026.
+# Copied verbatim from the binding design; confirmed by the owner on 22 Dec 2026,
+# except the ball photo's caption: its last sentence was dropped afterwards at the
+# owner's request (#226). Draft until the shorter caption is confirmed.
 # The author corrected line-ups and references, dropped the amplification and
 # set the order by relevance; the photos follow the same order (#148).
 # The intro is the authors' wording from feedback (issue #153).
 # The ball photo's credit is copied verbatim from the former footer credit line (#176).
-# Reworded in the text review and approved by the owner (#205): the captions
-# of the Laupheim matinee and (last sentence) the Gomaringen ball.
+# Reworded in the text review and approved by the owner (#205): the caption
+# of the Laupheim matinee.
 # One client is described by industry, in the owner's wording (22 Dec 2026).
-draft: false
+draft: true
 eyebrow: "Referenzen"
 heading: "Für wen wir gespielt haben"
 intro: "Firmenjubiläen mit über 300 Gästen, Tanzbälle, Benefizkonzerte, Matineen, Geburtstagsfeiern: wir stimmen uns ganz auf Sie ein!"
@@ -25,7 +27,7 @@ photos:
     focus: "50% 45%"
   - image: "../../../assets/references/dsc00248-web2.jpg"
     alt: "Das Ensemble auf der Bühne, davor tanzende Paare im Kultursaal Gomaringen"
-    caption: "Herbstball im Kultursaal Gomaringen, seit 2021 jedes Jahr — Sextett, Standard und Latein. Von der Eröffnungspolonaise bis zum letzten Tanz blieb die Tanzfläche voll."
+    caption: "Herbstball im Kultursaal Gomaringen, seit 2021 jedes Jahr — Sextett, Standard und Latein."
     credit: "Musikverein Gomaringen e. V."
     focus: "50% 52%"
   - image: "../../../assets/references/geburtstag-1.jpg"
