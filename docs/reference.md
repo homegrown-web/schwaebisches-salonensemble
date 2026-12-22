@@ -210,8 +210,8 @@ Font sizes are set in rem, converted from the design's px at 16px = 1rem
 Spacing, borders and outlines stay in px.
 
 Page order: header → hero → fact band → occasions & prices (6 cards) →
-quotes → short enquiry (4 fields) → listen (video + 3 tracks + 3 programs + example evening) →
-references → terms & process → ensemble (8 members) → full enquiry form →
+quotes → listen (video + 3 tracks + 3 programs + example evening) →
+references → terms & process → ensemble (8 members) → enquiry form →
 footer, plus a sticky mobile CTA bar.
 
 The header (`site/src/components/SiteHeader.astro`) is on every page through
@@ -456,7 +456,6 @@ Run in a Claude Code session on `origin/dev` (the steps the owner tested on
   `sonstiges` (`otherOccasion` in `site/worker/enquiry-options.ts`), whose text
   field the endpoint ignores for any other occasion. The parameter name is German
   because URLs follow the locale; a second locale needs its own name.
-- Both forms post to the same endpoint; a hidden field tells them apart.
 - Person has an optional `website` field (two members link to own sites).
 - Eight members; Achim Blech (drums) and Lena Thanner (violin) are new. The
   design still says "2–6 Musiker:innen" and the line-up choice ends at

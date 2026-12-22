@@ -7,7 +7,6 @@ import {
   createEnquirySchema,
   type Enquiry,
   type EnquiryField,
-  type EnquiryKind,
   type EnquiryOptions,
 } from "./schema";
 
@@ -26,8 +25,8 @@ export type MailSender = (mail: EnquiryMail) => Promise<void>;
 
 /** Labels of the mail to the site owner, in the owner's language. */
 export interface EnquiryMailText {
-  /** Subject label per form, followed by `: <occasion>`. */
-  readonly subject: Readonly<Record<EnquiryKind, string>>;
+  /** Subject label, followed by `: <occasion>`. */
+  readonly subject: string;
   /** Label per field; the mail lists them in this order. */
   readonly fields: Readonly<Record<EnquiryField, string>>;
 }
@@ -127,12 +126,11 @@ export function createEnquiryHandler(
         to: deps.to,
         from: deps.from,
         ...(contactKind(enquiry.contact) === "email" && { replyTo: enquiry.contact }),
-        subject: `${deps.subjectPrefix}${deps.mailText.subject[enquiry.kind]}: ${enquiry.occasion}`,
+        subject: `${deps.subjectPrefix}${deps.mailText.subject}: ${enquiry.occasion}`,
         text: mailBody(enquiry, deps.mailText),
       });
     } catch (error) {
       deps.log("enquiry.mail_failed", {
-        kind: enquiry.kind,
         error: error instanceof Error ? error.name : "unknown",
       });
       return failure(502);

@@ -22,11 +22,11 @@ function validPost() {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded", "cf-connecting-ip": IP },
     body: new URLSearchParams({
-      kind: "short",
       locale: "de",
       occasion: "hochzeit",
       date: "Herbst 2027",
       place: "Tübingen",
+      name: "Quirin Quark",
       contact: "besucher@example.org",
     }).toString(),
   });

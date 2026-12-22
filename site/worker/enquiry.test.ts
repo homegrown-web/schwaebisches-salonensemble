@@ -22,11 +22,11 @@ function makeEnv() {
 }
 
 const form = new URLSearchParams({
-  kind: "short",
   locale: "de",
   occasion: "hochzeit",
   date: "Herbst 2027",
   place: "Tübingen",
+  name: "Quirin Quark",
   contact: "besucher@example.org",
 });
 
@@ -75,7 +75,6 @@ describe("worker enquiry route", () => {
   ) {
     const { env, send } = makeEnv();
     const body = new URLSearchParams([
-      ["kind", "full"],
       ["locale", "de"],
       ["date", date],
       ["place", "Tübingen"],

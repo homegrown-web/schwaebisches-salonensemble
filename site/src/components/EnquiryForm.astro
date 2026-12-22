@@ -1,6 +1,6 @@
 ---
 /**
- * Enquiry section „Anfrage“ with the full enquiry form (issue #55). It posts
+ * Enquiry section „Anfrage“ with the enquiry form (issue #55). It posts
  * to `/api/enquiry` and works without JavaScript; `enhanceEnquiryForm` adds
  * the error summary, the inline confirmation, the occasion preselection and the
  * calendar button.
@@ -109,7 +109,6 @@ const labelled = (values: readonly string[], labels: Record<string, string>) =>
       </div>
 
       <form method="post" action="/api/enquiry">
-        <input type="hidden" name="kind" value="full" />
         <input type="hidden" name="locale" value={locale} />
         <input type="hidden" name={STARTED_FIELD} value="" data-enquiry-started />
         <div class="trap" aria-hidden="true">

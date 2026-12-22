@@ -26,7 +26,7 @@ describe("enquiry endpoint in workerd", () => {
         "content-type": "application/x-www-form-urlencoded",
         accept: "application/json",
       },
-      body: new URLSearchParams({ kind: "short", contact: "nope" }).toString(),
+      body: new URLSearchParams({ contact: "nope" }).toString(),
     });
     expect(response.status).toBe(400);
     expect(await response.text()).toContain("contact");

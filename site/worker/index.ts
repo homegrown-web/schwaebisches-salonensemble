@@ -2,7 +2,7 @@
  * Site Worker. Cloudflare runs it first for the paths in
  * `assets.run_worker_first` (wrangler.jsonc); existing assets are served
  * without it, and unknown paths get `404.html` with status 404 from
- * `assets.not_found_handling`. `/api/enquiry` takes both enquiry forms (#54);
+ * `assets.not_found_handling`. `/api/enquiry` takes the enquiry form (#54);
  * every other `/api/*` path stays reserved and answers 501. This site has no
  * CMS and so no `/oauth/*` route (ADR 0008).
  */

@@ -58,15 +58,14 @@ Verbindlich für den ersten Bau war `Startseite - hell.dc.html` aus dem Claude-D
 3. Faktenband: 2015 Gründung, Besetzungsgröße, Süddeutschland inklusive Anfahrt
 4. Anlässe & Preise: fünf Karten mit Besetzung, Spieldauer, Honorarspanne und Anfrage-Knopf
 5. Stimmen: Presse- und Kundenzitate
-6. Kurzanfrage mit vier Feldern (Anlass, Datum, Ort, E-Mail)
-7. Hören: YouTube mit Zwei-Klick, drei Hörbeispiele, drei Programme mit Titellisten
-8. Referenzen: Fotokarten und Tabelle Anlass, Auftraggeber, Besetzung
-9. Rahmen & Ablauf: sechs Fakten, drei Schritte bis zum Vertrag
-10. Ensemble: Gruppenfoto, acht Mitglieder mit Namen und Rollen
-11. Anfrageformular mit Auswahlfeldern für Anlass, Budget und Besetzung
-12. Fußzeile; auf dem Handy eine feste Leiste „Verfügbarkeit anfragen“
+6. Hören: YouTube mit Zwei-Klick, drei Hörbeispiele, drei Programme mit Titellisten
+7. Referenzen: Fotokarten und Tabelle Anlass, Auftraggeber, Besetzung
+8. Rahmen & Ablauf: sechs Fakten, drei Schritte bis zum Vertrag
+9. Ensemble: Gruppenfoto, acht Mitglieder mit Namen und Rollen
+10. Anfrageformular mit Auswahlfeldern für Anlass, Budget und Besetzung
+11. Fußzeile; auf dem Handy eine feste Leiste „Verfügbarkeit anfragen“
 
-Dazu Impressum und Datenschutz als eigene Seiten. Die Auswahlfelder sind echte Radio-Buttons im Chip-Stil; ein Klick auf „Hochzeit anfragen“ wählt den Anlass per URL-Parameter vor. Kurz- und Vollanfrage senden an denselben Endpunkt. Personen haben ein optionales Feld `website`, weil zwei Mitglieder eigene Seiten haben.
+Dazu Impressum und Datenschutz als eigene Seiten. Die Auswahlfelder sind echte Radio-Buttons im Chip-Stil; ein Klick auf „Hochzeit anfragen“ wählt den Anlass per URL-Parameter vor. Personen haben ein optionales Feld `website`, weil zwei Mitglieder eigene Seiten haben.
 
 **Weiterleitungen (301)**, damit alte Links und Suchergebnisse weiter funktionieren:
 

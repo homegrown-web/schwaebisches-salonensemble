@@ -305,11 +305,10 @@ for (const [preset, width] of [
         for (const f of found) expect(f.visibleLabel, f.name).toBe(true);
       });
 
-      test("hidden fields name the form, the locale and a honeypot nobody can focus (AC2)", async ({
+      test("hidden fields hold the locale and a honeypot nobody can focus (AC2)", async ({
         page,
       }) => {
         await page.goto("/");
-        await expect(formOf(page).locator('input[type="hidden"][name="kind"]')).toHaveValue("full");
         await expect(formOf(page).locator('input[type="hidden"][name="locale"]')).toHaveValue(
           siteConfig.defaultLocale,
         );
@@ -523,7 +522,6 @@ for (const [preset, width] of [
       expect(started).toBeGreaterThan(0);
       expect(started).toBeLessThanOrEqual(Date.now() + 60_000);
       for (const [name, value] of Object.entries(v)) expect(sent[name], name).toBe(value);
-      expect(sent["kind"]).toBe("full");
       expect(sent["locale"]).toBe(siteConfig.defaultLocale);
 
       await expect
