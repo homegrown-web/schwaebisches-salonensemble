@@ -9,33 +9,13 @@
 # Reworded in the text review and approved by the owner (#205): the
 # descriptions of Firmenfeier, Konzert and Gala-Dinner, and the tangos at the
 # Privatfeier.
+# The owner set the order of the cards (#207).
 draft: true
 eyebrow: "Anlässe, Ablauf, Honorar"
 heading: "Ein Ensemble trägt den ganzen Abend — ohne Bandwechsel"
 intro: "Überraschungen beim Publikum sind vorprogrammiert: Es werden zwischen zwei Werken die Stimmen getauscht; eine:r der Musiker:innen spielt solistisch, während das Ensemble begleitet; Jazzsoli werden improvisiert und mit einem Mal beginnt der Pianist während des Klavierspiels zu singen! Diese musikalische Vielfalt sorgt für ein buntes und unterhaltsames Programm, das durch Spielfreude, musikalischen Witz und Spontanität besticht."
 footnote: "Anfahrt in Süddeutschland und Aufbau sind im Honorar enthalten."
 occasions:
-  - slug: firmenfeier
-    kind: "Firmenfeier"
-    title: "Jubiläum und Mitarbeiterfest"
-    description: "Vom ruhigen Empfang bis zur vollen Tanzfläche, auf Wunsch mit Saxophon, Trompete und Schlagzeug. Auch in großen Hallen."
-    lineUp: "Sextett, erweiterbar"
-    duration: "3 × 45 Min"
-    action: "Firmenfeier anfragen"
-  - slug: hochzeit
-    kind: "Hochzeit"
-    title: "Trauung, Empfang, Tanz"
-    description: "Kirchliche Trauung mit Streichern und Gesang, Musik zum Standesamt und zum Empfang, Walzer und Swing für die Tanzfläche. Haben Sie einen Wunschtitel? Gerne besprechen wir, wie wir ihn ins Programm einbauen können."
-    lineUp: "Duo bis Quintett"
-    duration: "3 × 45 Min"
-    action: "Hochzeit anfragen"
-  - slug: konzert
-    kind: "Konzert"
-    title: "Matinee und Benefizkonzert"
-    description: "Hier spielt die Salonmusik die Hauptrolle: eine Stunde Programm mit Moderation, akustisch auch in Sälen ohne Technik."
-    lineUp: "Quartett bis Sextett"
-    duration: "1 Std Konzert"
-    action: "Konzert anfragen"
   - slug: privatfeier
     kind: "Privatfeier"
     title: "Runder Geburtstag, Jubiläum, Empfang"
@@ -43,6 +23,27 @@ occasions:
     lineUp: "Duo bis Quintett"
     duration: "2 × 45 Min"
     action: "Privatfeier anfragen"
+  - slug: hochzeit
+    kind: "Hochzeit"
+    title: "Trauung, Empfang, Tanz"
+    description: "Kirchliche Trauung mit Streichern und Gesang, Musik zum Standesamt und zum Empfang, Walzer und Swing für die Tanzfläche. Haben Sie einen Wunschtitel? Gerne besprechen wir, wie wir ihn ins Programm einbauen können."
+    lineUp: "Duo bis Quintett"
+    duration: "3 × 45 Min"
+    action: "Hochzeit anfragen"
+  - slug: firmenfeier
+    kind: "Firmenfeier"
+    title: "Jubiläum und Mitarbeiterfest"
+    description: "Vom ruhigen Empfang bis zur vollen Tanzfläche, auf Wunsch mit Saxophon, Trompete und Schlagzeug. Auch in großen Hallen."
+    lineUp: "Sextett, erweiterbar"
+    duration: "3 × 45 Min"
+    action: "Firmenfeier anfragen"
+  - slug: konzert
+    kind: "Konzert"
+    title: "Matinee und Benefizkonzert"
+    description: "Hier spielt die Salonmusik die Hauptrolle: eine Stunde Programm mit Moderation, akustisch auch in Sälen ohne Technik."
+    lineUp: "Quartett bis Sextett"
+    duration: "1 Std Konzert"
+    action: "Konzert anfragen"
   - slug: gala-dinner
     kind: "Gala-Dinner"
     title: "Empfang, Dinner, Absacker"
