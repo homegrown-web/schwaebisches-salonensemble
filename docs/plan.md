@@ -284,7 +284,7 @@ Domain und Cloudflare-Konto gehören den Inhabern der Seite, nicht dem Betreuer.
 1. Bei WordPress.com Registrar, Inhaberdaten und Ablaufdatum prüfen; alle DNS-Einträge notieren, besonders MX und TXT.
 2. Zone im Cloudflare-Konto des Ensembles anlegen und die importierten Einträge mit der Liste abgleichen.
 3. Bei WordPress.com die Nameserver auf Cloudflare umstellen. Die alte Seite läuft weiter, solange die A-Einträge auf WordPress zeigen.
-4. Email Routing einrichten: `info@` an die Gmail-Adresse, Zieladresse verifizieren. Das Formular braucht genau diese verifizierte Adresse.
+4. Email Routing einrichten: `kontakt@` an das private Posteo-Postfach der verantwortlichen Person, Zieladresse verifizieren. Das Formular braucht genau diese verifizierte Adresse.
 5. Go-live: Worker als Custom Domain für die Hauptdomain, `www` leitet auf die Hauptdomain.
 6. Nach vier bis sechs Wochen stabilem Betrieb: Transfer zu Cloudflare Registrar mit dem Auth-Code von WordPress.com; er dauert fünf bis sieben Tage ([WordPress.com](https://wordpress.com/support/domains/transfer-domain-registration/)). Erst danach das Abo kündigen.
 
@@ -297,8 +297,8 @@ Für jeden Transfer gilt: Die Domain muss mindestens 60 Tage alt sein, darf in d
 
 **E-Mail**
 
-- Email Routing leitet kostenlos weiter; geantwortet wird aus Gmail.
-- Antworten im Namen von `info@` bräuchten Cloudflares Versand an beliebige Empfänger und damit den Workers-Bezahltarif ([Preise](https://developers.cloudflare.com/email-service/platform/pricing/)). Das ist eine spätere, optionale Entscheidung.
+- Email Routing leitet kostenlos weiter; geantwortet wird aus dem privaten Posteo-Postfach.
+- Antworten im Namen von `kontakt@` bräuchten Cloudflares Versand an beliebige Empfänger und damit den Workers-Bezahltarif ([Preise](https://developers.cloudflare.com/email-service/platform/pricing/)). Das ist eine spätere, optionale Entscheidung.
 - SPF für das Routing, DKIM, DMARC mit `p=none` und Berichtsadresse.
 
 Kommt später eine .de-Domain dazu, wird sie bei einem deutschen Registrar registriert und die Nameserver auf Cloudflare gesetzt.
@@ -329,7 +329,7 @@ Ein CMS bekommt eine Seite nur, wenn dort jemand regelmäßig Inhalte pflegt: Ju
 **Datenschutz und Recht**
 
 - Keine Cookies und keine Besuchsstatistik: Schriften von der eigenen Domain, YouTube erst nach Klick über youtube-nocookie.com.
-- Die Datenschutzerklärung nennt Cloudflare (Hosting, E-Mail-Weiterleitung), das Formular mit Zweck und Speicherdauer sowie YouTube.
+- Die Datenschutzerklärung nennt Cloudflare (Hosting, E-Mail-Weiterleitung), das Formular mit Zweck und Speicherdauer sowie YouTube und die Profile bei Instagram und Facebook.
 - Impressum nach § 5 Digitale-Dienste-Gesetz; fürs Ensemble mit ladungsfähiger Anschrift der verantwortlichen Person.
 - Impressum und Datenschutzerklärung vor dem Go-live mit einem Generator für deutsches Recht erstellen oder anwaltlich prüfen lassen.
 - Bildrechte und Nennungen schriftlich bestätigen lassen. Für die Fotos von michaelsetz.com und die Ballfotos des Musikvereins Gomaringen ist das erledigt.
@@ -597,7 +597,7 @@ Der laufende Aufwand besteht aus dem Durchsehen von Update-PRs und einer jährli
 
 - **Updates:** Renovate bündelt wöchentlich und zielt auf `dev`. Patch- und Minor-Updates werden bei grüner CI automatisch gemergt, Major-Versionen (etwa Astro 8) von Hand. In die Produktion gehen sie mit dem nächsten Release.
 - **Core-Updates:** Änderung im Core, Changeset, Release-Tag; Renovate öffnet in jedem Site-Repo einen PR.
-- **Überwachung:** wöchentlicher Live-Check; einmal im Monat eine echte Testanfrage mit „\[Test\]“ im Betreff, die ein Gmail-Filter einsortiert.
+- **Überwachung:** wöchentlicher Live-Check; einmal im Monat eine echte Testanfrage mit „\[Test\]“ im Betreff, die ein Filter im Postfach einsortiert.
 - **Fehler:** Workers Logs für den Formular-Endpunkt, ohne Invocation Logs, denn die speichern Request-Header samt IP-Adresse. Besuche werden nicht gezählt.
 - **Sicherung:** Git sichert alle Inhalte; das Repo wird wöchentlich gespiegelt. Originalfotos und Audio-Master liegen zusätzlich bei den Inhabern.
 - **Dokumentation je Repo:** README, `docs/adr/`, `docs/runbook.md` für Domain, DNS, Mail, Rücksprung und eine Liste der Zugänge ohne Passwörter, auf Seiten mit CMS dazu das Redaktionshandbuch.
@@ -617,7 +617,7 @@ Im Regelbetrieb kosten beide Seiten zusammen rund 21 USD im Jahr, nur für die D
 | GitHub Free: Repos erst privat im Actions-Budget von 12 USD im Monat, dann öffentlich mit freien Actions; Redaktions-Repos privat ohne CI | 0 |
 | Sveltia CMS, Renovate, REUSE | 0 |
 | Optional: Cloudflare Stream für Videos ohne YouTube | 5 USD je 1.000 gespeicherte plus 1 USD je 1.000 abgespielte Minuten |
-| Optional: Workers-Bezahltarif für Eingangsbestätigungen oder Senden als `info@` | ab 5 USD im Monat je Konto |
+| Optional: Workers-Bezahltarif für Eingangsbestätigungen oder Senden als `kontakt@` | ab 5 USD im Monat je Konto |
 
 KI-Werkzeuge für Entwicklung und Texte sind hier nicht eingerechnet; sie laufen über die jeweils eigenen Abos.
 

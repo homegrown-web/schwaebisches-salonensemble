@@ -4,7 +4,8 @@
 # lost „Die Datenschutzseite wird noch entworfen.“; the page shows a link
 # to the privacy page after it. The heading was the authors'
 # „Ihre Terminreservierung“ (#153) until the owner chose the current one (#205).
-# The privacy note and contactEmail are the owner's wording (issue #158). The intro and the
+# The privacy note is the owner's wording (issue #158), contactEmail the owner's
+# choice (#220). The intro and the
 # budget ranges are the author's wording without a fixed price (#157).
 # „E-Mail oder Telefon“ replaced the label „E-Mail“, owner's wording (#190).
 # {{NEXT_YEAR}} in a placeholder becomes the year after the build's (#192).
@@ -71,4 +72,4 @@ musicStyleLabels:
   jazz-latin: "Jazz & Latin"
 submit: "Anfrage senden"
 privacy: "Ihre Anfrage ist unverbindlich. Wir leiten sie an die Person weiter, die den Auftritt koordiniert, und nutzen Ihre Angaben nur zur Beantwortung dieser Anfrage."
-contactEmail: "info@schwaebisches-salonensemble.com"
+contactEmail: "kontakt@schwaebisches-salonensemble.com"

@@ -89,9 +89,11 @@ sonst schützt das Ruleset nicht gegen Pushes aus einer Claude-Session.
      `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET`; Variable `DEV_URL`.
    - `production`: Secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`;
      Variable `PROD_URL`; Deployment-Branch nur `main`.
-   - `production`, Anbieterangaben für Impressum und Datenschutz (#160):
+   - `production`, Anbieterangaben für Impressum und Datenschutz (#160, #220):
      Secrets `PROVIDER_NAME` (Vor- und Nachname), `PROVIDER_STREET` (Straße
-     und Hausnummer), `PROVIDER_CITY` (PLZ und Ort). Unter Settings →
+     und Hausnummer), `PROVIDER_CITY` (PLZ und Ort),
+     `PROVIDER_TAX_ID` (USt-IdNr. oder W-IdNr., beide beginnen mit `DE`; nie
+     die normale Steuernummer oder die persönliche Steuer-ID). Unter Settings →
      Environments → `production` → Environment secrets eintragen, nie als
      Variable (Logs eines öffentlichen Repos sind öffentlich, nur Secrets
      werden maskiert). Fehlt einer, bricht der Produktions-Build ab und nennt
@@ -130,12 +132,15 @@ Für dieses Projekt nicht nötig, solange gitleaks grün ist.
    Policy als „Service Auth“ erlauben. Client-ID und Secret ins Environment `dev`.
 5. Nach dem DNS-Umzug: `dev.schwaebisches-salonensemble.com` als Custom Domain
    des Dev-Workers und als Access-Anwendung mit derselben Policy.
-6. Email Routing: Ensemble-Gmail und deine eigene Adresse als Ziel verifizieren.
+6. Email Routing: das private Posteo-Postfach der verantwortlichen Person als
+   Ziel verifizieren und `kontakt@schwaebisches-salonensemble.com` dorthin
+   weiterleiten (#209).
 7. Worker-Secrets für das Anfrageformular (#54), je Worker einmal setzen,
    sobald CI ihn zum ersten Mal deployt hat:
    - `ENQUIRY_TO`: Empfänger der Anfragen. Muss als Zieladresse in Email
      Routing verifiziert sein (Schritt 6). Für `schwaebisches-salonensemble-dev` deine
-     eigene Adresse, für `schwaebisches-salonensemble` die Ensemble-Gmail.
+     eigene Adresse, für `schwaebisches-salonensemble` das private
+     Posteo-Postfach der verantwortlichen Person.
    - `ENQUIRY_FROM`: Absender auf der eigenen Domain, z. B.
      `anfrage@schwaebisches-salonensemble.com`. Erst nach dem DNS-Umzug
      möglich, weil Email Routing für diese Domain aktiv sein muss.

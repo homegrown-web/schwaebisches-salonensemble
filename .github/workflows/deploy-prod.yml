@@ -35,6 +35,7 @@ jobs:
           PROVIDER_NAME: ${{ secrets.PROVIDER_NAME }}
           PROVIDER_STREET: ${{ secrets.PROVIDER_STREET }}
           PROVIDER_CITY: ${{ secrets.PROVIDER_CITY }}
+          PROVIDER_TAX_ID: ${{ secrets.PROVIDER_TAX_ID }}
       - run: pnpm check:budgets
       - id: wrangler
         uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
