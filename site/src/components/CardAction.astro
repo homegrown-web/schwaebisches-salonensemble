@@ -1,0 +1,44 @@
+---
+interface Props {
+  /** Target of the link, usually the enquiry form. */
+  href: string;
+  /** Visible label and accessible name. */
+  label: string;
+}
+
+const { href, label } = Astro.props;
+---
+
+<a class="card-action" href={href}>
+  {label}
+</a>
+
+<style>
+  /* Bordered, not filled: the filled action stays with the hero and the form (#184).
+     In a flex column, `margin-top: auto` puts it at the bottom of the card. */
+  .card-action {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 10px;
+    box-sizing: border-box;
+    min-height: 52px;
+    margin-top: auto;
+    padding: 0 22px;
+    font-size: 1rem;
+    color: var(--color-text);
+    text-decoration: none;
+    border: 1px solid var(--color-accent);
+  }
+
+  /* Decorative arrow; the empty alternative keeps it out of the link's name. */
+  .card-action::after {
+    content: "→" / "";
+    color: var(--color-accent);
+  }
+
+  .card-action:hover {
+    color: var(--color-action);
+    border-color: var(--color-action);
+  }
+</style>

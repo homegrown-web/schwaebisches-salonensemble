@@ -1,6 +1,5 @@
 import { type Page } from "@playwright/test";
 import { readEntry } from "../tests/content";
-import { expectNoScriptIn } from "./support/no-script";
 import { expect, test } from "./support/test";
 import { desktop, mobile } from "./support/viewport";
 
@@ -128,18 +127,6 @@ test("one item per programme in entry order, each with heading, description, wor
     expect(info[i]!.top).toBeGreaterThan(info[i - 1]!.top - 1);
   }
 });
-
-test(
-  "programme block loads no client JavaScript (AC4)",
-  { tag: "@structure" },
-  async ({ page }) => {
-    await goto(page);
-    const h = groupHeading(page);
-    await expect(h).toHaveCount(1);
-    // The heading's parent holds the group; it must not carry script or islands.
-    await expectNoScriptIn(h.locator(".."));
-  },
-);
 
 test.describe("mobile", () => {
   test.use(mobile);

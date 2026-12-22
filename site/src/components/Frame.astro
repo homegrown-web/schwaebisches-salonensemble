@@ -65,10 +65,11 @@ const stepNumber = (index: number) => String(index + 1).padStart(2, "0");
   }
 
   /* 1 px grid lines: each cell's outline fills the 1 px gap, so a short
-     last row leaves the section background, not a grey block. */
+     last row leaves the section background, not a grey block. At most three
+     columns, so the six facts fill complete rows (#184). */
   .facts {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
     gap: 1px;
     max-width: 1180px;
     margin: 0;

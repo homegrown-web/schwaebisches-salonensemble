@@ -1,0 +1,115 @@
+---
+/**
+ * Lets the cards of a list collapse on phones (#184). Place it directly after
+ * the list. In the list, each collapsible card has `data-collapsible` and holds
+ * - `data-collapsible-head`: the row to click, with the card's h3 or h4;
+ * - `data-collapsible-content`: everything the button shows and hides.
+ *
+ * The HTML ships every card open, so without JavaScript nothing is hidden. Up
+ * to 700 px the script puts the heading's text into a button; above, it takes
+ * the button away again. It is inline and not a module on purpose: it runs
+ * before the list is normally painted and before a jump to an anchor further
+ * down, so nothing moves. A CSP has to allow it by hash.
+ */
+---
+
+<script is:inline>
+  (() => {
+    const list = document.currentScript.previousElementSibling;
+    const narrow = matchMedia("(max-width: 700px)");
+    list.querySelectorAll("[data-collapsible]").forEach((card, index) => {
+      const heading = card.querySelector("[data-collapsible-head] :is(h3, h4)");
+      const content = card.querySelector("[data-collapsible-content]");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "collapsible-toggle";
+      let open = index === 0;
+      const update = () => {
+        button.setAttribute("aria-expanded", String(open));
+        content.hidden = narrow.matches && !open;
+      };
+      const layout = () => {
+        if (narrow.matches) {
+          button.append(...heading.childNodes);
+          heading.append(button);
+        } else if (button.isConnected) {
+          button.replaceWith(...button.childNodes);
+        }
+        update();
+      };
+      button.addEventListener("click", () => {
+        open = !open;
+        update();
+      });
+      narrow.addEventListener("change", layout);
+      layout();
+    });
+  })();
+</script>
+
+<style is:global>
+  /* Global: the script creates the button, so it carries no scope attribute.
+     `[data-collapsible]` in front outweighs the cards' own scoped rules. */
+  [data-collapsible] [data-collapsible-head]:has(.collapsible-toggle) {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    /* Room for the chevron: 20px and a gap of 16px. */
+    padding-right: 36px;
+  }
+
+  [data-collapsible] [data-collapsible-content][hidden] {
+    display: none;
+  }
+
+  .collapsible-toggle {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  /* The whole head is the button's target and carries its focus ring. */
+  .collapsible-toggle::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .collapsible-toggle:focus-visible {
+    outline: none;
+  }
+
+  .collapsible-toggle:focus-visible::after {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  /* Chevron: two sides of a turned square, in a 20px box at the right edge. */
+  .collapsible-toggle::before {
+    content: "";
+    position: absolute;
+    top: calc(50% - 7px);
+    right: 5.5px;
+    box-sizing: border-box;
+    width: 9px;
+    height: 9px;
+    border: solid var(--color-accent);
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+  }
+
+  .collapsible-toggle[aria-expanded="true"]::before {
+    top: calc(50% - 2px);
+    transform: rotate(225deg);
+  }
+</style>

@@ -1,6 +1,8 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import type { UiStrings } from "../i18n/ui";
+import CardAction from "./CardAction.astro";
+import CollapsibleCards from "./CollapsibleCards.astro";
 import { enquiryOptions } from "../../worker/enquiry-options";
 
 interface Props {
@@ -24,34 +26,35 @@ const anyHref = enquiryHref(enquiryOptions.otherOccasion);
   <p class="intro">{content.intro}</p>
   <ul>
     {content.occasions.map((occasion) => (
-      <li>
-        <p class="eyebrow kind">{occasion.kind}</p>
-        <h3>{occasion.title}</h3>
-        <p class="description">{occasion.description}</p>
-        <dl>
-          <div>
-            <dt class="visually-hidden">{terms.lineUp}</dt>
-            <dd>{occasion.lineUp}</dd>
-          </div>
-          <div>
-            <dt class="visually-hidden">{terms.duration}</dt>
-            <dd>{occasion.duration}</dd>
-          </div>
-        </dl>
-        <a class="action" href={enquiryHref(occasion.slug)}>
-          {occasion.action}
-        </a>
+      <li data-collapsible>
+        <div class="head" data-collapsible-head>
+          <p class="eyebrow kind">{occasion.kind}</p>
+          <h3>{occasion.title}</h3>
+        </div>
+        <div class="content" data-collapsible-content>
+          <p class="description">{occasion.description}</p>
+          <dl>
+            <div>
+              <dt class="visually-hidden">{terms.lineUp}</dt>
+              <dd>{occasion.lineUp}</dd>
+            </div>
+            <div>
+              <dt class="visually-hidden">{terms.duration}</dt>
+              <dd>{occasion.duration}</dd>
+            </div>
+          </dl>
+          <CardAction href={enquiryHref(occasion.slug)} label={occasion.action} />
+        </div>
       </li>
     ))}
     <li class="any">
       <p class="eyebrow kind">{content.anyOccasion.kind}</p>
       <h3>{content.anyOccasion.title}</h3>
       <p class="description">{content.anyOccasion.description}</p>
-      <a class="action" href={anyHref}>
-        {content.anyOccasion.action}
-      </a>
+      <CardAction href={anyHref} label={content.anyOccasion.action} />
     </li>
   </ul>
+  <CollapsibleCards />
   <p class="footnote">{content.footnote}</p>
 </section>
 
@@ -99,10 +102,20 @@ const anyHref = enquiryHref(enquiryOptions.otherOccasion);
     border: 1px solid color-mix(in srgb, var(--color-text) 14%, var(--color-page));
   }
 
-  li {
+  li,
+  .head,
+  .content {
     display: flex;
     flex-direction: column;
     gap: 14px;
+  }
+
+  /* Fills the card, so the buttons of a row line up at the bottom. */
+  .content {
+    flex: 1;
+  }
+
+  li {
     min-width: 0;
     padding: clamp(22px, 2.6vw, 30px);
     background: var(--color-page);
@@ -148,30 +161,6 @@ const anyHref = enquiryHref(enquiryOptions.otherOccasion);
 
   dd {
     margin: 0;
-  }
-
-  .action {
-    display: inline-flex;
-    align-self: flex-start;
-    align-items: center;
-    gap: 8px;
-    min-height: 44px;
-    min-width: 44px;
-    margin-top: auto;
-    font-size: 0.9375rem;
-    color: var(--color-action);
-    text-decoration: none;
-  }
-
-  /* Decorative arrow; the empty alternative keeps it out of the link's name. */
-  .action::after {
-    content: "→" / "";
-  }
-
-  .action:hover,
-  .action:focus-visible {
-    text-decoration: underline;
-    text-underline-offset: 4px;
   }
 
   .any {
