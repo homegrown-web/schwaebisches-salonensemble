@@ -1,6 +1,7 @@
 ---
 import { Font } from "astro:assets";
 import { getEntry } from "astro:content";
+import PageMeta from "../components/PageMeta.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import type { Locale } from "../i18n/ui";
@@ -13,11 +14,20 @@ import "../styles/base.css";
 interface Props {
   /** Locale of the page; defaults to the site's default locale. */
   lang?: Locale;
-  /** Full document title from the UI strings; defaults to the site name. */
+  /**
+   * Name of the page's entry in the `pages` collection (`home`, `impressum`),
+   * or null for a page that search engines must not index (#200).
+   */
+  page: string | null;
+  /** Full document title, unless the `pages` entry sets one. */
   title?: string;
 }
 
-const { lang = siteConfig.defaultLocale, title = siteConfig.name } = Astro.props;
+const { lang = siteConfig.defaultLocale, page } = Astro.props;
+const meta = page === null ? undefined : await getEntry("pages", `${lang}/${page}`);
+if (page !== null && !meta) throw new Error(`Missing pages entry "${page}" for locale "${lang}"`);
+const title = meta?.data.title ?? Astro.props.title;
+if (!title) throw new Error(`No title for ${Astro.url.pathname}: pass one or add it to its entry`);
 const footer = await getEntry("footer", `${lang}/footer`);
 if (!footer) throw new Error(`Missing footer entry for locale "${lang}"`);
 // Developer comments stay out of the page.
@@ -30,6 +40,11 @@ const tokens = tokensSource.replace(/\/\*[\s\S]*?\*\//g, "").trim();
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
+    {meta ? (
+      <PageMeta lang={lang} title={title} entry={meta} />
+    ) : (
+      <meta name="robots" content="noindex" />
+    )}
     <style is:inline set:html={tokens} />
     <Font cssVariable="--font-display" />
     <Font cssVariable="--font-body" />
