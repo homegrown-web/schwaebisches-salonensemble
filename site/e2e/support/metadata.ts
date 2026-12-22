@@ -23,9 +23,10 @@ export function decodeEntities(text: string): string {
 type Attributes = Partial<Record<string, string>>;
 
 function tags(html: string, name: string): Attributes[] {
-  const markup = html.replace(/<!--[\s\S]*?-->/g, "");
-  const pattern = new RegExp(`<${name}\\b((?:"[^"]*"|'[^']*'|[^'">])*)>`, "gi");
-  return [...markup.matchAll(pattern)].map((tag) =>
+  // Comments are matched too, and dropped, so a tag inside one does not count.
+  const pattern = new RegExp(`<!--[\\s\\S]*?-->|<${name}\\b((?:"[^"]*"|'[^']*'|[^'">])*)>`, "gi");
+  const found = [...html.matchAll(pattern)].filter((tag) => tag[1] !== undefined);
+  return found.map((tag) =>
     Object.fromEntries(
       [
         ...(tag[1] ?? "").matchAll(/([^\s"'=/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"']+)))?/g),
