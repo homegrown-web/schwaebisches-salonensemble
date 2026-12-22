@@ -223,7 +223,7 @@ Anchors stay clear of the sticky header through one root
 The ensemble's signature — players swap parts mid-programme — is a deliberate
 motif. Do not optimise it away.
 
-## Placeholders
+## Placeholders and drafts
 
 `[PLACEHOLDER]` marks content that is still missing (CLAUDE.md). Every
 collection's schema comes from `collectionSchemas(buildEnv)`
@@ -234,6 +234,10 @@ path. A new collection is added there; a unit test fails when a folder under
 `site/src/content/` has no guarded schema (#70). The production deploy
 builds with `SITE_ENV=production` (`deploy-prod.yml`); every other build is
 `development` and allows it.
+`collectionSchemas` also wraps every schema in `guardDrafts`
+(`site/src/build/drafts.ts`): `production` rejects an entry with
+`draft: true`, every other build accepts it (#198). Only an author's
+confirmation turns the flag to `false` (ADR 0006).
 Astro caches validated entries in `site/node_modules/.astro/`: to check a
 production build locally, delete that folder first. CI starts without it.
 
