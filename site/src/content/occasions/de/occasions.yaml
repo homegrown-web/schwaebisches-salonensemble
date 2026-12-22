@@ -6,16 +6,18 @@
 # The author dropped the fees from the cards, reworded the footnote and added
 # the card for any occasion (#157); the wedding has no organ any more (#157).
 # The owner reworded one sentence each of the wedding and the private party (#203).
+# Proposed in the text review of 22 Dec 2026, not confirmed yet: intro and the
+# descriptions of Firmenfeier, Konzert and Gala-Dinner.
 draft: true
 eyebrow: "Anlässe, Ablauf, Honorar"
 heading: "Ein Ensemble trägt den ganzen Abend — ohne Bandwechsel"
-intro: "Überraschungen beim Publikum sind vorprogrammiert: Es werden zwischen zwei Werken die Stimmen getauscht; eine:r der Musiker:innen spielt solistisch, während das Ensemble begleitet; Jazzsoli werden improvisiert und mit einem Mal beginnt der Pianist während des Klavierspiels zu singen! Diese musikalische Vielfalt sorgt für ein buntes und unterhaltsames Programm, das durch Spielfreude, musikalischen Witz und Spontanität besticht."
+intro: "Bei uns lohnt es sich, genau hinzuhören: Zwischen zwei Werken tauschen wir die Stimmen, eine:r von uns spielt solo, während das Ensemble begleitet, Jazzsoli entstehen aus dem Moment. Und mit einem Mal beginnt der Pianist beim Spielen zu singen!"
 footnote: "Anfahrt in Süddeutschland und Aufbau sind im Honorar enthalten."
 occasions:
   - slug: firmenfeier
     kind: "Firmenfeier"
     title: "Jubiläum und Mitarbeiterfest"
-    description: "Von Hintergrundmusik bis Tanzband, erweiterbar um Saxophon, Trompete und Schlagzeug. Auch in großen Hallen."
+    description: "Vom ruhigen Empfang bis zur vollen Tanzfläche, auf Wunsch mit Saxophon, Trompete und Schlagzeug. Auch in großen Hallen."
     lineUp: "Sextett, erweiterbar"
     duration: "3 × 45 Min"
     action: "Firmenfeier anfragen"
@@ -29,7 +31,7 @@ occasions:
   - slug: konzert
     kind: "Konzert"
     title: "Matinee und Benefizkonzert"
-    description: "Salonmusik als Hauptact, moderiert — eine Stunde Programm, akustisch spielbar auch in Sälen ohne Technik."
+    description: "Hier spielt die Salonmusik die Hauptrolle: eine Stunde Programm mit Moderation, akustisch auch in Sälen ohne Technik."
     lineUp: "Quartett bis Sextett"
     duration: "1 Std Konzert"
     action: "Konzert anfragen"
@@ -43,7 +45,7 @@ occasions:
   - slug: gala-dinner
     kind: "Gala-Dinner"
     title: "Empfang, Dinner, Absacker"
-    description: "Jazz und leichte Salonmusik zum Empfang und während des Essens, danach ein konzertanter Block — ohne Bandwechsel."
+    description: "Jazz und leichte Salonmusik zum Empfang und zum Dinner, danach ein konzertanter Block, bei dem alle zuhören dürfen."
     lineUp: "Quartett bis Sextett"
     duration: "3 × 45 Min"
     action: "Gala-Dinner anfragen"
