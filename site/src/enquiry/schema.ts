@@ -72,6 +72,9 @@ export interface FullEnquiry {
   readonly message?: string | undefined;
 }
 
+/** The fields a visitor fills in: all but the hidden `kind` and `locale`. */
+export type EnquiryField = Exclude<keyof FullEnquiry, "kind" | "locale">;
+
 /** A validated enquiry of either form. */
 export type Enquiry = ShortEnquiry | FullEnquiry;
 
@@ -136,7 +139,8 @@ export function createEnquirySchema(
         .transform((values) => (values.length > 0 ? [...new Set(values)] : undefined))
         .optional(),
       message: optional(text(ENQUIRY_LIMITS.message)),
-    })
+      // The result is cast below: this keeps the type and the schema in step.
+    } satisfies Record<keyof FullEnquiry, z.ZodType>)
     .refine(dateIsAhead, dateRule);
   return z.discriminatedUnion("kind", [short, full]).transform((enquiry) => {
     if (enquiry.kind === "short" || enquiry.occasion === options.otherOccasion) return enquiry;

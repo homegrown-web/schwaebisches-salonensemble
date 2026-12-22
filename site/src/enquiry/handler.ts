@@ -6,6 +6,7 @@ import {
   ENQUIRY_LIST_FIELDS,
   createEnquirySchema,
   type Enquiry,
+  type EnquiryField,
   type EnquiryKind,
   type EnquiryOptions,
 } from "./schema";
@@ -27,8 +28,8 @@ export type MailSender = (mail: EnquiryMail) => Promise<void>;
 export interface EnquiryMailText {
   /** Subject label per form, followed by `: <occasion>`. */
   readonly subject: Readonly<Record<EnquiryKind, string>>;
-  /** Label per submitted field name (`occasion`, `date`, …). */
-  readonly fields: Readonly<Record<string, string>>;
+  /** Label per field; the mail lists them in this order. */
+  readonly fields: Readonly<Record<EnquiryField, string>>;
 }
 
 /** Everything the handler needs from outside. */
