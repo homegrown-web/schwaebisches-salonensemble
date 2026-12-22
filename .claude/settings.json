@@ -58,8 +58,6 @@
       "Bash(git rebase --continue)",
       "Bash(git rebase --abort)",
       "Bash(git reset *)",
-      "Bash(git rm *)",
-      "Bash(git mv *)",
       "Bash(git ls-files*)",
       "Bash(git ls-remote *)",
       "Bash(git merge-base *)",
@@ -75,7 +73,7 @@
       "Bash(pnpm up *)",
       "Bash(npm install *)",
       "Bash(npm i *)",
-      "Bash(git reset *--hard*)",
+      "Bash(git reset *--h*)",
       "Bash(git clean *)"
     ],
     "deny": [

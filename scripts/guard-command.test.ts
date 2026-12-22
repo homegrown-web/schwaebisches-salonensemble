@@ -37,6 +37,16 @@ describe("decide: redirections", () => {
   });
 });
 
+describe("decide: substitutions in redirections", () => {
+  it.each([
+    "git push origin feat/x 2> >(tee l) HEAD:dev --no-verify",
+    "git push 2> >(tee l) origin main --quiet",
+    "git push origin feat/x > $(mktemp) dev",
+  ])("does not allow %s", (command) => {
+    expect(decide(command, onFeature).decision).not.toBe("allow");
+  });
+});
+
 describe("decide: git push", () => {
   it.each([
     ["git push -u origin feat/12-hero", onFeature],
@@ -86,6 +96,7 @@ describe("decide: gh", () => {
   it.each([
     `gh api ${R}/issues/12`,
     `gh api ${R}/pulls --jq '.[].number'`,
+    `gh api -i --paginate ${R}/pulls`,
     `gh api --method POST ${R}/issues -f title=Hero -F body=@/tmp/issue.md`,
     `gh api ${R}/issues -f title=Hero`,
     `gh api -X PATCH ${R}/issues/12 -F body=@/tmp/plan.md`,
@@ -135,6 +146,7 @@ describe("decide: gh", () => {
     `gh api -X DELETE ${R}/issues/comments/5`,
     "gh api --method POST repos/someone/else/issues -f title=x",
     "gh api graphql -f query=x",
+    `gh api -iXPUT ${R}/pulls/7/merge`,
   ])("asks for %s", (command) => {
     expect(decide(command).decision).toBe("ask");
   });

@@ -257,6 +257,7 @@ function checkGh(args, otherRepo = false) {
       fields.push("--input");
     } else if (/^(--jq|-q|--template|-t|-H|--header|--hostname|--preview|-p|--cache)$/.test(a)) i++;
     else if (/^(--(jq|template|header|cache)=|-[qtH].)/.test(a)) continue;
+    else if (/^(-i|--include|--paginate|--silent|--slurp|--verbose)$/.test(a)) continue;
     else if (a.startsWith("-")) unknownOption = true;
     else if (path === null) path = a;
   }
@@ -266,6 +267,7 @@ function checkGh(args, otherRepo = false) {
   if (!otherRepo) p = p.replace(/^repos\/\{owner\}\/\{repo\}(?=\/|$)/, `repos/${REPO}`);
 
   if (method === "GET") {
+    if (unknownOption) return { decision: "ask", reason: "Unknown gh api option; check it." };
     if (p === "graphql") return { decision: "ask", reason: "GraphQL calls can write; check it." };
     return { decision: "allow", reason: "" };
   }
@@ -328,6 +330,12 @@ export function decide(line, context = {}) {
   /** @type {Verdict} */
   let worst = { decision: "allow", reason: "" };
   const rank = { allow: 0, ask: 1, deny: 2 };
+
+  // splitCommands ends the command at "(", so words after a substitution in
+  // a redirection would escape the push check.
+  if (/>\(|>\s*\S*\$\(/.test(line) && /\bgit\b[^]*\bpush\b/.test(line)) {
+    worst = { decision: "ask", reason: "Push with a substitution in a redirection; check it." };
+  }
 
   for (const words of splitCommands(line)) {
     /** @type {Verdict | null} */
