@@ -1,6 +1,6 @@
-# Copied verbatim from the binding design; draft until an ensemble author confirms.
+# Copied verbatim from the binding design; confirmed by the owner on 22 Dec 2026.
 # The design's note "Die Spannen bitte vor Veröffentlichung bestätigen." is dropped
-# from the footnote; the draft flag carries it (issue #46). The author dropped
+# from the footnote (issue #46). The author dropped
 # GEMA from the footnote and the amplification from Firmenfeier (#148).
 # The wedding description is the authors' wording from feedback (issue #153).
 # The author dropped the fees from the cards, reworded the footnote and added
@@ -10,7 +10,7 @@
 # descriptions of Firmenfeier, Konzert and Gala-Dinner, and the tangos at the
 # Privatfeier.
 # The owner set the order of the cards (#207).
-draft: true
+draft: false
 eyebrow: "Anlässe, Ablauf, Honorar"
 heading: "Ein Ensemble trägt den ganzen Abend — ohne Bandwechsel"
 # Reworded in the text review and approved by the owner (#206).
