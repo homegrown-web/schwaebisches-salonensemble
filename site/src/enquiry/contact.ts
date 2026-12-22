@@ -3,14 +3,17 @@
 
 /**
  * What a visitor typed as contact (#190): an email address, a phone number
- * (6 to 16 digits with the usual separators) or neither. Shared by the form
+ * (6 to 16 digits with the usual separators,
+ * typographic dashes of pasted numbers included) or neither. Shared by the form
  * and the endpoint, so both apply the same rule.
  */
 export function contactKind(value: string): "email" | "phone" | undefined {
   const contact = value.trim();
   if (EMAIL.test(contact)) return "email";
   const digits = contact.replace(/\D/g, "").length;
-  return /^[\d\s+()/.-]+$/.test(contact) && digits >= 6 && digits <= 16 ? "phone" : undefined;
+  return /^[\d\s+()/.\u2010-\u2015-]+$/.test(contact) && digits >= 6 && digits <= 16
+    ? "phone"
+    : undefined;
 }
 
 /** The pattern of `z.email()`, written out because the browser code loads no zod. */
