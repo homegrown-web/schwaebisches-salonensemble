@@ -28,6 +28,8 @@ describe("decide: redirections", () => {
   it.each([
     "git push origin main 2>&1",
     "git push origin 2>&1 dev",
+    "git push origin &>/tmp/l main",
+    "git push origin feat/x &>> /tmp/l dev",
     "git push origin >/tmp/x dev",
     "echo x > $(git push origin dev)",
   ])("still denies %s", (command) => {
@@ -93,6 +95,10 @@ describe("decide: gh", () => {
     `gh api --method POST /${R}/pulls/7/comments -f body=x`,
     `gh api --method POST ${R}/pulls/7/comments/9/replies -f body=x`,
     `gh api -X PATCH ${R}/pulls/7 -f title=x -F body=@/tmp/pr.md`,
+    `gh api -X PATCH ${R}/pulls/7 -ftitle=x --field=body=y --jq .html_url`,
+    // As written in the ship, release and po skills.
+    "gh api --method POST repos/{owner}/{repo}/pulls -f base=dev -f head=feat/12-hero -f title='feat: x' -F body=@/tmp/pr.md --jq .html_url",
+    "gh api --method POST repos/{owner}/{repo}/issues -f title='x' -F body=@/tmp/issue.md -f 'labels[]=small'",
   ])("allows %s", (command) => {
     expect(decide(command).decision).toBe("allow");
   });
@@ -108,6 +114,7 @@ describe("decide: gh", () => {
     `gh api -X DELETE ${R}/rulesets/1`,
     `gh api --method PUT ${R}/actions/variables/DEPLOYS_ENABLED -f value=true`,
     `gh api --method POST ${R}/environments/production/secrets`,
+    "gh api -X PUT repos/{owner}/{repo}/pulls/7/merge",
     "gh pr merge 7",
     "gh repo edit --visibility public",
   ])("denies %s", (command) => {
@@ -118,6 +125,13 @@ describe("decide: gh", () => {
     `gh api -X PATCH ${R}/pulls/7 -f base=main`,
     `gh api -X PATCH ${R}/pulls/7 -f title=x -f state=closed`,
     `gh api -X PATCH ${R}/pulls/7 --input /tmp/pr.json`,
+    `gh api -X PATCH ${R}/pulls/7 -f title=x --input=/tmp/pr.json`,
+    `gh api -X PATCH ${R}/pulls/7 -f title=x -fstate=closed`,
+    `gh api -X PATCH ${R}/pulls/7 -f title=x -Fbase=main`,
+    `gh api -X PATCH ${R}/pulls/7 -f title=x --field=state=closed`,
+    `gh api -X PATCH ${R}/pulls/7 -f title=x --raw-field=base=main`,
+    `gh api -X PATCH "${R}/pulls/7?state=closed" -f title=x`,
+    "GH_REPO=someone/else gh api --method POST repos/{owner}/{repo}/issues -f title=x",
     `gh api -X DELETE ${R}/issues/comments/5`,
     "gh api --method POST repos/someone/else/issues -f title=x",
     "gh api graphql -f query=x",
@@ -134,12 +148,15 @@ describe("decide: other commands", () => {
     },
   );
 
-  it.each(["pnpm install", "pnpm install left-pad", "pnpm i --frozen-lockfile left-pad"])(
-    "asks for %s",
-    (command) => {
-      expect(decide(command, onFeature).decision).toBe("ask");
-    },
-  );
+  it.each([
+    "pnpm install",
+    "pnpm install left-pad",
+    "pnpm i --frozen-lockfile left-pad",
+    "pnpm -w install left-pad",
+    "pnpm --filter site i left-pad",
+  ])("asks for %s", (command) => {
+    expect(decide(command, onFeature).decision).toBe("ask");
+  });
 
   it("has no objection to ordinary commands", () => {
     expect(decide("pnpm verify && git add -A && git commit -m 'feat: x'", onFeature).decision).toBe(

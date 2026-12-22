@@ -100,6 +100,8 @@ export function splitCommands(line) {
     } else if (c === "\\" && i + 1 < line.length) {
       word += line[++i];
       inWord = true;
+    } else if (c === "&" && line[i + 1] === ">") {
+      endWord(); // &> redirects both streams; the > comes next
     } else if (c === ">") {
       if (/^\d+$/.test(word)) {
         word = ""; // file descriptor, as in 2>
@@ -210,9 +212,11 @@ function checkGit(args, currentBranch) {
 
 /**
  * @param {string[]} args words after `gh`
+ * @param {boolean} [otherRepo] `GH_REPO` is set, so `{owner}/{repo}` may be
+ *   another repository
  * @returns {Verdict}
  */
-function checkGh(args) {
+function checkGh(args, otherRepo = false) {
   if (args[0] !== "api") {
     // gh issue/pr/repo … use GraphQL (blocked in cloud sessions) or change
     // settings; anything that merges, edits the repo or releases is refused.
@@ -233,6 +237,7 @@ function checkGh(args) {
   let hasFields = false;
   /** @type {string[]} */
   const fields = [];
+  let unknownOption = false;
   /** @type {string | null} */
   let path = null;
   for (let i = 1; i < args.length; i++) {
@@ -244,11 +249,21 @@ function checkGh(args) {
       hasFields = true;
       fields.push(a === "--input" ? "--input" : (args[i + 1] ?? ""));
       i++;
+    } else if (/^(-[fF].|--(raw-)?field=)/.test(a)) {
+      hasFields = true;
+      fields.push(a.replace(/^(-[fF]|--(raw-)?field=)/, ""));
+    } else if (a.startsWith("--input=")) {
+      hasFields = true;
+      fields.push("--input");
     } else if (/^(--jq|-q|--template|-t|-H|--header|--hostname|--preview|-p|--cache)$/.test(a)) i++;
-    else if (!a.startsWith("-") && path === null) path = a;
+    else if (/^(--(jq|template|header|cache)=|-[qtH].)/.test(a)) continue;
+    else if (a.startsWith("-")) unknownOption = true;
+    else if (path === null) path = a;
   }
   method ??= hasFields ? "POST" : "GET";
-  const p = (path ?? "").replace(/^\//, "").replace(/\?.*$/, "");
+  let p = (path ?? "").replace(/^\//, "").replace(/\?.*$/, "");
+  // gh fills these in from the checkout's remote, which is this repository.
+  if (!otherRepo) p = p.replace(/^repos\/\{owner\}\/\{repo\}(?=\/|$)/, `repos/${REPO}`);
 
   if (method === "GET") {
     if (p === "graphql") return { decision: "ask", reason: "GraphQL calls can write; check it." };
@@ -273,6 +288,8 @@ function checkGh(args) {
     method === "PATCH" &&
     /^pulls\/\d+$/.test(rel) &&
     hasFields &&
+    !unknownOption &&
+    !path?.includes("?") &&
     fields.every((f) => PULL_TEXT_FIELD.test(f))
   ) {
     return { decision: "allow", reason: "" };
@@ -287,8 +304,13 @@ function checkGh(args) {
  * @returns {Verdict | null} null when this is not an install
  */
 function checkInstall(args) {
-  if (args[0] !== "install" && args[0] !== "i") return null;
-  const rest = args.slice(1);
+  // Skip global options such as -C <dir> or --filter <package>.
+  let i = 0;
+  while ((args[i] ?? "").startsWith("-")) {
+    i += /^(-C|--dir|-F|--filter)$/.test(args[i] ?? "") ? 2 : 1;
+  }
+  if (args[i] !== "install" && args[i] !== "i") return null;
+  const rest = args.slice(i + 1);
   if (rest.includes("--frozen-lockfile") && rest.every((a) => LOCKED_INSTALL.test(a))) {
     return { decision: "allow", reason: "" };
   }
@@ -314,7 +336,7 @@ export function decide(line, context = {}) {
     const gh = argsOf(words, "gh");
     const pnpm = argsOf(words, "pnpm");
     if (git) verdict = checkGit(git, currentBranch);
-    else if (gh) verdict = checkGh(gh);
+    else if (gh) verdict = checkGh(gh, /\bGH_REPO\b/.test(line));
     else if (pnpm) verdict = checkInstall(pnpm);
     else if (
       words.some((w) => /^(eval|bash|sh|zsh|xargs)$/.test(w)) &&
