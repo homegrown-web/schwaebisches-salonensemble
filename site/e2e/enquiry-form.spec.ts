@@ -2,6 +2,7 @@ import type { Locator, Page, Request } from "@playwright/test";
 import { expect, test } from "./support/test";
 import { desktop, mobile } from "./support/viewport";
 import { enquiryOptions } from "../worker/enquiry-options";
+import { isPastDate } from "../src/enquiry/date";
 import { ENQUIRY_LIMITS } from "../src/enquiry/schema";
 import { siteConfig } from "../src/site.config";
 import { ui } from "../src/i18n/ui";
@@ -239,6 +240,19 @@ test.describe("mobile", () => {
         expect((await field(page, "contact").getAttribute("autocomplete"))?.split(/\s+/)).toContain(
           "email",
         );
+      },
+    );
+
+    test(
+      "the date example has no marker left and names a date that is not past (#192 AC1)",
+      { tag: "@structure" },
+      async ({ page }) => {
+        await page.goto("/");
+        const example = (await field(page, "date").getAttribute("placeholder")) ?? "";
+        expect(example).not.toContain("{{");
+        const date = /\d{1,2}\.\d{1,2}\.\d{4}/.exec(example)?.[0] ?? "";
+        expect(date, `numeric date in "${example}"`).not.toBe("");
+        expect(isPastDate(date, "de", Date.now()), `${date} is past`).toBe(false);
       },
     );
   });
