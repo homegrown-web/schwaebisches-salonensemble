@@ -13,7 +13,7 @@ const { mix } = programmes;
 ---
 
 <div class="programmes">
-  <h3>{programmes.heading}</h3>
+  <h3 class="eyebrow">{programmes.heading}</h3>
   <ul class="grid">
     {programmes.items.map((programme) => (
       <li data-collapsible>
@@ -58,14 +58,10 @@ const { mix } = programmes;
     margin-top: clamp(32px, 4vw, 52px);
   }
 
-  /* Styled like the design's eyebrow, but a real level-3 heading (issue #50, AC1). */
+  /* An eyebrow (base.css), but a real level-3 heading (issue #50, AC1). */
   h3 {
     margin: 0 0 18px;
-    font-size: 0.8125rem;
     font-weight: 400;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--color-accent);
   }
 
   /* 1 px gaps on a tinted background draw the lines between the programmes. */

@@ -34,6 +34,15 @@ main:focus {
   outline: none;
 }
 
+/* Small line above a section's heading. */
+.eyebrow {
+  margin: 0 0 12px;
+  font-size: 0.8125rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
 /* Hidden from view, kept in the accessibility tree (e.g. a section's heading). */
 .visually-hidden {
   position: absolute;

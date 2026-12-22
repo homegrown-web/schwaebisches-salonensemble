@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Matthias Werner
 // SPDX-License-Identifier: MIT
 
-import { z } from "astro/zod";
+import { z } from "zod";
 import { contactKind } from "./contact";
 import { isPastDate } from "./date";
 
@@ -36,26 +36,11 @@ export interface EnquiryOptions {
   readonly locales: readonly string[];
 }
 
-/** The two forms that post to the endpoint. */
-export type EnquiryKind = "full" | "short";
-
-/** Short form: four required fields. */
-export interface ShortEnquiry {
-  readonly kind: "short";
-  readonly locale: string;
-  readonly occasion: string;
-  readonly date: string;
-  readonly place: string;
-  /** An email address or a phone number, as typed. */
-  readonly contact: string;
-}
-
-/** Fields of the full form that hold several values (a repeated key in the form body). */
+/** Fields of the form that hold several values (a repeated key in the form body). */
 export const ENQUIRY_LIST_FIELDS = ["musicStyle"] as const;
 
-/** Full form: the short form's fields plus contact, details and an optional message. */
-export interface FullEnquiry {
-  readonly kind: "full";
+/** A validated enquiry. */
+export interface Enquiry {
   readonly locale: string;
   readonly occasion: string;
   readonly date: string;
@@ -72,11 +57,11 @@ export interface FullEnquiry {
   readonly message?: string | undefined;
 }
 
-/** A validated enquiry of either form. */
-export type Enquiry = ShortEnquiry | FullEnquiry;
+/** The fields a visitor fills in: all but the hidden `locale`. */
+export type EnquiryField = Exclude<keyof Enquiry, "locale">;
 
 /**
- * Builds the shared enquiry schema, discriminated on `kind`. Text fields are
+ * Builds the enquiry schema, shared by form and endpoint. Text fields are
  * trimmed; an empty optional field or list counts as absent. `occasionOther`
  * is dropped unless the other occasion was chosen: the form hides the field
  * then, but a hidden field is still posted. A complete date before today is
@@ -95,39 +80,17 @@ export function createEnquirySchema(
   const oneOf = (values: readonly string[]) =>
     z.string().refine((value) => values.includes(value), { message: "Unknown value" });
 
-  const common = {
-    locale: oneOf(options.locales),
-    occasion: oneOf(
-      options.otherOccasion === undefined
-        ? options.occasions
-        : [...options.occasions, options.otherOccasion],
-    ),
-    date: text(ENQUIRY_LIMITS.date),
-    place: text(ENQUIRY_LIMITS.place),
-    contact: text(ENQUIRY_LIMITS.contact).refine((value) => contactKind(value) !== undefined, {
-      message: "Neither an email address nor a phone number",
-    }),
-  };
-  // `when`: the date is also checked if other fields are invalid, so the
-  // visitor sees every error at once. The values may then be missing.
-  const dateRule = {
-    path: ["date"],
-    message: "Date in the past",
-    when: () => true,
-  };
-  const dateIsAhead = ({ date, locale }: { date?: unknown; locale?: unknown }) =>
-    typeof date !== "string" ||
-    typeof locale !== "string" ||
-    !options.locales.includes(locale) ||
-    !isPastDate(date, locale, now());
-
-  const short = z.object({ kind: z.literal("short"), ...common }).refine(dateIsAhead, dateRule);
-  const full = z
+  return z
     .object({
-      kind: z.literal("full"),
-      ...common,
-      name: text(ENQUIRY_LIMITS.name),
+      locale: oneOf(options.locales),
+      occasion: oneOf(
+        options.otherOccasion === undefined
+          ? options.occasions
+          : [...options.occasions, options.otherOccasion],
+      ),
       occasionOther: optional(text(ENQUIRY_LIMITS.occasionOther)),
+      date: text(ENQUIRY_LIMITS.date),
+      place: text(ENQUIRY_LIMITS.place),
       guests: optional(text(ENQUIRY_LIMITS.guests)),
       budget: optional(oneOf(options.budgets)),
       lineUp: optional(oneOf(options.lineUps)),
@@ -135,12 +98,29 @@ export function createEnquirySchema(
         .array(oneOf(options.musicStyles ?? []))
         .transform((values) => (values.length > 0 ? [...new Set(values)] : undefined))
         .optional(),
+      name: text(ENQUIRY_LIMITS.name),
+      contact: text(ENQUIRY_LIMITS.contact).refine((value) => contactKind(value) !== undefined, {
+        message: "Neither an email address nor a phone number",
+      }),
       message: optional(text(ENQUIRY_LIMITS.message)),
-    })
-    .refine(dateIsAhead, dateRule);
-  return z.discriminatedUnion("kind", [short, full]).transform((enquiry) => {
-    if (enquiry.kind === "short" || enquiry.occasion === options.otherOccasion) return enquiry;
-    const { occasionOther: _hidden, ...rest } = enquiry;
-    return rest;
-  }) as z.ZodType<Enquiry>;
+    } satisfies Record<keyof Enquiry, z.ZodType>)
+    .refine(
+      ({ date, locale }: { date?: unknown; locale?: unknown }) =>
+        typeof date !== "string" ||
+        typeof locale !== "string" ||
+        !options.locales.includes(locale) ||
+        !isPastDate(date, locale, now()),
+      {
+        path: ["date"],
+        message: "Date in the past",
+        // The date is also checked if other fields are invalid, so the visitor
+        // sees every error at once. The values may then be missing.
+        when: () => true,
+      },
+    )
+    .transform((enquiry): Enquiry => {
+      if (enquiry.occasion === options.otherOccasion) return enquiry;
+      const { occasionOther: _hidden, ...rest } = enquiry;
+      return rest;
+    });
 }

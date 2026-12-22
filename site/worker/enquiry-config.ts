@@ -7,7 +7,7 @@ import type { EnquiryMailText } from "../src/enquiry/handler";
 
 /** Labels of the internal mail to the ensemble (German; UI microcopy, needs approval). */
 export const enquiryMailText = {
-  subject: { full: "Anfrage", short: "Kurzanfrage" },
+  subject: "Anfrage",
   fields: {
     occasion: "Anlass",
     occasionOther: "Welcher Anlass",

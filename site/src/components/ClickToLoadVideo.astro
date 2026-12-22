@@ -17,6 +17,8 @@ interface Props {
   title: string;
   /** Decorative still under the button. */
   poster: ImageMetadata;
+  /** The poster's `sizes`: its width in the caller's layout. */
+  posterSizes: string;
   /** Button label; must say that loading connects to YouTube. */
   loadLabel: string;
   /** Text of the no-JavaScript link to the video on YouTube. */
@@ -24,7 +26,15 @@ interface Props {
   class?: string;
 }
 
-const { videoId, title, poster, loadLabel, fallbackLabel, class: className } = Astro.props;
+const {
+  videoId,
+  title,
+  poster,
+  posterSizes,
+  loadLabel,
+  fallbackLabel,
+  class: className,
+} = Astro.props;
 const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
 ---
 
@@ -34,7 +44,7 @@ const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}
     alt=""
     formats={["avif", "webp"]}
     widths={[480, 800, 1200, 1600]}
-    sizes="(min-width: 1292px) 1180px, 92vw"
+    sizes={posterSizes}
     class="poster"
   />
   <a class="load" href={watchUrl}>

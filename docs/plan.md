@@ -58,15 +58,14 @@ Verbindlich für den ersten Bau war `Startseite - hell.dc.html` aus dem Claude-D
 3. Faktenband: 2015 Gründung, Besetzungsgröße, Süddeutschland inklusive Anfahrt
 4. Anlässe & Preise: fünf Karten mit Besetzung, Spieldauer, Honorarspanne und Anfrage-Knopf
 5. Stimmen: Presse- und Kundenzitate
-6. Kurzanfrage mit vier Feldern (Anlass, Datum, Ort, E-Mail)
-7. Hören: YouTube mit Zwei-Klick, drei Hörbeispiele, drei Programme mit Titellisten
-8. Referenzen: Fotokarten und Tabelle Anlass, Auftraggeber, Besetzung
-9. Rahmen & Ablauf: sechs Fakten, drei Schritte bis zum Vertrag
-10. Ensemble: Gruppenfoto, acht Mitglieder mit Namen und Rollen
-11. Anfrageformular mit Auswahlfeldern für Anlass, Budget und Besetzung
-12. Fußzeile; auf dem Handy eine feste Leiste „Verfügbarkeit anfragen“
+6. Hören: YouTube mit Zwei-Klick, drei Hörbeispiele, drei Programme mit Titellisten
+7. Referenzen: Fotokarten und Tabelle Anlass, Auftraggeber, Besetzung
+8. Rahmen & Ablauf: sechs Fakten, drei Schritte bis zum Vertrag
+9. Ensemble: Gruppenfoto, acht Mitglieder mit Namen und Rollen
+10. Anfrageformular mit Auswahlfeldern für Anlass, Budget und Besetzung
+11. Fußzeile; auf dem Handy eine feste Leiste „Verfügbarkeit anfragen“
 
-Dazu Impressum und Datenschutz als eigene Seiten. Die Auswahlfelder sind echte Radio-Buttons im Chip-Stil; ein Klick auf „Hochzeit anfragen“ wählt den Anlass per URL-Parameter vor. Kurz- und Vollanfrage senden an denselben Endpunkt. Personen haben ein optionales Feld `website`, weil zwei Mitglieder eigene Seiten haben.
+Dazu Impressum und Datenschutz als eigene Seiten. Die Auswahlfelder sind echte Radio-Buttons im Chip-Stil; ein Klick auf „Hochzeit anfragen“ wählt den Anlass per URL-Parameter vor. Personen haben ein optionales Feld `website`, weil zwei Mitglieder eigene Seiten haben.
 
 **Weiterleitungen (301)**, damit alte Links und Suchergebnisse weiter funktionieren:
 
@@ -309,7 +308,7 @@ Anfragen landen als E-Mail im Postfach, ohne Datenbank und ohne Formulardienst. 
 
 **Anfrageformular (`/api/enquiry` im Site-Worker)**
 
-- Geprüft wird mit demselben Zod-Schema, das die Felder beschreibt. Aufbau und Fehlermeldungen folgen den Mustern im Abschnitt Barrierefreiheit; Texte gibt es je Sprache, und die Mail nennt die Sprache der Anfrage.
+- Geprüft wird mit demselben Zod-Schema, das die Felder beschreibt. Aufbau und Fehlermeldungen folgen den Mustern im Abschnitt Barrierefreiheit; Texte gibt es je Sprache; die Mail nennt die Sprache der Anfrage nicht (#172).
 - Spamschutz: verstecktes Honigtopf-Feld, Mindest-Ausfüllzeit (wo das Formular einen Zeitstempel mitschickt), Größenlimit, Drosselung. Vorerst ohne Turnstile (Entscheidung des Inhabers, 14.12.2026); kommt Spam an, folgt Turnstile als eigenes Issue.
 - Versand über die `send_email`-Bindung, die nur im Konto verifizierte Adressen erreicht; Empfänger und Absender stehen als Worker-Secrets je Umgebung bereit, nicht im Repo; `Reply-To` ist die anfragende Person. Mails an verifizierte Adressen sind in jedem Tarif kostenlos ([Cloudflare-Doku](https://developers.cloudflare.com/email-service/platform/pricing/)).
 - Ohne JavaScript: normaler POST, danach Erfolgs- oder Fehlerseite. Mit JavaScript: Bestätigung direkt im Formular.

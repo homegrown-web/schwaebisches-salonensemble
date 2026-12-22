@@ -18,7 +18,8 @@
   "dependencies": {
     "@fontsource-variable/playfair-display": "^5.3.1",
     "@fontsource/jost": "^5.3.1",
-    "@homegrown-web/core": "workspace:*"
+    "@homegrown-web/core": "workspace:*",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",

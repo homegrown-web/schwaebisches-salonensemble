@@ -13,7 +13,7 @@ import {
 const NOW = 1_800_000_000_000; // 15 January 2027, 09:00 in Berlin
 const PAGES = { success: "/danke/", error: "/fehler/" };
 const MAIL_TEXT = {
-  subject: { full: "Anfrage", short: "Kurzanfrage" },
+  subject: "Anfrage",
   fields: {
     occasion: "Anlass",
     date: "Datum",
@@ -30,7 +30,6 @@ const MAIL_TEXT = {
 };
 
 const full = {
-  kind: "full",
   locale: "de",
   occasion: "hochzeit",
   date: "12. Juni 2027",
@@ -41,14 +40,6 @@ const full = {
   budget: "klein",
   lineUp: "duo",
   message: "Bitte Walzer spielen",
-};
-const short = {
-  kind: "short",
-  locale: "de",
-  occasion: "konzert",
-  date: "Herbst 2027",
-  place: "Tübingen",
-  contact: "kurz@example.org",
 };
 
 function setup(overrides: Partial<EnquiryHandlerDeps> = {}) {
@@ -99,20 +90,17 @@ const locationPath = (response: Response) =>
   new URL(response.headers.get("location") ?? "", "https://example.test").pathname;
 
 describe("enquiry handler", () => {
-  it.each([
-    ["full", full],
-    ["short", short],
-  ])("sends one mail for a valid %s enquiry (AC1)", async (kind, fields) => {
+  it("sends one mail for a valid enquiry (AC1)", async () => {
     const { handler, send } = setup();
-    await handler(post(fields));
+    await handler(post(full));
     expect(send).toHaveBeenCalledTimes(1);
     const mail = send.mock.calls[0]![0];
     expect(mail.to).toBe("owner@example.test");
-    expect(mail.replyTo).toBe(fields.contact);
-    expect(mail.subject).toContain(MAIL_TEXT.subject[kind as "full" | "short"]);
-    expect(mail.subject).toContain(fields.occasion);
-    for (const [name, value] of Object.entries(fields)) {
-      if (name === "kind" || name === "locale") continue;
+    expect(mail.replyTo).toBe(full.contact);
+    expect(mail.subject).toContain(MAIL_TEXT.subject);
+    expect(mail.subject).toContain(full.occasion);
+    for (const [name, value] of Object.entries(full)) {
+      if (name === "locale") continue;
       expect(mail.text).toContain(value);
     }
   });
@@ -129,7 +117,7 @@ describe("enquiry handler", () => {
     await handler(post({ ...full, locale: "en" }));
     const lines = send.mock.calls[0]![0].text.split("\n").map((line) => line.trim());
     for (const [name, value] of Object.entries(full)) {
-      if (name === "kind" || name === "locale") continue;
+      if (name === "locale") continue;
       const label = MAIL_TEXT.fields[name as keyof typeof MAIL_TEXT.fields];
       expect(lines.some((line) => line.includes(label) && line.includes(value))).toBe(true);
     }
@@ -138,7 +126,7 @@ describe("enquiry handler", () => {
 
   it("puts the subject prefix before the subject (AC6)", async () => {
     const { handler, send } = setup({ subjectPrefix: "[DEV] " });
-    await handler(post(short));
+    await handler(post(full));
     expect(send.mock.calls[0]![0].subject.startsWith("[DEV]")).toBe(true);
   });
 
@@ -158,11 +146,11 @@ describe("enquiry handler", () => {
   });
 
   describe.each([
-    ["missing required field", { ...short, place: "" }, "place"],
-    ["unusable contact", { ...short, contact: "nope" }, "contact"],
-    ["past date (#190 AC2, AC5)", { ...short, date: "14.01.2027" }, "date"],
+    ["missing required field", { ...full, place: "" }, "place"],
+    ["unusable contact", { ...full, contact: "nope" }, "contact"],
+    ["past date (#190 AC2, AC5)", { ...full, date: "14.01.2027" }, "date"],
     ["over the length limit", { ...full, name: "x".repeat(101) }, "name"],
-    ["unknown occasion", { ...short, occasion: "unbekannt" }, "occasion"],
+    ["unknown occasion", { ...full, occasion: "unbekannt" }, "occasion"],
     ["unknown budget", { ...full, budget: "unbekannt" }, "budget"],
   ])("with %s", (_label, fields, field) => {
     it("sends nothing and redirects to the error page with 303 (AC2)", async () => {
@@ -188,45 +176,37 @@ describe("enquiry handler", () => {
       expect(response.status).toBe(400);
       return ((await response.json()) as { invalid: string[] }).invalid;
     };
-    for (const fields of [full, short]) {
-      expect(await invalidOf({ ...fields, date: "14.01.2027" })).toEqual(["date"]);
-      expect(await invalidOf({ ...fields, contact: "nope" })).toEqual(["contact"]);
-      const both = await invalidOf({ ...fields, date: "14.01.2027", contact: "nope" });
-      expect(both.sort()).toEqual(["contact", "date"]);
-    }
+    expect(await invalidOf({ ...full, date: "14.01.2027" })).toEqual(["date"]);
+    expect(await invalidOf({ ...full, contact: "nope" })).toEqual(["contact"]);
+    const both = await invalidOf({ ...full, date: "14.01.2027", contact: "nope" });
+    expect(both.sort()).toEqual(["contact", "date"]);
   });
 
   it("sends an enquiry for today (#190 AC2)", async () => {
     const { handler, send } = setup();
-    await handler(post({ ...short, date: "15.01.2027" }));
+    await handler(post({ ...full, date: "15.01.2027" }));
     expect(send).toHaveBeenCalledTimes(1);
   });
 
-  it.each([
-    ["full", full],
-    ["short", short],
-  ])(
-    "mails a phone number of the %s form as typed, without a reply address (#190 AC3, AC4, AC5)",
-    async (_kind, fields) => {
-      const { handler, send } = setup();
-      const response = await handler(post({ ...fields, contact: " +49 (0)711 / 12 34-56 " }));
-      expect(locationPath(response)).toBe(PAGES.success);
-      expect(send).toHaveBeenCalledTimes(1);
-      const mail = send.mock.calls[0]![0];
-      expect(mail.text).toContain("+49 (0)711 / 12 34-56");
-      expect(mail).not.toHaveProperty("replyTo");
-    },
-  );
+  it("mails a phone number as typed, without a reply address (#190 AC3, AC4, AC5)", async () => {
+    const { handler, send } = setup();
+    const response = await handler(post({ ...full, contact: " +49 (0)711 / 12 34-56 " }));
+    expect(locationPath(response)).toBe(PAGES.success);
+    expect(send).toHaveBeenCalledTimes(1);
+    const mail = send.mock.calls[0]![0];
+    expect(mail.text).toContain("+49 (0)711 / 12 34-56");
+    expect(mail).not.toHaveProperty("replyTo");
+  });
 
   describe.each([
-    ["honeypot filled", { ...short, [HONEYPOT_FIELD]: "http://spam.example" }],
-    ["fill time too short", { ...short, [STARTED_FIELD]: String(NOW - 500) }],
+    ["honeypot filled", { ...full, [HONEYPOT_FIELD]: "http://spam.example" }],
+    ["fill time too short", { ...full, [STARTED_FIELD]: String(NOW - 500) }],
   ])("with %s", (_label, fields) => {
     it.each([false, true])(
       "sends nothing and answers like a success (json: %s) (AC3)",
       async (json) => {
         const { handler, send } = setup();
-        const real = await setup().handler(post(short, json));
+        const real = await setup().handler(post(full, json));
         const response = await handler(post(fields, json));
         expect(send).not.toHaveBeenCalled();
         expect(response.status).toBe(real.status);
@@ -238,13 +218,13 @@ describe("enquiry handler", () => {
 
   it("sends when the fill-time stamp is old enough (AC3)", async () => {
     const { handler, send } = setup();
-    await handler(post({ ...short, [STARTED_FIELD]: String(NOW - 60_000) }));
+    await handler(post({ ...full, [STARTED_FIELD]: String(NOW - 60_000) }));
     expect(send).toHaveBeenCalledTimes(1);
   });
 
   it("sends when the fill-time stamp is missing (AC3)", async () => {
     const { handler, send } = setup();
-    await handler(post(short));
+    await handler(post(full));
     expect(send).toHaveBeenCalledTimes(1);
   });
 
@@ -273,7 +253,7 @@ describe("enquiry handler", () => {
   it("answers 413 when Content-Length is over the limit (AC4)", async () => {
     const { handler, send } = setup({ maxBodyBytes: 1024 });
     const response = await handler(
-      post({ ...short, message: "x".repeat(5000) }, false, { "content-length": "5100" }),
+      post({ ...full, message: "x".repeat(5000) }, false, { "content-length": "5100" }),
     );
     expect(response.status).toBe(413);
     expect(send).not.toHaveBeenCalled();
@@ -281,7 +261,7 @@ describe("enquiry handler", () => {
 
   it("answers 429 and sends nothing when the rate limit is exceeded (AC4)", async () => {
     const { handler, send } = setup({ allow: async () => false });
-    const response = await handler(post(short));
+    const response = await handler(post(full));
     expect(response.status).toBe(429);
     expect(send).not.toHaveBeenCalled();
   });
@@ -315,7 +295,7 @@ describe("enquiry handler", () => {
       expect(log).toHaveBeenCalledTimes(1);
       const logged = JSON.stringify(log.mock.calls[0]);
       for (const [name, value] of Object.entries(full)) {
-        if (name === "kind" || name === "locale") continue;
+        if (name === "locale") continue;
         expect(logged).not.toContain(value);
       }
     });
@@ -338,7 +318,7 @@ describe("enquiry handler", () => {
       expect(send).toHaveBeenCalledTimes(1);
       const mail = send.mock.calls[0]![0];
       expect(mail.text).toContain(occasionOther);
-      expect(mail.subject).toBe(`${MAIL_TEXT.subject.full}: sonstiges`);
+      expect(mail.subject).toBe(`${MAIL_TEXT.subject}: sonstiges`);
     });
 
     it("leaves that text out of the mail when a listed occasion was sent (#170 AC3)", async () => {

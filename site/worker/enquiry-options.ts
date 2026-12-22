@@ -2,7 +2,7 @@
  * Values the enquiry endpoint accepts for the choice fields (#54). The Worker
  * cannot read content collections at runtime, so the occasion slugs are
  * listed here; a unit test fails when they drift from the occasions entry.
- * The forms (#55, #56) post these values and show labels from their content.
+ * The form (#55) posts these values and shows labels from its content.
  */
 import type { EnquiryOptions } from "../src/enquiry/schema";
 import { siteConfig } from "../src/site.config";

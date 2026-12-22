@@ -13,7 +13,6 @@ const options: EnquiryOptions = {
 const schema = createEnquirySchema(options);
 
 const full = {
-  kind: "full",
   locale: "de",
   occasion: "hochzeit",
   date: "12. Juni 2027",
@@ -25,14 +24,6 @@ const full = {
   lineUp: "duo",
   message: "Wir freuen uns.",
 };
-const short = {
-  kind: "short",
-  locale: "de",
-  occasion: "konzert",
-  date: "Herbst 2027",
-  place: "Tübingen",
-  contact: "erika@example.org",
-};
 
 const without = (input: Record<string, string>, key: string) =>
   Object.fromEntries(Object.entries(input).filter(([k]) => k !== key));
@@ -40,10 +31,6 @@ const without = (input: Record<string, string>, key: string) =>
 describe("createEnquirySchema", () => {
   it("accepts a valid full enquiry (AC2)", () => {
     expect(schema.safeParse(full).success).toBe(true);
-  });
-
-  it("accepts a valid short enquiry (AC2)", () => {
-    expect(schema.safeParse(short).success).toBe(true);
   });
 
   it("accepts a full enquiry without its optional fields (AC2)", () => {
@@ -58,16 +45,9 @@ describe("createEnquirySchema", () => {
     },
   );
 
-  it.each(["occasion", "date", "place", "contact"])(
-    "rejects a short enquiry without %s (AC2)",
-    (field) => {
-      expect(schema.safeParse(without(short, field)).success).toBe(false);
-    },
-  );
-
   it("rejects a contact that is neither email nor phone (AC2, #190 AC3)", () => {
     expect(schema.safeParse({ ...full, contact: "not-an-email" }).success).toBe(false);
-    expect(schema.safeParse({ ...short, contact: "erika@" }).success).toBe(false);
+    expect(schema.safeParse({ ...full, contact: "erika@" }).success).toBe(false);
   });
 
   it.each(Object.entries(ENQUIRY_LIMITS))(
@@ -93,10 +73,6 @@ describe("createEnquirySchema", () => {
     ["locale", "xx"],
   ])("rejects an unknown %s (AC2)", (field, value) => {
     expect(schema.safeParse({ ...full, [field]: value }).success).toBe(false);
-  });
-
-  it("rejects an unknown occasion on the short form (AC2)", () => {
-    expect(schema.safeParse({ ...short, occasion: "unknown" }).success).toBe(false);
   });
 });
 
@@ -149,31 +125,21 @@ describe("createEnquirySchema: date and contact (#190)", () => {
   const clocked = createEnquirySchema(options, () => Date.parse("2026-09-30T22:30:00Z"));
   const paths = (input: unknown) =>
     clocked.safeParse(input).error?.issues.map((issue) => issue.path) ?? [];
-  const forms = [
-    ["full", full],
-    ["short", short],
-  ] as const;
 
-  it.each(forms)(
-    "rejects a past date at the date field of the %s form (#190 AC2)",
-    (_kind, input) => {
-      expect(paths({ ...input, date: "30.09.2026" })).toEqual([["date"]]);
-    },
-  );
+  it("rejects a past date at the date field (#190 AC2)", () => {
+    expect(paths({ ...full, date: "30.09.2026" })).toEqual([["date"]]);
+  });
 
-  it.each(forms)(
-    "names the past date of the %s form also when other fields are invalid (#190 AC2)",
-    (_kind, input) => {
-      const found = paths({ ...input, date: "30.09.2026", place: "", contact: "nope" });
-      expect(found).toHaveLength(3);
-      expect(found).toEqual(expect.arrayContaining([["date"], ["place"], ["contact"]]));
-    },
-  );
+  it("names the past date also when other fields are invalid (#190 AC2)", () => {
+    const found = paths({ ...full, date: "30.09.2026", place: "", contact: "nope" });
+    expect(found).toHaveLength(3);
+    expect(found).toEqual(expect.arrayContaining([["date"], ["place"], ["contact"]]));
+  });
 
   it.each(["01.10.2026", "02.10.2026", "Herbst 2026", "noch offen"])(
     "accepts the date %j (#190 AC2)",
     (date) => {
-      for (const [, input] of forms) expect(paths({ ...input, date })).toEqual([]);
+      expect(paths({ ...full, date })).toEqual([]);
     },
   );
 
@@ -181,7 +147,7 @@ describe("createEnquirySchema: date and contact (#190)", () => {
     expect(schema.safeParse({ ...full, date: "01.01.2020" }).success).toBe(false);
   });
 
-  it.each(forms)("accepts a phone number as contact of the %s form (#190 AC3)", (_kind, input) => {
-    expect(clocked.parse({ ...input, contact: " 0711 123456 " }).contact).toBe("0711 123456");
+  it("accepts a phone number as contact (#190 AC3)", () => {
+    expect(clocked.parse({ ...full, contact: " 0711 123456 " }).contact).toBe("0711 123456");
   });
 });
