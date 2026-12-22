@@ -15,6 +15,26 @@ describe("splitCommands", () => {
   });
 });
 
+describe("decide: redirections", () => {
+  it.each([
+    "git push -u origin feat/12-hero 2>&1 | tail -3",
+    "git push origin HEAD 2>/dev/null",
+    "git push > /tmp/push.log 2>&1",
+    "git push origin feat/12-hero &> /tmp/push.log",
+  ])("does not read the redirection as a branch: %s", (command) => {
+    expect(decide(command, onFeature).decision).toBe("allow");
+  });
+
+  it.each([
+    "git push origin main 2>&1",
+    "git push origin 2>&1 dev",
+    "git push origin >/tmp/x dev",
+    "echo x > $(git push origin dev)",
+  ])("still denies %s", (command) => {
+    expect(decide(command, onFeature).decision).toBe("deny");
+  });
+});
+
 describe("decide: git push", () => {
   it.each([
     ["git push -u origin feat/12-hero", onFeature],
@@ -53,6 +73,8 @@ describe("decide: git push", () => {
     ["git push origin release-candidate", onFeature],
     ["git push --tags origin", onFeature],
     ["git branch -D feat/old", onFeature],
+    ["git branch -d --force feat/old", onFeature],
+    ["git branch -df feat/old", onFeature],
   ])("asks for %s", (command, context) => {
     expect(decide(command, context).decision).toBe("ask");
   });
@@ -69,12 +91,15 @@ describe("decide: gh", () => {
     `gh api --method POST ${R}/issues/12/labels -f "labels[]=small"`,
     `gh api --method POST ${R}/pulls -f base=dev -f head=feat/12-hero -f title=x -F body=@/tmp/pr.md`,
     `gh api --method POST /${R}/pulls/7/comments -f body=x`,
+    `gh api --method POST ${R}/pulls/7/comments/9/replies -f body=x`,
+    `gh api -X PATCH ${R}/pulls/7 -f title=x -F body=@/tmp/pr.md`,
   ])("allows %s", (command) => {
     expect(decide(command).decision).toBe("allow");
   });
 
   it.each([
     `gh api -X PUT ${R}/pulls/7/merge`,
+    `gh api -X PUT ${R}/pulls/7/ccr/auto_merge -f merge_method=squash`,
     `gh api --method POST ${R}/merges -f base=dev -f head=feat/x`,
     `gh api -X PUT ${R}/contents/README.md -f message=x -f content=eA== -f branch=dev`,
     `gh api --method PATCH ${R}/git/refs/heads/dev -f sha=abc`,
@@ -91,6 +116,8 @@ describe("decide: gh", () => {
 
   it.each([
     `gh api -X PATCH ${R}/pulls/7 -f base=main`,
+    `gh api -X PATCH ${R}/pulls/7 -f title=x -f state=closed`,
+    `gh api -X PATCH ${R}/pulls/7 --input /tmp/pr.json`,
     `gh api -X DELETE ${R}/issues/comments/5`,
     "gh api --method POST repos/someone/else/issues -f title=x",
     "gh api graphql -f query=x",
@@ -100,6 +127,20 @@ describe("decide: gh", () => {
 });
 
 describe("decide: other commands", () => {
+  it.each(["pnpm install --frozen-lockfile", "git branch -d feat/merged"])(
+    "allows %s",
+    (command) => {
+      expect(decide(command, onFeature).decision).toBe("allow");
+    },
+  );
+
+  it.each(["pnpm install", "pnpm install left-pad", "pnpm i --frozen-lockfile left-pad"])(
+    "asks for %s",
+    (command) => {
+      expect(decide(command, onFeature).decision).toBe("ask");
+    },
+  );
+
   it("has no objection to ordinary commands", () => {
     expect(decide("pnpm verify && git add -A && git commit -m 'feat: x'", onFeature).decision).toBe(
       "allow",

@@ -373,11 +373,11 @@ Nur Tester und Reviewer laufen als eigene Agenten, weil ihre Unabhängigkeit den
 
 **Ablauf je Änderung**
 
-Die Art der Änderung wählt den Weg (ADR 0010): `/feature` für neues Verhalten (Ablauf unten), `/small` für kleine Änderungen und Fehler (ein kurzes Issue, Tester nur bei benannten Prüfstellen), `/chore` für alles, was Besucher nicht sehen (kein Issue außer bei Guardrail-Dateien). Für einen fertigen Entwurf aus Claude Design gibt es `/design-build` (ADR 0011): ein Kurzplan zur Freigabe, dann Code, Screenshot-Vergleich, Review und ein einziger PR, der auch Bilder und Entscheidungen des Entwurfs festhält. Der Reviewer läuft auf jedem Weg. Ablauf für `/feature`:
+Die Art der Änderung wählt den Weg (ADR 0010): `/feature` für neues Verhalten (Ablauf unten), `/small` für kleine Änderungen und Fehler (ein kurzes Issue, Tester nur bei benannten Prüfstellen), `/chore` für alles, was Besucher nicht sehen (kein Issue außer bei Guardrail-Dateien). Für einen fertigen Entwurf aus Claude Design gibt es `/design-build` (ADR 0011): ein Kurzplan zur Freigabe, dann Code, Screenshot-Vergleich, Review und ein einziger PR, der auch Bilder und Entscheidungen des Entwurfs festhält. Der Reviewer läuft auf jedem Weg. `/feature` läuft ohne Zwischenfreigaben bis zum PR und hält nur an, wenn du entscheiden musst; deine Freigabe ist der PR. Ablauf für `/feature`:
 
-1. `/po` fragt nach und schreibt ein Issue mit Akzeptanzkriterien.
+1. Claude schreibt nach `/po` ein Issue mit Akzeptanzkriterien und seinen Annahmen, ohne Interview.
 2. Nur bei `needs-design` (neue Seite, neuer Abschnitt, neuer Baustein, neues Layout oder Token): Entwurf in Claude Design (in der Claude-App, auch mobil) auf Grundlage des Designsystems der Seite, Export „Hand off to Claude Code“, `/handoff` legt das Paket unter `design/<seite>/<issue>-<slug>/` mit `HANDOFF.md` ab. Kleine Anpassungen überspringen diesen Schritt; ein Screenshot im Issue reicht.
-3. `/architect` plant im Planungsmodus; du gibst den Plan frei.
+3. Claude plant nach `/architect` und stellt den Plan als Kommentar ins Issue. Einzeln aufgerufen plant `/architect` im Planungsmodus, und du gibst den Plan frei.
 4. Der Tester schreibt Tests, die fehlschlagen; danach sperrt ein Hook die Testdateien.
 5. Die Hauptsitzung setzt um, bis `pnpm verify` grün ist; ein Stop-Hook verhindert ein vorzeitiges „fertig“.
 6. Der Reviewer prüft in frischem Kontext; offene BLOCKING-Befunde halten den PR auf.

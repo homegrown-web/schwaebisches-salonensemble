@@ -32,13 +32,12 @@ begrenzt (grob 50 volle CI-Läufe). Deshalb:
 6. Ersatz für die fehlenden Schutzregeln:
    - Claude Code darf `dev`/`main` nicht pushen (`.claude/settings.json`
      und der Hook `.claude/hooks/guard-bash.sh`). Das ist nur clientseitig;
-     siehe „Autopilot und Stufe B“ unten.
+     siehe „`/feature` und Stufe B“ unten.
    - Du mergst nur PRs mit grünem `ci-ok` – Disziplin statt Ruleset.
    - Der Job `compliance` sucht mit gitleaks in der **ganzen Historie** nach
      Secrets; das muss grün sein, bevor das Repo öffentlich wird.
 7. Lokal prüfen statt Dev-Site: `pnpm build && pnpm preview`.
-8. Labels anlegen: `needs-design`, `ready-for-architect`, `small`, `content`,
-   `autopilot`
+8. Labels anlegen: `needs-design`, `ready-for-architect`, `small`, `content`
    (Issues → Labels oder `gh label create`).
 9. Minuten sparen: kleine, fertige PRs statt vieler Zwischen-Pushes; Mutation
    und E2E laufen ohnehin nur, wenn ihre Pfade betroffen sind.
@@ -54,7 +53,7 @@ begrenzt (grob 50 volle CI-Läufe). Deshalb:
 
 ### Stufe B – öffentlich, mit Deployments (ab Phase 3)
 
-**Autopilot (`/feature auto`) und Stufe B:** In Stufe A schützt nur der Hook
+**`/feature` und Stufe B:** `/feature` pusht und öffnet PRs ohne Rückfrage. In Stufe A schützt nur der Hook
 `guard-bash.sh` vor Pushes auf `dev`/`main`, auf Client-Seite. Das reicht,
 solange `DEPLOYS_ENABLED=false` ist: Ein versehentlicher Push deployt nichts
 und lässt sich mit einem Revert-PR zurücknehmen. Spätestens bevor

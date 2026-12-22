@@ -4,7 +4,7 @@
 //
 // Decides whether a shell command from a Claude Code session may run without
 // asking. Used by the PreToolUse hook .claude/hooks/guard-bash.sh, so that
-// autopilot runs (/feature auto) need no permission clicks for routine work
+// /feature runs need no permission clicks for routine work
 // while pushes to dev/main, merges and writes to repository settings stay
 // impossible or need a human. GitHub rulesets enforce the same on the server;
 // this is the client-side layer.
@@ -34,11 +34,18 @@ const ALLOWED_WRITES = [
   ["POST", /^issues\/\d+\/labels$/],
   ["POST", /^pulls$/],
   ["POST", /^pulls\/\d+\/comments$/],
+  ["POST", /^pulls\/\d+\/comments\/\d+\/replies$/],
 ];
+
+/** Fields of a pull request Claude may change without asking (not base or state). */
+const PULL_TEXT_FIELD = /^(title|body)=/;
+
+/** Flags that keep `pnpm install` to what the lockfile already names. */
+const LOCKED_INSTALL = /^--(frozen-lockfile|offline|prefer-offline)$/;
 
 /** GitHub API paths that are never written from a session. */
 const FORBIDDEN_PATH =
-  /(^|\/)(merge|merges|git\/refs|contents|branches|rulesets|actions|environments|hooks|collaborators|keys|deployments|releases|pages|transfer)(\/|$)|^pulls\/\d+\/(merge|reviews)/;
+  /(^|\/)(merge|merges|auto_merge|git\/refs|contents|branches|rulesets|actions|environments|hooks|collaborators|keys|deployments|releases|pages|transfer)(\/|$)|^pulls\/\d+\/(merge|reviews)/;
 
 /**
  * @typedef {{ decision: "allow" | "ask" | "deny", reason: string }} Verdict
@@ -50,6 +57,7 @@ const FORBIDDEN_PATH =
  * Splits a command line into simple commands and those into words. Handles
  * single and double quotes and backslashes; enough for the commands Claude
  * writes, and anything it cannot read is treated with suspicion upstream.
+ * Output redirections (`2>&1`, `> file`) are dropped: they are not arguments.
  * @param {string} line
  * @returns {string[][]}
  */
@@ -60,16 +68,20 @@ export function splitCommands(line) {
   let words = [];
   let word = "";
   let inWord = false;
+  /** The next word is the target of a redirection. */
+  let isTarget = false;
   /** @type {string | null} */
   let quote = null;
 
   const endWord = () => {
-    if (inWord) words.push(word);
+    if (inWord && !isTarget) words.push(word);
+    if (inWord) isTarget = false;
     word = "";
     inWord = false;
   };
   const endCommand = () => {
     endWord();
+    isTarget = false;
     if (words.length > 0) commands.push(words);
     words = [];
   };
@@ -88,6 +100,14 @@ export function splitCommands(line) {
     } else if (c === "\\" && i + 1 < line.length) {
       word += line[++i];
       inWord = true;
+    } else if (c === ">") {
+      if (/^\d+$/.test(word)) {
+        word = ""; // file descriptor, as in 2>
+        inWord = false;
+      }
+      endWord();
+      while (/[>&|]/.test(line[i + 1] ?? "")) i++;
+      isTarget = true;
     } else if (c === " " || c === "\t") {
       endWord();
     } else if (c === "\n" || c === ";" || c === "|" || c === "&" || c === "(" || c === ")") {
@@ -136,8 +156,13 @@ function checkGit(args, currentBranch) {
   const sub = args[i];
   const rest = args.slice(i + 1);
 
-  if (sub === "branch" && rest.some((a) => /^-(d|D|-delete)$/.test(a))) {
-    return { decision: "ask", reason: "Deleting a branch needs the owner." };
+  // `git branch -d` refuses to drop unmerged work by itself; forcing it does not.
+  if (
+    sub === "branch" &&
+    rest.some((a) => /^-[a-zA-Z]*D/.test(a) || /^(-[a-zA-Z]*d[a-zA-Z]*|--delete)$/.test(a)) &&
+    rest.some((a) => /^-[a-zA-Z]*[Df]/.test(a) || a === "--force")
+  ) {
+    return { decision: "ask", reason: "Deleting an unmerged branch needs the owner." };
   }
   if (sub !== "push") return null;
 
@@ -206,6 +231,8 @@ function checkGh(args) {
   /** @type {string | null} */
   let method = null;
   let hasFields = false;
+  /** @type {string[]} */
+  const fields = [];
   /** @type {string | null} */
   let path = null;
   for (let i = 1; i < args.length; i++) {
@@ -215,6 +242,7 @@ function checkGh(args) {
     else if (/^-X[A-Za-z]+$/.test(a)) method = a.slice(2).toUpperCase();
     else if (/^(-f|-F|--field|--raw-field|--input)$/.test(a)) {
       hasFields = true;
+      fields.push(a === "--input" ? "--input" : (args[i + 1] ?? ""));
       i++;
     } else if (/^(--jq|-q|--template|-t|-H|--header|--hostname|--preview|-p|--cache)$/.test(a)) i++;
     else if (!a.startsWith("-") && path === null) path = a;
@@ -241,7 +269,30 @@ function checkGh(args) {
   if (ALLOWED_WRITES.some(([m, re]) => m === method && re.test(rel))) {
     return { decision: "allow", reason: "" };
   }
+  if (
+    method === "PATCH" &&
+    /^pulls\/\d+$/.test(rel) &&
+    hasFields &&
+    fields.every((f) => PULL_TEXT_FIELD.test(f))
+  ) {
+    return { decision: "allow", reason: "" };
+  }
   return { decision: "ask", reason: `GitHub write needs the owner: ${method} ${rel}` };
+}
+
+/**
+ * Installing what the lockfile names is routine; anything else can add or
+ * change a dependency.
+ * @param {string[]} args words after `pnpm`
+ * @returns {Verdict | null} null when this is not an install
+ */
+function checkInstall(args) {
+  if (args[0] !== "install" && args[0] !== "i") return null;
+  const rest = args.slice(1);
+  if (rest.includes("--frozen-lockfile") && rest.every((a) => LOCKED_INSTALL.test(a))) {
+    return { decision: "allow", reason: "" };
+  }
+  return { decision: "ask", reason: "This install can change dependencies; the owner decides." };
 }
 
 /**
@@ -261,8 +312,10 @@ export function decide(line, context = {}) {
     let verdict = null;
     const git = argsOf(words, "git");
     const gh = argsOf(words, "gh");
+    const pnpm = argsOf(words, "pnpm");
     if (git) verdict = checkGit(git, currentBranch);
     else if (gh) verdict = checkGh(gh);
+    else if (pnpm) verdict = checkInstall(pnpm);
     else if (
       words.some((w) => /^(eval|bash|sh|zsh|xargs)$/.test(w)) &&
       /\b(git\s+push|gh\s+api)\b/.test(line)
