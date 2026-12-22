@@ -1,11 +1,11 @@
-# Copied verbatim from the binding design; draft until an ensemble author confirms.
+# Copied verbatim from the binding design; confirmed by the owner on 22 Dec 2026.
 # The author corrected line-ups and references, dropped the amplification and
 # set the order by relevance; the photos follow the same order (#148).
 # The intro is the authors' wording from feedback (issue #153).
 # The ball photo's credit is copied verbatim from the former footer credit line (#176).
 # Reworded in the text review and approved by the owner (#205): the captions
 # of the Laupheim matinee and (last sentence) the Gomaringen ball.
-draft: true
+draft: false
 eyebrow: "Referenzen"
 heading: "Für wen wir gespielt haben"
 intro: "Firmenjubiläen mit über 300 Gästen, Tanzbälle, Benefizkonzerte, Matineen, Geburtstagsfeiern: wir stimmen uns ganz auf Sie ein!"
@@ -36,7 +36,7 @@ references:
     place: "Rotary Club Ellwangen, Peutinger-Gymnasium"
     lineUp: "Sextett, Gesang"
   - occasion: "Firmenjubiläum"
-    place: "Dr. Willmar Schwabe, Karlsruhe"
+    place: "Pharmaunternehmen, Karlsruhe"
     lineUp: "Sextett + Bläser, Schlagzeug"
   - occasion: "Mitarbeiterfest"
     place: "Hofherrn-Apotheke, Aalen"
