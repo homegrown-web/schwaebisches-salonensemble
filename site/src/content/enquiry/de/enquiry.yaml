@@ -9,13 +9,13 @@
 # „E-Mail oder Telefon“ replaced the label „E-Mail“, owner's wording (#190).
 # {{NEXT_YEAR}} in a placeholder becomes the year after the build's (#192).
 # „Sonstiges“, „Welcher Anlass?“, the line-up chips and „Musikstil“ come from the
-# design of issue #170.
+# design of issue #170. The first reassurance is the owner's wording (#162).
 draft: false
 eyebrow: "Anfrage"
 heading: "Erzählen Sie uns von Ihrem Anlass, wir bringen die Musik"
 intro: "Sie bekommen einen konkreten Vorschlag für Besetzung, Programm und Honorar."
 reassurances:
-  - "Unverbindlich — Sie bekommen ein Angebot, keine Rechnung."
+  - "Unverbindlich — Sie bekommen eine Einschätzung, keine Rechnung."
   - "Wir antworten persönlich, auch wenn der Termin schon belegt ist."
   - "Sie müssen nicht wissen, welche Besetzung passt — das schlagen wir vor."
 fields:
