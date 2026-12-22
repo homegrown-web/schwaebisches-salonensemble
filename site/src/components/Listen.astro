@@ -199,7 +199,14 @@ const { content, strings } = Astro.props;
     }
   }
 
+  /* Title and composer share a line, like the works of the programmes; a pair
+     that is too long wraps (#184). */
   .recordings li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 10px;
+    align-items: baseline;
+    justify-content: space-between;
     min-width: 0;
     padding: 14px 16px;
     border: 1px solid color-mix(in srgb, var(--color-text) 18%, transparent);
@@ -214,13 +221,13 @@ const { content, strings } = Astro.props;
   }
 
   .composer {
-    margin: 2px 0 0;
+    margin: 0;
     font-size: 0.875rem;
     color: color-mix(in srgb, var(--color-text) 68%, var(--color-surface));
   }
 
   audio {
-    display: block;
+    flex: 0 0 100%;
     width: 100%;
     margin-top: 12px;
   }

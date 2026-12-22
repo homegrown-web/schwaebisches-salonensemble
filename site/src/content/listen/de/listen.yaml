@@ -1,6 +1,7 @@
 # Copied verbatim from the binding design (lines 127–178, `tracks` at 474–478,
 # `programs` at 480–490);
-# `programmes.mix` from the design for #184;
+# `programmes.mix` from the design for #184; the owner shortened the recordings'
+# composers to surnames, as in the programmes (#184);
 # draft until an ensemble author confirms. The video is not confirmed yet.
 # Audio files are placeholders until the owner provides the recordings; they
 # fail the production build (issue #49).
@@ -16,10 +17,10 @@ recordings:
     composer: "traditionell"
     audio: "[PLACEHOLDER]"
   - title: "Puszta Fox"
-    composer: "Barnabás von Géczy"
+    composer: "von Géczy"
     audio: "[PLACEHOLDER]"
   - title: "Ungarischer Tanz Nr. 5"
-    composer: "Johannes Brahms"
+    composer: "Brahms"
     audio: "[PLACEHOLDER]"
 programmes:
   heading: "Drei Programme, nach Ihrem Ablauf gemischt"
