@@ -137,19 +137,19 @@ jobs:
         if: github.event_name == 'pull_request'
         env: { BASE_REF: "${{ github.base_ref }}" }
         # Second call gates the Worker's code: its routes plus the enquiry
-        # handler and schema it runs, named file by file (#71, #75). Not the
-        # form's browser code (site/src/enquiry/enhance.ts): Vitest runs
-        # without a DOM, so its DOM part is gated by the e2e tests instead.
-        # #62 moves handler and schema into the core, whose 90 % gate takes
-        # them over; then the two site/src/enquiry paths go.
+        # modules it runs, as a folder so a new file is gated too (#71, #75,
+        # #224). Not the form's browser code (enhance.ts): Vitest runs without
+        # a DOM, so its DOM part is gated by the e2e tests instead. #62 moves
+        # the folder into the core, whose 90 % gate takes it over; then the
+        # site/src/enquiry paths go.
         run: |
           pipx run --spec diff-cover==12.0.0 diff-cover coverage/cobertura-coverage.xml \
             --compare-branch="origin/$BASE_REF" --fail-under=90 \
             --include 'packages/core/src/**'
           pipx run --spec diff-cover==12.0.0 diff-cover coverage/cobertura-coverage.xml \
             --compare-branch="origin/$BASE_REF" --fail-under=80 \
-            --include 'site/worker/**' \
-              'site/src/enquiry/handler.ts' 'site/src/enquiry/schema.ts'
+            --include 'site/worker/**' 'site/src/enquiry/**' \
+            --exclude 'site/src/enquiry/enhance.ts'
 
   worker:
     runs-on: ubuntu-latest
