@@ -179,8 +179,7 @@ event list); the reusable CI workflow. Package name `@homegrown-web/core`.
   placeholder becomes the year after the build's, #192), budget, line-up
   and music style labels keyed by the values in
   `site/worker/enquiry-options.ts`, the label of „Sonstiges“, and the
-  `contactEmail` the error page offers (`[PLACEHOLDER]` until the owner names
-  it). `EnquiryForm.astro` with `EnquiryField.astro` and `EnquiryChoice.astro`
+  `contactEmail` the error page offers. `EnquiryForm.astro` with `EnquiryField.astro` and `EnquiryChoice.astro`
   (chips are real radios, or checkboxes for the music style, covering their label) posts to `/api/enquiry`
   without JavaScript; `site/src/enquiry/enhance.ts` adds the error summary,
   the inline confirmation, the `?anlass=` preselection and the calendar button
