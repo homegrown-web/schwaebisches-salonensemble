@@ -16,17 +16,22 @@ export function formatIsoDate(iso: string, locale: string): string {
   return format(locale).format(new Date(`${iso}T00:00:00Z`));
 }
 
-/** ISO date of a full numeric date typed in the locale's order; `""` for any other text. */
+/**
+ * ISO date of a numeric date typed in the locale's order; `""` for any other
+ * text. A two-digit year means 20xx: enquiries are about coming events.
+ */
 export function parseLocalDate(text: string, locale: string): string {
-  const numbers = /^(\d{1,4})\D(\d{1,2})\D(\d{1,4})$/.exec(text.trim())?.slice(1);
+  const numbers = /^(\d{1,4})\D\s*(\d{1,2})\D\s*(\d{1,4})$/.exec(text.trim())?.slice(1);
   if (!numbers) return "";
   const order = format(locale)
     .formatToParts(0)
     .map((part) => part.type)
     .filter((type) => type !== "literal");
-  const part = (type: "year" | "month" | "day", length: number) =>
-    (numbers[order.indexOf(type)] ?? "").padStart(length, "0");
-  const iso = `${part("year", 4)}-${part("month", 2)}-${part("day", 2)}`;
+  const part = (type: "year" | "month" | "day") => numbers[order.indexOf(type)] ?? "";
+  const typedYear = part("year");
+  const year = typedYear.length === 2 ? `20${typedYear}` : typedYear;
+  if (year.length !== 4) return "";
+  const iso = `${year}-${part("month").padStart(2, "0")}-${part("day").padStart(2, "0")}`;
   // A day the calendar does not have (31 February) is invalid or rolls over.
   const date = new Date(`${iso}T00:00:00Z`);
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(iso) ? iso : "";
