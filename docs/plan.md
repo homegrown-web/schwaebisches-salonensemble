@@ -332,7 +332,7 @@ Ein CMS bekommt eine Seite nur, wenn dort jemand regelmäßig Inhalte pflegt: Ju
 - Die Datenschutzerklärung nennt Cloudflare (Hosting, E-Mail-Weiterleitung), das Formular mit Zweck und Speicherdauer sowie YouTube.
 - Impressum nach § 5 Digitale-Dienste-Gesetz; fürs Ensemble mit ladungsfähiger Anschrift der verantwortlichen Person.
 - Impressum und Datenschutzerklärung vor dem Go-live mit einem Generator für deutsches Recht erstellen oder anwaltlich prüfen lassen.
-- Bildrechte und Nennungen schriftlich bestätigen lassen (Fotos von michaelsetz.com, Ballfotos des Musikvereins Gomaringen, Referenz Dr. Willmar Schwabe).
+- Bildrechte und Nennungen schriftlich bestätigen lassen (Fotos von michaelsetz.com und Ballfotos des Musikvereins Gomaringen: liegen vor).
 
 ## Redaktion
 
@@ -636,7 +636,6 @@ Der Name der Organisation muss vor Phase 0 feststehen; die Inhaltsfragen bis Pha
 - [ ] Porträts und Kurzbeschreibungen für Achim Blech (Schlagzeug) und Lena Thanner (Violine); prüfen, ob ein neues Gruppenfoto nötig ist.
 - [x] Honorar bestätigt: Preise nur noch in der Checkliste, Anlässe als Beispiele (#157).
 - [x] Stornoregel „bis vier Wochen vorher kostenfrei“ bestätigt (#148).
-- [ ] Nennung der Referenz Dr. Willmar Schwabe freigeben lassen.
 - [x] Bildrechte für die Fotos von michaelsetz.com und die Ballfotos des Musikvereins Gomaringen liegen dem Inhaber schriftlich vor (22.12.2026, #197).
 - [ ] Je ein Zitat von einem Firmenkunden und einem Hochzeitspaar, mit Name, Funktion und Anlass.
 - [x] YouTube-Video bestätigt: `QCPkivhIM8o`, wie auf der alten Seite (22.12.2026).
