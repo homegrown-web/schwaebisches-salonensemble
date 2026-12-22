@@ -54,3 +54,9 @@ export function isPastDate(text: string, locale: string, now: number): boolean {
   const iso = parseLocalDate(text, locale);
   return iso !== "" && iso < todayIso(now);
 }
+
+/** Fills `{{NEXT_YEAR}}` with the year after the current one in Germany, so an example date stays ahead (#192). */
+export function fillNextYear(text: string, now: number): string {
+  const nextYear = String(Number(todayIso(now).slice(0, 4)) + 1);
+  return text.replaceAll("{{NEXT_YEAR}}", nextYear);
+}

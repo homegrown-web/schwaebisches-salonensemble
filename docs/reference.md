@@ -165,7 +165,8 @@ event list); the reusable CI workflow. Package name `@homegrown-web/core`.
 - Collection `enquiry` (`site/src/content/enquiry/<locale>/enquiry.yaml`, schema
   `site/src/schemas/enquiry.ts`, guarded against `[PLACEHOLDER]`): texts of
   the section `#anfrage`, the last section of the home page (#55): intro,
-  reassurances, label, hint and placeholder per field, budget, line-up
+  reassurances, label, hint and placeholder per field (`{{NEXT_YEAR}}` in a
+  placeholder becomes the year after the build's, #192), budget, line-up
   and music style labels keyed by the values in
   `site/worker/enquiry-options.ts`, the label of „Sonstiges“, and the
   `contactEmail` the error page offers (`[PLACEHOLDER]` until the owner names

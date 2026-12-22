@@ -8,6 +8,7 @@
  * from the occasions entry, option values and limits from the endpoint.
  */
 import type { CollectionEntry } from "astro:content";
+import { fillNextYear } from "../enquiry/date";
 import { HONEYPOT_FIELD, STARTED_FIELD } from "../enquiry/handler";
 import { ENQUIRY_LIMITS } from "../enquiry/schema";
 import type { UiStrings } from "../i18n/ui";
@@ -40,7 +41,8 @@ const textField = (
   name,
   label: fields[name].label,
   hint: fields[name].hint,
-  placeholder: fields[name].placeholder,
+  // The year comes from the build: the page is static.
+  placeholder: fillNextYear(fields[name].placeholder ?? "", Date.now()) || undefined,
   marker: strings.requiredMarker,
   error: strings.errors[name],
   maxlength: ENQUIRY_LIMITS[name],
