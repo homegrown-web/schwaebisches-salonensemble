@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Matthias Werner
 // SPDX-License-Identifier: MIT
 
-import { z } from "astro/zod";
+import { z } from "zod";
 import { contactKind } from "./contact";
 import { isPastDate } from "./date";
 
