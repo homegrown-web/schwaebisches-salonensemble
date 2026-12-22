@@ -42,8 +42,16 @@ describe("decide: substitutions in redirections", () => {
     "git push origin feat/x 2> >(tee l) HEAD:dev --no-verify",
     "git push 2> >(tee l) origin main --quiet",
     "git push origin feat/x > $(mktemp) dev",
+    "git push origin feat/x >& $(mktemp) HEAD:dev --quiet",
+    'git push origin feat/x > "a b"$(mktemp) HEAD:dev --quiet',
+    "git push origin feat/x <(true) HEAD:dev --quiet",
   ])("does not allow %s", (command) => {
     expect(decide(command, onFeature).decision).not.toBe("allow");
+  });
+
+  it("allows a commit message from a substitution, then a push", () => {
+    const command = `git commit -m "$(cat /tmp/msg)" && git push origin feat/12-hero 2>&1`;
+    expect(decide(command, onFeature).decision).toBe("allow");
   });
 });
 
@@ -67,6 +75,10 @@ describe("decide: git push", () => {
     "git push --force origin feat/12-hero",
     "git push -f origin feat/12-hero",
     "git push --force-with-lease origin feat/12-hero",
+    "git push -uf origin feat/12-hero",
+    "git push -fu origin feat/12-hero",
+    "git push --force-with-leas origin feat/12-hero",
+    "git push --branches origin",
     "git push origin :feat/old",
     "git push --delete origin feat/old",
     "git push --mirror origin",
@@ -126,6 +138,7 @@ describe("decide: gh", () => {
     `gh api --method PUT ${R}/actions/variables/DEPLOYS_ENABLED -f value=true`,
     `gh api --method POST ${R}/environments/production/secrets`,
     "gh api -X PUT repos/{owner}/{repo}/pulls/7/merge",
+    "gh api graphql -f query='mutation{enablePullRequestAutoMerge(input:{}){clientMutationId}}'",
     "gh pr merge 7",
     "gh repo edit --visibility public",
   ])("denies %s", (command) => {

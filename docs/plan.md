@@ -382,7 +382,7 @@ Die Art der Änderung wählt den Weg (ADR 0010): `/feature` für neues Verhalten
 5. Die Hauptsitzung setzt um, bis `pnpm verify` grün ist; ein Stop-Hook verhindert ein vorzeitiges „fertig“.
 6. Der Reviewer prüft in frischem Kontext; offene BLOCKING-Befunde halten den PR auf.
 7. `/ship` öffnet den PR nach `dev`; nach `ci-ok` folgt der Squash-Merge.
-8. `/release` öffnet den PR `dev` → `main`, sobald die Dev-Site geprüft ist.
+8. `/release` öffnet den PR `dev` → `main`; dein Merge ist die Abnahme der Dev-Site.
 
 Das Repo ist die Quelle des Designsystems. Claude Design arbeitet mit einer Kopie davon, dem Design-System-Artefakt der Seite (für das Ensemble seit #145). Erneuert wird es aus dem Code, und zwar erst direkt bevor ein neuer Entwurf beginnt, falls sich Tokens oder gemeinsame Bausteine seitdem geändert haben, von Hand nach `docs/reference.md`. Ein eigener Generator dafür wurde erwogen und verworfen (#146). Auf der Arbeitsfläche in Claude Design liegt die Seite „Aktuell“, vor jedem Entwurf aus dem Code nachgebaut, und je Feature eine Seite, die nach dem Merge des `/design-build`-PRs oder nach `/handoff` gelöscht wird; ein Archiv gibt es dort nicht. Code aus Entwürfen wird nie kopiert, sondern auf vorhandene Tokens und Bausteine abgebildet. Abnahmen durch Autor:innen laufen über einen Share-Link in Claude Design.
 

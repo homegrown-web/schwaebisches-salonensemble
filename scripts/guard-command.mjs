@@ -62,7 +62,18 @@ const FORBIDDEN_PATH =
  * @returns {string[][]}
  */
 export function splitCommands(line) {
-  /** @type {string[][]} */
+  return parseCommands(line).map((c) => c.words);
+}
+
+/**
+ * Like {@link splitCommands}, and marks commands cut off by an unquoted "(":
+ * bash passes the words after the matching ")" to them, but they are not in
+ * `words` here.
+ * @param {string} line
+ * @returns {Array<{ words: string[], cut: boolean }>}
+ */
+function parseCommands(line) {
+  /** @type {Array<{ words: string[], cut: boolean }>} */
   const commands = [];
   /** @type {string[]} */
   let words = [];
@@ -79,10 +90,10 @@ export function splitCommands(line) {
     word = "";
     inWord = false;
   };
-  const endCommand = () => {
+  const endCommand = (cut = false) => {
     endWord();
     isTarget = false;
-    if (words.length > 0) commands.push(words);
+    if (words.length > 0) commands.push({ words, cut });
     words = [];
   };
 
@@ -113,7 +124,7 @@ export function splitCommands(line) {
     } else if (c === " " || c === "\t") {
       endWord();
     } else if (c === "\n" || c === ";" || c === "|" || c === "&" || c === "(" || c === ")") {
-      endCommand();
+      endCommand(c === "(");
     } else {
       word += c;
       inWord = true;
@@ -168,8 +179,9 @@ function checkGit(args, currentBranch) {
   }
   if (sub !== "push") return null;
 
-  const forceFlags =
-    /^(-f|--force|--force-with-lease(=.*)?|--force-if-includes|--mirror|--all|--delete|-d|--prune)$/;
+  // Clusters such as -uf and git's abbreviations such as --force-with-l count
+  // too; --branches is another name for --all.
+  const forceFlags = /^(-[a-zA-Z]*[fd]|--(fo(?!l)|m|al|b|de|pru))/;
   if (rest.some((a) => forceFlags.test(a))) {
     return { decision: "deny", reason: "Force, mirror, delete and --all pushes are not allowed." };
   }
@@ -266,6 +278,9 @@ function checkGh(args, otherRepo = false) {
   // gh fills these in from the checkout's remote, which is this repository.
   if (!otherRepo) p = p.replace(/^repos\/\{owner\}\/\{repo\}(?=\/|$)/, `repos/${REPO}`);
 
+  if (p === "graphql" && /enablePullRequestAutoMerge|mergePullRequest/.test(fields.join(" "))) {
+    return { decision: "deny", reason: "Only the owner merges pull requests." };
+  }
   if (method === "GET") {
     if (unknownOption) return { decision: "ask", reason: "Unknown gh api option; check it." };
     if (p === "graphql") return { decision: "ask", reason: "GraphQL calls can write; check it." };
@@ -331,20 +346,18 @@ export function decide(line, context = {}) {
   let worst = { decision: "allow", reason: "" };
   const rank = { allow: 0, ask: 1, deny: 2 };
 
-  // splitCommands ends the command at "(", so words after a substitution in
-  // a redirection would escape the push check.
-  if (/>\(|>\s*\S*\$\(/.test(line) && /\bgit\b[^]*\bpush\b/.test(line)) {
-    worst = { decision: "ask", reason: "Push with a substitution in a redirection; check it." };
-  }
-
-  for (const words of splitCommands(line)) {
+  for (const { words, cut } of parseCommands(line)) {
     /** @type {Verdict | null} */
     let verdict = null;
     const git = argsOf(words, "git");
     const gh = argsOf(words, "gh");
     const pnpm = argsOf(words, "pnpm");
-    if (git) verdict = checkGit(git, currentBranch);
-    else if (gh) verdict = checkGh(gh, /\bGH_REPO\b/.test(line));
+    if (git) {
+      verdict = checkGit(git, currentBranch);
+      if (cut && verdict?.decision === "allow") {
+        verdict = { decision: "ask", reason: "Push with a substitution; check it." };
+      }
+    } else if (gh) verdict = checkGh(gh, /\bGH_REPO\b/.test(line));
     else if (pnpm) verdict = checkInstall(pnpm);
     else if (
       words.some((w) => /^(eval|bash|sh|zsh|xargs)$/.test(w)) &&
