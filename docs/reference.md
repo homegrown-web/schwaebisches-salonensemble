@@ -515,7 +515,8 @@ the Worker runs first and no redirect rule applies.
   read-only specs in `site/e2e/smoke/`; `deployed` also runs
   `site/e2e/deployed/`. CI calls `pnpm test:deployed` / `pnpm test:smoke`,
   which fail when no spec matches, so `dev-verified` is never set by an
-  empty run. Redirect and security-header checks join them in phase 3.
+  empty run. `smoke/security.spec.ts` checks the security headers and
+  `security.txt` (#201); redirect checks join them in phase 3.
 - `serviceWorkers: 'block'` in the Playwright config, so a future service
   worker can never serve tests a cached page.
 - Deploy jobs write URL, commit and Worker version ID to the run page
@@ -553,7 +554,9 @@ the Worker runs first and no redirect rule applies.
   `persist-credentials: false`; no `pull_request_target`.
 - `_headers`: CSP, HSTS, `X-Content-Type-Options`, `Referrer-Policy`,
   `Permissions-Policy`, `frame-ancestors 'none'`; `X-Robots-Tag: noindex` for
-  the dev host and every `*.workers.dev` host.
+  every `*.workers.dev` host. The later `dev.` custom domain needs its own rule
+  (#88). Written into `dist` after each build by `site/src/build/headers.ts`
+  (#201). Cloudflare does not apply it to Worker responses (`/api/*`).
 - Form (`/api/enquiry`, schema and handler in `site/src/enquiry/` until the phase-5 move to the core): body at
   most 16 KiB (413, checked before parsing); 5 requests per 60 s per client IP
   (`ratelimits` binding, 429); honeypot field `homepage` and a minimum fill
@@ -563,20 +566,27 @@ the Worker runs first and no redirect rule applies.
   #190), complete dates before today (Europe/Berlin) rejected, input only in the mail body,
   no logging of form contents. OAuth (sites with a CMS): `state` check, own-domain
   callback.
-- `/.well-known/security.txt`.
-- The JSON-LD block on the home page is data, not a script that runs; the CSP
-  needs no hash for it (#200).
-- There is no `_headers` file yet. The CSP added in phase 3 must allow the
-  inline script of `CollapsibleCards.astro` by hash (#184) and
-  `frame-src https://www.youtube-nocookie.com` for the video in `#hoeren`
-  (#49) and `media-src 'self'` for the recordings. Its `Referrer-Policy`
-  must still send the origin cross-origin (`strict-origin-when-cross-origin`,
-  YouTube's recommendation; not `no-referrer` or `same-origin`): YouTube's
-  embedded player requires the `Referer` header and refuses to play without
-  it (#71). It must also allow inline style attributes (`style-src` with
-  `'unsafe-inline'`, or `style-src-attr`): the references photos set their
-  focal point with `style="object-position: …"` (#51) and fall back to the
-  centre without it.
+- `/.well-known/security.txt` (`site/public/.well-known/`): contact is GitHub's
+  private vulnerability reporting. Renew `Expires` every year, always less than
+  a year ahead. In the last 30 days the smoke check fails: the weekly
+  `live-check` opens an issue, and `dev-verified` stays unset until the renewal.
+- The CSP allows only what the site needs; a new embed, script host or inline
+  `data:` image needs a change in `headers.ts`. Reasons for its looser parts:
+  - Inline scripts by hash, computed from the built HTML: the one of
+    `CollapsibleCards.astro` (#184) and the ones Astro inlines.
+    The JSON-LD block on the home page is data that never runs (#200); it is
+    hashed along with them but does not need it.
+  - `frame-src https://www.youtube-nocookie.com` for the video in `#hoeren`
+    (#49), `media-src 'self'` for the recordings.
+  - `style-src 'unsafe-inline'`: the references photos set their focal point
+    with `style="object-position: …"` (#51), and tokens and font faces are
+    inlined.
+- `Referrer-Policy` must send the origin cross-origin
+  (`strict-origin-when-cross-origin`, YouTube's recommendation; not
+  `no-referrer` or `same-origin`): YouTube's embedded player refuses to play
+  without the `Referer` header (#71).
+- HSTS: one year, this host only. `includeSubDomains` and `preload` would bind
+  other subdomains and are hard to undo.
 
 ## Quality gates (CI, required check `ci-ok`)
 
