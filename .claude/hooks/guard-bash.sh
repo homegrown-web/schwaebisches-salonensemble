@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # PreToolUse guard for Bash: lets routine work run without permission clicks
-# and refuses pushes to dev/main, force pushes, merges and writes to repo
-# settings. The decision logic lives in scripts/guard-command.mjs (tested).
+# and refuses force pushes, merges and writes to repo settings. The decision
+# logic lives in scripts/guard-command.mjs (tested).
 # If node is missing or the guard script fails (crash, broken import), git
 # pushes and GitHub API calls fall back to asking; other commands get no
 # decision.

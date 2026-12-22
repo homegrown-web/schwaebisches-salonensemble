@@ -373,16 +373,16 @@ Nur Tester und Reviewer laufen als eigene Agenten, weil ihre Unabhängigkeit den
 
 **Ablauf je Änderung**
 
-Die Art der Änderung wählt den Weg (ADR 0010): `/feature` für neues Verhalten (Ablauf unten), `/small` für kleine Änderungen und Fehler (ein kurzes Issue, Tester nur bei benannten Prüfstellen), `/chore` für alles, was Besucher nicht sehen (kein Issue außer bei Guardrail-Dateien). Für einen fertigen Entwurf aus Claude Design gibt es `/design-build` (ADR 0011): ein Kurzplan zur Freigabe, dann Code, Screenshot-Vergleich, Review und ein einziger PR, der auch Bilder und Entscheidungen des Entwurfs festhält. Der Reviewer läuft auf jedem Weg. Ablauf für `/feature`:
+Die Art der Änderung wählt den Weg (ADR 0010): `/feature` für neues Verhalten (Ablauf unten), `/small` für kleine Änderungen und Fehler (ein kurzes Issue, Tester nur bei benannten Prüfstellen), `/chore` für alles, was Besucher nicht sehen (kein Issue außer bei Guardrail-Dateien). Für einen fertigen Entwurf aus Claude Design gibt es `/design-build` (ADR 0011): ein Kurzplan zur Freigabe, dann Code, Screenshot-Vergleich, Review und ein einziger PR, der auch Bilder und Entscheidungen des Entwurfs festhält. Der Reviewer läuft auf jedem Weg. `/feature` läuft ohne Zwischenfreigaben bis zum PR und hält nur an, wenn du entscheiden musst; deine Freigabe ist der PR. Ablauf für `/feature`:
 
-1. `/po` fragt nach und schreibt ein Issue mit Akzeptanzkriterien.
+1. Claude schreibt nach `/po` ein Issue mit Akzeptanzkriterien und seinen Annahmen, ohne Interview.
 2. Nur bei `needs-design` (neue Seite, neuer Abschnitt, neuer Baustein, neues Layout oder Token): Entwurf in Claude Design (in der Claude-App, auch mobil) auf Grundlage des Designsystems der Seite, Export „Hand off to Claude Code“, `/handoff` legt das Paket unter `design/<seite>/<issue>-<slug>/` mit `HANDOFF.md` ab. Kleine Anpassungen überspringen diesen Schritt; ein Screenshot im Issue reicht.
-3. `/architect` plant im Planungsmodus; du gibst den Plan frei.
+3. Claude plant nach `/architect` und stellt den Plan als Kommentar ins Issue. Einzeln aufgerufen plant `/architect` im Planungsmodus, und du gibst den Plan frei.
 4. Der Tester schreibt Tests, die fehlschlagen; danach sperrt ein Hook die Testdateien.
 5. Die Hauptsitzung setzt um, bis `pnpm verify` grün ist; ein Stop-Hook verhindert ein vorzeitiges „fertig“.
 6. Der Reviewer prüft in frischem Kontext; offene BLOCKING-Befunde halten den PR auf.
 7. `/ship` öffnet den PR nach `dev`; nach `ci-ok` folgt der Squash-Merge.
-8. `/release` öffnet den PR `dev` → `main`, sobald die Dev-Site geprüft ist.
+8. `/release` öffnet den PR `dev` → `main`; dein Merge ist die Abnahme der Dev-Site.
 
 Das Repo ist die Quelle des Designsystems. Claude Design arbeitet mit einer Kopie davon, dem Design-System-Artefakt der Seite (für das Ensemble seit #145). Erneuert wird es aus dem Code, und zwar erst direkt bevor ein neuer Entwurf beginnt, falls sich Tokens oder gemeinsame Bausteine seitdem geändert haben, von Hand nach `docs/reference.md`. Ein eigener Generator dafür wurde erwogen und verworfen (#146). Auf der Arbeitsfläche in Claude Design liegt die Seite „Aktuell“, vor jedem Entwurf aus dem Code nachgebaut, und je Feature eine Seite, die nach dem Merge des `/design-build`-PRs oder nach `/handoff` gelöscht wird; ein Archiv gibt es dort nicht. Code aus Entwürfen wird nie kopiert, sondern auf vorhandene Tokens und Bausteine abgebildet. Abnahmen durch Autor:innen laufen über einen Share-Link in Claude Design.
 

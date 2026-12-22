@@ -21,7 +21,7 @@ site's UI strings.
 ## Workflow (every change, ADR 0010 and 0011)
 
 I pick the path by the kind of change: `/feature` (new behaviour;
-`/feature auto <idea>` is the autopilot), `/small` (small behaviour change
+runs through to the PR and stops only for decisions), `/small` (small behaviour change
 or fix), `/design-build` (a finished design to code in one PR), `/chore`
 (no difference for visitors: config, CI, docs, prompts);
 you may propose `/chore`, never downgrade. Each skill holds its steps; the
@@ -30,15 +30,20 @@ rules below hold for all paths and for steps run by hand.
 - Claude Design only for issues labelled `needs-design` (new page, section,
   component, layout or token); I can override either way. Map designs to
   existing tokens and components; never copy their HTML/CSS.
-- `/architect` plans in plan mode, in this session; ADR only for a real
-  trade-off; I approve the plan.
+- `/architect` plans in this session; ADR only for a real trade-off. Run on
+  its own it uses plan mode and I approve the plan; within `/feature` the
+  plan goes on the issue as a comment and work continues.
 - `tester` agent: brief it with the issue number and the "Seams for the
   tester" only. After its `test(...)` commit, test files are locked.
 - `reviewer` agent, on every path: brief it with the issue number (none for
   a non-guardrail chore) and branch name ONLY. Never pass your own summary or reasoning:
   the review must start fresh. Resolve every BLOCKING finding.
-- `/ship` opens the PR into `dev`; `/release` the PR `dev` → `main` after I
-  accepted the dev site.
+- Finished work always goes into a PR into `dev` (`/ship`), and later commits
+  are pushed to it; neither needs my confirmation. Only I merge, and my
+  merge is the acceptance. `/release` opens the PR `dev` → `main` the same way.
+- Bring `dev` in with `git merge origin/dev`. Never amend or rebase pushed
+  commits: that needs a force push, which stays blocked. If the branch's PR
+  is already merged, start a new branch from `origin/dev`.
 - The repo is the source of the design system. Before a `needs-design`
   design starts, remind me to bring the Design System artifact up to date if
   tokens or shared components changed since its commit, by hand
@@ -91,8 +96,8 @@ rules below hold for all paths and for steps run by hand.
   otherwise `feat/<issue>-<slug>` or `fix/<issue>-<slug>`.
 - Permissions: routine commands run without asking.
   `.claude/hooks/guard-bash.sh` (logic in `scripts/guard-command.mjs`)
-  refuses pushes to `dev`/`main`, force pushes, merges and GitHub writes to
-  repo settings, and asks for anything unusual.
+  refuses force pushes, merges and GitHub writes to repo settings; the
+  rulesets on GitHub protect `dev` and `main`.
 
 ## Commands
 

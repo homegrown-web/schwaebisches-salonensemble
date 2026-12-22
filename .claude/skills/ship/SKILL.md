@@ -12,10 +12,8 @@ allowed-tools: Bash(git *) Bash(gh api *) Bash(pnpm verify) Bash(pnpm test *) Ba
    set up: `pnpm changeset`).
 5. Remove the test lock: `rm -f .claude/state/tests-locked`, and any
    leftover approval token: `node scripts/test-change-approval.mjs release`.
-6. Push the branch. The guard hook lets pushes to work branches through
-   without asking, so the confirmation is the calling skill's gate (GATE 4
-   in `/feature`; none in `/small`, `/design-build` and autopilot, where the
-   PR is the gate).
+6. Push the branch. The guard hook lets ordinary pushes through
+   without asking; the PR is my gate, on every path.
    Write the PR body to `/tmp/pr.md`
    from `.github/pull_request_template.md`: link the issue (`Closes #n`), tick
    the acceptance criteria covered, list anything not covered, and add a

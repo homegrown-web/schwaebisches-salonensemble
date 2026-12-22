@@ -3,27 +3,19 @@
 // SPDX-License-Identifier: MIT
 //
 // Decides whether a shell command from a Claude Code session may run without
-// asking. Used by the PreToolUse hook .claude/hooks/guard-bash.sh, so that
-// autopilot runs (/feature auto) need no permission clicks for routine work
-// while pushes to dev/main, merges and writes to repository settings stay
-// impossible or need a human. GitHub rulesets enforce the same on the server;
-// this is the client-side layer.
+// asking. Used by the PreToolUse hook .claude/hooks/guard-bash.sh. It covers
+// what GitHub does not: force pushes to work branches, merges (the rulesets
+// need no approval) and writes to repository settings. Pushes to dev and main
+// are refused by the rulesets there, so they are not checked here.
 //
 // CLI: reads the hook JSON on stdin, prints a hook decision on stdout.
 
-import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { argv, cwd, stdout } from "node:process";
+import { argv, stdout } from "node:process";
 import { isMain } from "./is-main.mjs";
 
 /** The only repository Claude may write to through the GitHub API. */
 export const REPO = "homegrown-web/schwaebisches-salonensemble";
-
-/** Branches that only CI and the owner may change. */
-const PROTECTED = new Set(["dev", "main"]);
-
-/** Branch prefixes Claude may push to without asking. */
-const WORK_BRANCH = /^(feat|fix|chore|docs|refactor|test|ci|claude)\/[A-Za-z0-9._\/-]+$/;
 
 /** GitHub API writes that need no confirmation (method + path below the repo). */
 /** @type {Array<[string, RegExp]>} */
@@ -34,11 +26,12 @@ const ALLOWED_WRITES = [
   ["POST", /^issues\/\d+\/labels$/],
   ["POST", /^pulls$/],
   ["POST", /^pulls\/\d+\/comments$/],
+  ["POST", /^pulls\/\d+\/comments\/\d+\/replies$/],
 ];
 
 /** GitHub API paths that are never written from a session. */
 const FORBIDDEN_PATH =
-  /(^|\/)(merge|merges|git\/refs|contents|branches|rulesets|actions|environments|hooks|collaborators|keys|deployments|releases|pages|transfer)(\/|$)|^pulls\/\d+\/(merge|reviews)/;
+  /(^|\/)(merge|merges|auto_merge|git\/refs|contents|branches|rulesets|actions|environments|hooks|collaborators|keys|deployments|releases|pages|transfer)(\/|$)|^pulls\/\d+\/(merge|reviews)/;
 
 /**
  * @typedef {{ decision: "allow" | "ask" | "deny", reason: string }} Verdict
@@ -117,17 +110,11 @@ function argsOf(words, name) {
   return words[i] === name ? words.slice(i + 1) : null;
 }
 
-/** @param {string} ref */
-function branchOf(ref) {
-  return ref.replace(/^\+/, "").replace(/^refs\/heads\//, "");
-}
-
 /**
  * @param {string[]} args words after `git`
- * @param {string | null} currentBranch
- * @returns {Verdict | null} null when this is not a push
+ * @returns {Verdict | null} null when there is nothing to object to
  */
-function checkGit(args, currentBranch) {
+function checkGit(args) {
   // Skip global options such as -C <dir> or -c key=value.
   let i = 0;
   while (i < args.length && (args[i] ?? "").startsWith("-")) {
@@ -136,51 +123,24 @@ function checkGit(args, currentBranch) {
   const sub = args[i];
   const rest = args.slice(i + 1);
 
-  if (sub === "branch" && rest.some((a) => /^-(d|D|-delete)$/.test(a))) {
-    return { decision: "ask", reason: "Deleting a branch needs the owner." };
+  // `git branch -d` keeps unmerged work by itself; -D does not.
+  if (sub === "branch" && rest.some((a) => /^(-D|-f|--force)$/.test(a))) {
+    return { decision: "ask", reason: "Forcing a branch change can lose work." };
   }
   if (sub !== "push") return null;
 
-  const forceFlags =
-    /^(-f|--force|--force-with-lease(=.*)?|--force-if-includes|--mirror|--all|--delete|-d|--prune)$/;
-  if (rest.some((a) => forceFlags.test(a))) {
+  // Also clusters (-uf), abbreviations (--force-with-l), +refspec, :branch.
+  if (rest.some((a) => /^(-[a-zA-Z]*[fd]|--(fo(?!l)|m|al|b|de|pru)|[+:])/.test(a))) {
     return { decision: "deny", reason: "Force, mirror, delete and --all pushes are not allowed." };
+  }
+  // splitCommands stops at "$(", so flags after a substitution are not seen.
+  if (rest.some((a) => a.endsWith("$"))) {
+    return { decision: "ask", reason: "Push with a substitution; name the branch instead." };
   }
   if (rest.some((a) => a === "--tags" || a === "--follow-tags")) {
     return { decision: "ask", reason: "Pushing tags needs the owner." };
   }
-
-  const positional = rest.filter((a) => !a.startsWith("-"));
-  const refspecs = positional.slice(1);
-  if (refspecs.length === 0) {
-    if (currentBranch && WORK_BRANCH.test(currentBranch)) return { decision: "allow", reason: "" };
-    return {
-      decision: "ask",
-      reason: `Push without a refspec from branch ${currentBranch ?? "(unknown)"}; name the branch explicitly.`,
-    };
-  }
-
-  for (const spec of refspecs) {
-    if (spec.startsWith("+"))
-      return { decision: "deny", reason: "Force pushes (+refspec) are not allowed." };
-    if (spec.startsWith(":"))
-      return { decision: "deny", reason: "Deleting remote branches is not allowed." };
-    const [src = "", dst] = spec.split(":");
-    const target = branchOf(dst ?? (src === "HEAD" ? (currentBranch ?? "") : src));
-    if (PROTECTED.has(target)) {
-      return {
-        decision: "deny",
-        reason: `Only CI and the owner change ${target}. Push a work branch and open a PR.`,
-      };
-    }
-    if (!WORK_BRANCH.test(target)) {
-      return {
-        decision: "ask",
-        reason: `Push to ${target || "(unknown)"}, which is not a work branch (feat/, fix/, …).`,
-      };
-    }
-  }
-  return { decision: "allow", reason: "" };
+  return null;
 }
 
 /**
@@ -216,11 +176,16 @@ function checkGh(args) {
     else if (/^(-f|-F|--field|--raw-field|--input)$/.test(a)) {
       hasFields = true;
       i++;
-    } else if (/^(--jq|-q|--template|-t|-H|--header|--hostname|--preview|-p|--cache)$/.test(a)) i++;
+    } else if (/^(-[fF].|--(raw-)?field=|--input=)/.test(a)) hasFields = true;
+    else if (/^(--jq|-q|--template|-t|-H|--header|--hostname|--preview|-p|--cache)$/.test(a)) i++;
     else if (!a.startsWith("-") && path === null) path = a;
   }
   method ??= hasFields ? "POST" : "GET";
-  const p = (path ?? "").replace(/^\//, "").replace(/\?.*$/, "");
+  // gh fills {owner}/{repo} in from the checkout, which is this repository.
+  const p = (path ?? "")
+    .replace(/^\//, "")
+    .replace(/\?.*$/, "")
+    .replace("repos/{owner}/{repo}", `repos/${REPO}`);
 
   if (method === "GET") {
     if (p === "graphql") return { decision: "ask", reason: "GraphQL calls can write; check it." };
@@ -241,17 +206,20 @@ function checkGh(args) {
   if (ALLOWED_WRITES.some(([m, re]) => m === method && re.test(rel))) {
     return { decision: "allow", reason: "" };
   }
+  // Title and text of a pull request, but not its base or state.
+  const sensitive = args.some((a) => /(base|state)=|^--input/.test(a));
+  if (method === "PATCH" && /^pulls\/\d+$/.test(rel) && !sensitive) {
+    return { decision: "allow", reason: "" };
+  }
   return { decision: "ask", reason: `GitHub write needs the owner: ${method} ${rel}` };
 }
 
 /**
  * Decides on a whole command line: the strictest verdict of its parts wins.
  * @param {string} line
- * @param {{ currentBranch?: string | null }} [context]
  * @returns {Verdict}
  */
-export function decide(line, context = {}) {
-  const currentBranch = context.currentBranch ?? null;
+export function decide(line) {
   /** @type {Verdict} */
   let worst = { decision: "allow", reason: "" };
   const rank = { allow: 0, ask: 1, deny: 2 };
@@ -261,8 +229,15 @@ export function decide(line, context = {}) {
     let verdict = null;
     const git = argsOf(words, "git");
     const gh = argsOf(words, "gh");
-    if (git) verdict = checkGit(git, currentBranch);
+    const pnpm = argsOf(words, "pnpm");
+    if (git) verdict = checkGit(git);
     else if (gh) verdict = checkGh(gh);
+    else if (
+      pnpm &&
+      /^(i|install)$/.test(pnpm[0] ?? "") &&
+      pnpm.slice(1).some((a) => /^[@a-zA-Z]/.test(a))
+    )
+      verdict = { decision: "ask", reason: "Installing a named package adds a dependency." };
     else if (
       words.some((w) => /^(eval|bash|sh|zsh|xargs)$/.test(w)) &&
       /\b(git\s+push|gh\s+api)\b/.test(line)
@@ -274,24 +249,11 @@ export function decide(line, context = {}) {
   return worst;
 }
 
-/** @param {string} cwd */
-function readCurrentBranch(cwd) {
-  try {
-    return execFileSync("git", ["rev-parse", "--abbrev-ref", "HEAD"], {
-      cwd,
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"],
-    }).trim();
-  } catch {
-    return null;
-  }
-}
-
 if (isMain(import.meta.url, argv[1])) {
-  /** @type {{ tool_input?: { command?: string }, cwd?: string }} */
+  /** @type {{ tool_input?: { command?: string } }} */
   const input = JSON.parse(readFileSync(0, "utf8") || "{}");
   const command = input.tool_input?.command ?? "";
-  const verdict = decide(command, { currentBranch: readCurrentBranch(input.cwd ?? cwd()) });
+  const verdict = decide(command);
   if (verdict.decision !== "allow") {
     stdout.write(
       JSON.stringify({

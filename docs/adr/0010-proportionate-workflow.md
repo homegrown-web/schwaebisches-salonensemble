@@ -64,6 +64,12 @@ behaviour is involved.
 5. **Unchanged:** the hard rules in CLAUDE.md, all blocking CI jobs, the fresh
    reviewer on every path, ADR 0006 (editorial content), ADR 0009 (test
    levels); `mutation` stays non-blocking and core-only until phase 5.
+6. **Approvals (added 2026-12-22, owner's decision):** `/feature` runs to the
+   pull request without approvals for issue, plan or push, and stops only
+   for decisions that are the owner's. Opening a PR and pushing to it never
+   needs confirmation, on any path; the owner's merge is the acceptance.
+   The price: a wrong plan shows up in the PR, not before. Force pushes stay
+   blocked, because rewriting history could hide a change to locked tests.
 
 ## Consequences
 
