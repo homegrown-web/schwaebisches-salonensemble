@@ -1,8 +1,8 @@
 # Wording given verbatim by the owner (issue #158). The provider is one fixed
 # person, not the ensemble: every musician is booked and invoices individually.
-# Name and address are tokens, filled from build secrets (#160); never real
-# values in git. The ID line stays [PLACEHOLDER] until the owner confirms
-# whether a VAT or economic ID exists; the production build fails until then.
+# Name, address and VAT or economic ID are tokens, filled from build secrets
+# (#160, #220); never real values in git. The contact texts are the owner's
+# wording (#220).
 draft: true
 title: "Impressum"
 sections:
@@ -13,8 +13,8 @@ sections:
       - "{{PROVIDER_STREET}}, {{PROVIDER_CITY}}"
   - heading: "Kontakt"
     paragraphs:
-      - "E-Mail: info@schwaebisches-salonensemble.com"
-      - "Für Anfragen zu Auftritten nutzen Sie bitte das Anfrageformular auf der Startseite."
+      - "E-Mail: kontakt@schwaebisches-salonensemble.com"
+      - "Sie erreichen uns auch direkt über das Anfrageformular auf der Startseite. Für andere Anliegen wählen Sie dort bitte „Sonstiges“."
   - heading: "Umsatzsteuer-Identifikationsnummer / Wirtschafts-Identifikationsnummer"
     paragraphs:
-      - "[PLACEHOLDER]"
+      - "{{PROVIDER_TAX_ID}}"

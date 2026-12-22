@@ -1,17 +1,22 @@
 import type { BuildEnv } from "./placeholders";
 
 /**
- * Provider details (name, postal address) for the legal pages (#160). They never
- * go into the public repository: entries hold tokens such as `{{PROVIDER_NAME}}`,
- * and only the production build fills them from secrets of the same names.
- * Every other build shows the sample values below.
+ * Provider details (name, postal address, VAT or economic ID) for the legal
+ * pages (#160, #220). They never go into the public repository: entries hold
+ * tokens such as `{{PROVIDER_NAME}}`, and only the production build fills them
+ * from secrets of the same names. Every other build shows the sample values below.
  *
  * Tokens are filled when a page renders, not in the content schema: Astro keeps
  * parsed entries on disk (`node_modules/.astro/data-store.json`) and reuses
  * them while a file is unchanged, so real values would end up cached there and
  * a later build could show stale ones.
  */
-export const PROVIDER_VARIABLES = ["PROVIDER_NAME", "PROVIDER_STREET", "PROVIDER_CITY"] as const;
+export const PROVIDER_VARIABLES = [
+  "PROVIDER_NAME",
+  "PROVIDER_STREET",
+  "PROVIDER_CITY",
+  "PROVIDER_TAX_ID",
+] as const;
 
 export type ProviderVariable = (typeof PROVIDER_VARIABLES)[number];
 
@@ -23,6 +28,7 @@ export const SAMPLE_PROVIDER: Provider = {
   PROVIDER_NAME: "Erika Mustermann",
   PROVIDER_STREET: "Musterstraße 1",
   PROVIDER_CITY: "12345 Musterstadt",
+  PROVIDER_TAX_ID: "DE000000000",
 };
 
 const TOKEN = /\{\{\s*([^{}]*?)\s*\}\}/g;
