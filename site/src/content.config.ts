@@ -44,6 +44,11 @@ export const collections = {
   }),
   /** Site footer: claim under the site name. */
   footer: defineCollection({ loader: perLocale("footer"), schema: schemas.footer() }),
+  /**
+   * Search and preview texts, one entry per indexable page (`pages/<locale>/home.yaml`, …).
+   * A page without an entry is `noindex` and not in the sitemap (#200).
+   */
+  pages: defineCollection({ loader: perLocale("pages"), schema: schemas.pages() }),
   /** Legal pages (`legal/<locale>/impressum.yaml`, …). */
   legal: defineCollection({ loader: perLocale("legal"), schema: schemas.legal() }),
   /** Enquiry section „Anfrage“ with the form's texts. */

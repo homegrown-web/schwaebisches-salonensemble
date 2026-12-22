@@ -10,7 +10,7 @@ import { splitLinks } from "../text/links";
 
 interface Props {
   lang: Locale;
-  /** Entry name inside the locale folder, e.g. `impressum`. */
+  /** Entry name inside the locale folder of `legal` and `pages`, e.g. `impressum`. */
   page: string;
 }
 
@@ -28,7 +28,7 @@ const sections = entry.data.sections.map((section) => ({
 }));
 ---
 
-<Base lang={lang} title={`${title} – ${siteConfig.name}`}>
+<Base lang={lang} page={page} title={`${title} – ${siteConfig.name}`}>
   <article class="legal">
     <h1>{title}</h1>
     {sections.map((section) => (
