@@ -18,17 +18,18 @@ default locale at `/`; other locales live under `/<locale>/` (e.g. `/en/`).
 Never hard-code visitor text in components: it comes from content or the
 site's UI strings.
 
-## Workflow (every change, ADR 0010)
+## Workflow (every change, ADR 0010 and 0011)
 
 I pick the path by the kind of change: `/feature` (new behaviour;
 `/feature auto <idea>` is the autopilot), `/small` (small behaviour change
-or fix), `/chore` (no difference for visitors: config, CI, docs, prompts);
+or fix), `/design-build` (a finished design to code in one PR), `/chore`
+(no difference for visitors: config, CI, docs, prompts);
 you may propose `/chore`, never downgrade. Each skill holds its steps; the
 rules below hold for all paths and for steps run by hand.
 
 - Claude Design only for issues labelled `needs-design` (new page, section,
-  component, layout or token); I can override either way. Map handoff
-  bundles to existing tokens and components; never copy their HTML/CSS.
+  component, layout or token); I can override either way. Map designs to
+  existing tokens and components; never copy their HTML/CSS.
 - `/architect` plans in plan mode, in this session; ADR only for a real
   trade-off; I approve the plan.
 - `tester` agent: brief it with the issue number and the "Seams for the
