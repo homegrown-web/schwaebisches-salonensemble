@@ -18,8 +18,9 @@ interface Props {
   error: string;
   required: boolean;
   maxlength: number;
-  type?: "text" | "email";
   autocomplete?: string | undefined;
+  /** Typed exactly, e.g. an address: no automatic capitals or corrections. */
+  literal?: boolean;
   /** A textarea instead of a single-line input. */
   multiline?: boolean;
 }
@@ -33,8 +34,8 @@ const {
   error,
   required,
   maxlength,
-  type = "text",
   autocomplete,
+  literal = false,
   multiline = false,
 } = Astro.props;
 const id = `enquiry-${name}`;
@@ -64,7 +65,12 @@ const control = {
     {multiline ? (
       <textarea {...control} rows="3" />
     ) : (
-      <input {...control} type={type} autocomplete={autocomplete} />
+      <input
+        {...control}
+        type="text"
+        autocomplete={autocomplete}
+        {...(literal && { autocapitalize: "none", autocorrect: "off", spellcheck: "false" })}
+      />
     )}
     <slot />
   </div>

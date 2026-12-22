@@ -6,6 +6,7 @@
 # authors' wording from feedback (issue #153; before: „Angebot“, owner, 15 Dec 2026).
 # The privacy note and contactEmail are the owner's wording (issue #158). The intro and the
 # budget ranges are the author's wording without a fixed price (#157).
+# „E-Mail oder Telefon“ is the owner's wording (#190).
 # „Sonstiges“, „Welcher Anlass?“, the line-up chips and „Musikstil“ come from the
 # design of issue #170 (drafts).
 draft: true
@@ -44,8 +45,8 @@ fields:
     hint: "— optional, mehrere möglich"
   name:
     label: "Name"
-  email:
-    label: "E-Mail"
+  contact:
+    label: "E-Mail oder Telefon"
   message:
     label: "Was noch wichtig ist"
     hint: "— optional"

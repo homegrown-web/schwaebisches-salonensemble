@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Matthias Werner
 // SPDX-License-Identifier: MIT
 
+import { contactKind } from "./contact";
 import {
   ENQUIRY_LIST_FIELDS,
   createEnquirySchema,
@@ -13,8 +14,8 @@ import {
 export interface EnquiryMail {
   readonly to: string;
   readonly from: string;
-  /** The visitor's email address. */
-  readonly replyTo: string;
+  /** The visitor's email address; absent if they left a phone number. */
+  readonly replyTo?: string;
   readonly subject: string;
   readonly text: string;
 }
@@ -75,7 +76,7 @@ class TooLarge extends Error {}
 export function createEnquiryHandler(
   deps: EnquiryHandlerDeps,
 ): (request: Request) => Promise<Response> {
-  const schema = createEnquirySchema(deps.options);
+  const schema = createEnquirySchema(deps.options, deps.now);
   const minFillMs = deps.minFillMs ?? DEFAULT_MIN_FILL_MS;
   const maxBodyBytes = deps.maxBodyBytes ?? DEFAULT_MAX_BODY_BYTES;
   const defaultLocale = deps.options.locales[0] ?? "";
@@ -124,7 +125,7 @@ export function createEnquiryHandler(
       await deps.send({
         to: deps.to,
         from: deps.from,
-        replyTo: enquiry.email,
+        ...(contactKind(enquiry.contact) === "email" && { replyTo: enquiry.contact }),
         subject: `${deps.subjectPrefix}${deps.mailText.subject[enquiry.kind]}: ${enquiry.occasion}`,
         text: mailBody(enquiry, deps.mailText),
       });

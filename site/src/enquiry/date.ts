@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Matthias Werner
 // SPDX-License-Identifier: MIT
 
-/** Dates of the enquiry form's calendar button (#170): ISO in the picker, the locale's format in the text field. */
+/** Dates of the enquiry form (#170, #190): ISO in the picker, the locale's format in the text field. */
 
 const format = (locale: string) =>
   new Intl.DateTimeFormat(locale, {
@@ -35,4 +35,22 @@ export function parseLocalDate(text: string, locale: string): string {
   // A day the calendar does not have (31 February) is invalid or rolls over.
   const date = new Date(`${iso}T00:00:00Z`);
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(iso) ? iso : "";
+}
+
+/** Today's ISO date in Germany, where the enquiries are answered. `now` in epoch milliseconds. */
+export function todayIso(now: number): string {
+  const parts = new Intl.DateTimeFormat("en", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    timeZone: "Europe/Berlin",
+  }).formatToParts(now);
+  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  return `${part("year")}-${part("month")}-${part("day")}`;
+}
+
+/** Whether the text is a complete numeric date before today; free text never is. */
+export function isPastDate(text: string, locale: string, now: number): boolean {
+  const iso = parseLocalDate(text, locale);
+  return iso !== "" && iso < todayIso(now);
 }

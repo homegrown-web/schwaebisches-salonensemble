@@ -17,11 +17,14 @@
  *   there (a text control, or the fieldset of a radio group);
  * - `[data-enquiry-failure]`, focusable: shown when sending fails;
  * - `template[data-enquiry-sent]`: its first element replaces the form;
+ * - the text fields `date` and `contact`: checked with the endpoint's rules,
+ *   which HTML constraints cannot express (#190);
  * - optional, `[data-enquiry-calendar="<name>"]`, hidden, with a button and an
  *   `input[type="date"]`: shown if the browser has `showPicker()` (#170).
  */
 
-import { formatIsoDate, parseLocalDate } from "./date";
+import { contactKind } from "./contact";
+import { formatIsoDate, isPastDate, parseLocalDate, todayIso } from "./date";
 
 /** Side effects and inputs the enhancement takes from outside. */
 export interface EnquiryEnhanceDeps {
@@ -83,7 +86,17 @@ export function enhanceEnquiryForm(root: HTMLElement, deps: EnquiryEnhanceDeps):
   const started = form.querySelector<HTMLInputElement>("input[data-enquiry-started]");
   if (started) started.value = String(deps.now());
 
-  connectCalendar(form);
+  const localeField = form.elements.namedItem("locale");
+  const locale =
+    (localeField instanceof HTMLInputElement && localeField.value) || document.documentElement.lang;
+  connectCalendar(form, locale, deps.now);
+
+  const isValid = (control: Control): boolean => {
+    if (!control.checkValidity()) return false;
+    if (control.name === "date") return !isPastDate(control.value, locale, deps.now());
+    if (control.name === "contact") return contactKind(control.value) !== undefined;
+    return true;
+  };
 
   // The summary replaces the browser's own bubbles; the same constraints apply.
   form.noValidate = true;
@@ -152,7 +165,7 @@ export function enhanceEnquiryForm(root: HTMLElement, deps: EnquiryEnhanceDeps):
     const invalid = [
       ...new Set(
         controls()
-          .filter((c) => !c.checkValidity())
+          .filter((c) => !isValid(c))
           .map((c) => c.name),
       ),
     ];
@@ -206,22 +219,21 @@ export function enhanceEnquiryForm(root: HTMLElement, deps: EnquiryEnhanceDeps):
 
 /**
  * Shows the calendar button and lets it open the browser's date picker. A
- * date already typed is preselected there; a picked date replaces the text in
- * the format of the form's locale. Without `showPicker()` it stays hidden.
+ * date already typed is preselected there, days before today are not offered;
+ * a picked date replaces the text in the locale's format. Without `showPicker()` it stays hidden.
  */
-function connectCalendar(form: HTMLFormElement): void {
+function connectCalendar(form: HTMLFormElement, locale: string, now: () => number): void {
   const calendar = form.querySelector<HTMLElement>("[data-enquiry-calendar]");
   const button = calendar?.querySelector("button");
   const picker = calendar?.querySelector<HTMLInputElement>('input[type="date"]');
   const text = form.elements.namedItem(calendar?.dataset["enquiryCalendar"] ?? "");
-  const localeField = form.elements.namedItem("locale");
   if (!calendar || !button || !picker || !(text instanceof HTMLInputElement)) return;
   if (!("showPicker" in HTMLInputElement.prototype)) return;
-  const locale =
-    (localeField instanceof HTMLInputElement && localeField.value) || document.documentElement.lang;
 
   button.addEventListener("click", () => {
-    picker.value = parseLocalDate(text.value, locale);
+    const typed = parseLocalDate(text.value, locale);
+    picker.min = todayIso(now());
+    picker.value = typed < picker.min ? "" : typed;
     try {
       picker.showPicker();
     } catch {

@@ -92,7 +92,7 @@ export interface UiStrings {
       readonly lineUp: string;
       readonly musicStyle: string;
       readonly name: string;
-      readonly email: string;
+      readonly contact: string;
       readonly message: string;
     };
     /** Shown when sending fails; the contact address follows. */
@@ -175,14 +175,14 @@ export const ui = {
       errors: {
         occasion: "Bitte wählen Sie einen Anlass.",
         occasionOther: "Bitte kürzen Sie die Angabe zum Anlass.",
-        date: "Bitte nennen Sie ein Datum – auch „noch offen“ ist ok.",
+        date: "Bitte nennen Sie ein Datum ab heute – auch „noch offen“ ist ok.",
         place: "Bitte nennen Sie den Ort.",
         guests: "Bitte kürzen Sie die Angabe zu den Gästen.",
         budget: "Bitte wählen Sie einen der Budgetrahmen.",
         lineUp: "Bitte wählen Sie eine der Besetzungen.",
         musicStyle: "Bitte wählen Sie aus den angezeigten Musikstilen.",
         name: "Bitte nennen Sie Ihren Namen.",
-        email: "Bitte geben Sie eine E-Mail-Adresse an, z. B. name@beispiel.de.",
+        contact: "Bitte geben Sie eine E-Mail-Adresse oder Telefonnummer an.",
         message: "Bitte kürzen Sie Ihre Nachricht.",
       },
       sendFailed:
