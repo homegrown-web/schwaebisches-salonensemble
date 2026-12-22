@@ -637,9 +637,9 @@ Der Name der Organisation muss vor Phase 0 feststehen; die Inhaltsfragen bis Pha
 - [x] Honorar bestätigt: Preise nur noch in der Checkliste, Anlässe als Beispiele (#157).
 - [x] Stornoregel „bis vier Wochen vorher kostenfrei“ bestätigt (#148).
 - [ ] Nennung der Referenz Dr. Willmar Schwabe freigeben lassen.
-- [ ] Bildrechte für die Fotos von michaelsetz.com und die Ballfotos des Musikvereins Gomaringen schriftlich einholen.
+- [x] Bildrechte für die Fotos von michaelsetz.com und die Ballfotos des Musikvereins Gomaringen liegen dem Inhaber schriftlich vor (22.12.2026, #197).
 - [ ] Je ein Zitat von einem Firmenkunden und einem Hochzeitspaar, mit Name, Funktion und Anlass.
-- [ ] Welches YouTube-Video gezeigt wird; die alte Seite bettet `QCPkivhIM8o` ein.
+- [x] YouTube-Video bestätigt: `QCPkivhIM8o`, wie auf der alten Seite (22.12.2026).
 - [ ] Welche Sprachen die Seite anbietet: nur Deutsch oder zusätzlich Englisch.
 
 **Julia Werner**

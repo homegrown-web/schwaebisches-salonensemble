@@ -1,7 +1,7 @@
-# Copied verbatim from the binding design; draft until an ensemble author confirms.
+# Copied verbatim from the binding design; confirmed by the owner on 22 Dec 2026.
 # The design's note "Noch offen: …" is a note to the authors and is dropped (issue #48).
 # Reworded in the text review and approved by the owner (#205): heading.
-draft: true
+draft: false
 eyebrow: "Stimmen"
 heading: "Was andere über uns erzählen"
 quotes:
