@@ -5,6 +5,7 @@
 # The wedding description is the authors' wording from feedback (issue #153).
 # The author dropped the fees from the cards, reworded the footnote and added
 # the card for any occasion (#157); the wedding has no organ any more (#157).
+# The owner reworded one sentence each of the wedding and the private party (#203).
 draft: true
 eyebrow: "Anlässe, Ablauf, Honorar"
 heading: "Ein Ensemble trägt den ganzen Abend — ohne Bandwechsel"
@@ -21,7 +22,7 @@ occasions:
   - slug: hochzeit
     kind: "Hochzeit"
     title: "Trauung, Empfang, Tanz"
-    description: "Kirchliche Trauung mit Streichern und Gesang, Musik zum Standesamt und zum Empfang, Walzer und Swing für die Tanzfläche. Ihre Wunschtitel stimmen wir selbstverständlich im Vorfeld ab."
+    description: "Kirchliche Trauung mit Streichern und Gesang, Musik zum Standesamt und zum Empfang, Walzer und Swing für die Tanzfläche. Haben Sie einen Wunschtitel? Gerne besprechen wir, wie wir ihn ins Programm einbauen können."
     lineUp: "Duo bis Quintett"
     duration: "3 × 45 Min"
     action: "Hochzeit anfragen"
@@ -35,7 +36,7 @@ occasions:
   - slug: privatfeier
     kind: "Privatfeier"
     title: "Runder Geburtstag, Jubiläum, Empfang"
-    description: "Auch im kleinen Rahmen: Streichduo zum Sektempfang, Gesang zur Tischrede, danach Salonmusik im Hintergrund. Im Wohnzimmer wie im Gewölbekeller."
+    description: "Auch im kleinen Rahmen: Streichduo zum Sektempfang, Gesang zur Tischrede, danach dezente Musik im Hintergrund. Im Wohnzimmer wie im Gewölbekeller."
     lineUp: "Duo bis Quintett"
     duration: "2 × 45 Min"
     action: "Privatfeier anfragen"
