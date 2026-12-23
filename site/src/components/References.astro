@@ -14,6 +14,26 @@ interface Props {
 
 const { content, strings, photoStrings } = Astro.props;
 const fields = ["occasion", "place", "lineUp"] as const;
+
+// Every row of the photo grid is full, whatever the number of photos (#226):
+// on a desktop halves come first, then thirds; on a tablet, two per row,
+// an odd first photo takes a row of its own.
+const photoCount = content.photos.length;
+const rest = photoCount % 3;
+const halves = rest === 0 ? 0 : rest === 1 ? 4 : 2;
+const hasLead = photoCount % 2 === 1;
+
+/** The photo's displayed width per breakpoint; matches the grid in the styles below. */
+function photoSizes(index: number): string {
+  if (photoCount === 1) return "(min-width: 1260px) 1180px, 100vw";
+  const desktop =
+    index < halves
+      ? "(min-width: 1260px) 578px, (min-width: 1000px) 50vw"
+      : "(min-width: 1260px) 378px, (min-width: 1000px) 33vw";
+  return index === 0 && hasLead
+    ? `${desktop}, 100vw`
+    : `${desktop}, (min-width: 720px) 50vw, 100vw`;
+}
 ---
 
 <section id="referenzen" class="references" aria-labelledby="references-heading">
@@ -21,29 +41,31 @@ const fields = ["occasion", "place", "lineUp"] as const;
   <h2 id="references-heading">{content.heading}</h2>
   <p class="intro">{content.intro}</p>
 
-  {content.photos.map((photo) => (
-    <figure>
-      <div class="frame">
-        <Picture
-          src={photo.image}
-          alt={photo.alt}
-          formats={["avif", "webp"]}
-          widths={[400, 640, 960, 1280]}
-          width={1280}
-          sizes="(min-width: 1260px) 1180px, 100vw"
-          class="photo"
-          style={photo.focus ? `object-position: ${photo.focus}` : undefined}
-        />
-      </div>
-      {/* Outside the figcaption, which holds the caption alone (#51). */}
-      {photo.credit && (
-        <p class="credit">
-          {photoStrings.creditLabel} {photo.credit}
-        </p>
-      )}
-      <figcaption>{photo.caption}</figcaption>
-    </figure>
-  ))}
+  <div class="photos">
+    {content.photos.map((photo, index) => (
+      <figure class:list={{ lead: index === 0 && hasLead, half: index < halves }}>
+        <div class="frame">
+          <Picture
+            src={photo.image}
+            alt={photo.alt}
+            formats={["avif", "webp"]}
+            widths={[400, 640, 960, 1280]}
+            width={1280}
+            sizes={photoSizes(index)}
+            class="photo"
+            style={photo.focus ? `object-position: ${photo.focus}` : undefined}
+          />
+        </div>
+        <figcaption>{photo.caption}</figcaption>
+        {/* Outside the figcaption, which holds the caption alone (#51). */}
+        {photo.credit && (
+          <p class="credit">
+            {photoStrings.creditLabel} {photo.credit}
+          </p>
+        )}
+      </figure>
+    ))}
+  </div>
 
   <!-- One list for all widths (issue #51): a table-like grid where the
        container is wide, stacked where it is narrow. The visible column
@@ -94,21 +116,20 @@ const fields = ["occasion", "place", "lineUp"] as const;
     color: color-mix(in srgb, var(--color-text) 68%, var(--color-page));
   }
 
-  figure {
-    /* The photo's tallest height; its credit takes the width that follows (#176). */
-    --frame-max-height: 56vh;
-
+  .photos {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(28px, 3vw, 40px) 24px;
     max-width: 1180px;
-    margin: 0 0 clamp(32px, 4vw, 52px);
+    margin-bottom: clamp(32px, 4vw, 52px);
   }
 
-  figure:first-of-type {
-    margin-bottom: clamp(24px, 3vw, 36px);
+  figure {
+    margin: 0;
   }
 
   .frame {
     aspect-ratio: 16 / 9;
-    max-height: var(--frame-max-height);
     overflow: hidden;
     border: 1px solid color-mix(in srgb, var(--color-text) 16%, transparent);
   }
@@ -127,14 +148,53 @@ const fields = ["occasion", "place", "lineUp"] as const;
     color: color-mix(in srgb, var(--color-text) 66%, var(--color-page));
   }
 
-  /* Credit at the photo (issue #176): small and quiet, below the photo's right edge. */
+  /* Credit at the photo (#176): small and quiet, below the caption, so that
+     captions in a row start level (#226). */
   .credit {
-    /* As wide as .frame (16:9 plus its 1px borders), which narrows at its max-height. */
-    max-width: calc(var(--frame-max-height) * 16 / 9 + 2px);
-    margin: 6px 0 -6px;
+    margin: 4px 0 0;
     font-size: 0.75rem;
-    text-align: right;
     color: color-mix(in srgb, var(--color-text) 66%, var(--color-page));
+  }
+
+  @media (min-width: 720px) {
+    .photos {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .frame {
+      aspect-ratio: 3 / 2;
+    }
+
+    .lead {
+      grid-column: 1 / -1;
+    }
+
+    .lead .frame {
+      aspect-ratio: 2 / 1;
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .photos {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    figure,
+    .lead {
+      grid-column: span 2;
+    }
+
+    figure.half {
+      grid-column: span 3;
+    }
+
+    figure:only-child {
+      grid-column: 1 / -1;
+    }
+
+    .lead:not(:only-child) .frame {
+      aspect-ratio: 3 / 2;
+    }
   }
 
   .list {
