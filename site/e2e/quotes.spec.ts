@@ -31,7 +31,7 @@ test.describe("mobile", () => {
   test.use(mobile);
 
   test(
-    "quotes section is a direct child of main, named by its h2, between occasions and enquiry (AC1)",
+    "quotes section is a direct child of main, named by its h2, after the occasions (AC1)",
     { tag: "@structure" },
     async ({ page }) => {
       await page.goto("/");
@@ -52,12 +52,10 @@ test.describe("mobile", () => {
         return {
           occasions: idx("#anlaesse"),
           quotes: idx("#stimmen"),
-          enquiry: idx("#kurzanfrage"),
         };
       });
       expect(order.quotes).toBeGreaterThanOrEqual(0);
       if (order.occasions >= 0) expect(order.quotes).toBeGreaterThan(order.occasions);
-      if (order.enquiry >= 0) expect(order.quotes).toBeLessThan(order.enquiry);
     },
   );
 

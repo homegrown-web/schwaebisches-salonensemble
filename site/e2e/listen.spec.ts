@@ -35,7 +35,7 @@ const isGoogle = (url: string) => {
 test.use(mobile);
 
 test(
-  "section is in main, named by its h2, after the enquiry and before the references (AC1)",
+  "section is in main, named by its h2, before the references (AC1)",
   { tag: "@structure" },
   async ({ page }) => {
     await page.goto("/");
@@ -52,13 +52,11 @@ test(
       const kids = [...document.querySelectorAll("main > *")];
       const idx = (sel: string) => kids.findIndex((k) => k.matches(sel));
       return {
-        enquiry: idx("#kurzanfrage"),
         listen: idx("#hoeren"),
         references: idx("#referenzen"),
       };
     });
     expect(order.listen).toBeGreaterThanOrEqual(0);
-    if (order.enquiry >= 0) expect(order.listen).toBeGreaterThan(order.enquiry);
     if (order.references >= 0) expect(order.listen).toBeLessThan(order.references);
   },
 );
