@@ -3,6 +3,8 @@
 # the owner approves it. The section on Instagram and Facebook is the owner's
 # wording (#220): drop its last paragraph and „Facebook“ once that page is
 # deleted. The owner set „Stand“ to December 2026.
+# Storage periods, statistics, e-mail and rights were revised after a review with
+# the owner (#229); the 31 days for page views still need the owner's check.
 # Name and address are tokens, filled from build secrets (#160); never real
 # values in git.
 draft: true
@@ -15,11 +17,11 @@ sections:
       - "E-Mail: kontakt@schwaebisches-salonensemble.com"
   - heading: "Das Wichtigste in Kürze"
     paragraphs:
-      - "Diese Website verwendet keine Cookies zur Analyse oder Werbung und misst keine Besucherzahlen. Schriften, Bilder und Hörbeispiele kommen von unserer eigenen Domain. Personenbezogene Daten verarbeiten wir, wenn Sie die Seite aufrufen, uns eine Anfrage senden oder das YouTube-Video laden."
+      - "Diese Website verwendet keine Cookies zur Analyse oder Werbung. Wir setzen kein eigenes Werkzeug zur Besuchsmessung ein; Cloudflare zeigt uns zusammengefasste Zahlen zu den Aufrufen. Schriften, Bilder und Hörbeispiele kommen von unserer eigenen Domain. Personenbezogene Daten verarbeiten wir, wenn Sie die Seite aufrufen, uns eine Anfrage oder E-Mail senden, uns bei Instagram oder Facebook schreiben oder das YouTube-Video laden."
   - heading: "Aufruf der Website"
     paragraphs:
       - "Die Website wird über das Netzwerk von Cloudflare ausgeliefert (Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, USA). Beim Aufruf verarbeitet Cloudflare in unserem Auftrag technische Daten, die Ihr Browser übermittelt: IP-Adresse, aufgerufene Adresse, Datum und Uhrzeit sowie Angaben zu Browser und Betriebssystem."
-      - "Das ist nötig, um die Seite anzuzeigen und vor Angriffen zu schützen. Rechtsgrundlage ist Art. 6 Abs. 1 Buchst. f DSGVO. Unser berechtigtes Interesse ist der sichere und zuverlässige Betrieb der Website. Wir selbst führen keine Protokolle darüber, wer unsere Seiten aufruft."
+      - "Das ist nötig, um die Seite anzuzeigen und vor Angriffen zu schützen. Rechtsgrundlage ist Art. 6 Abs. 1 Buchst. f DSGVO. Unser berechtigtes Interesse ist der sichere und zuverlässige Betrieb der Website. Cloudflare hält die Daten für Auswertungen zu Betrieb und Sicherheit bis zu 31 Tage vor. Wir selbst führen keine Protokolle darüber, wer unsere Seiten aufruft."
   - heading: "Anfrageformular"
     paragraphs:
       - "Wenn Sie uns über das Formular schreiben, verarbeiten wir Anlass, Datum, Ort, Name und E-Mail-Adresse oder Telefonnummer. Ohne diese Angaben können wir die Anfrage nicht bearbeiten. Gästezahl, Budgetrahmen, Besetzung, Musikstil und Nachricht sind freiwillig, ebenso die nähere Angabe zum Anlass, wenn Sie „Sonstiges“ wählen."
@@ -28,16 +30,16 @@ sections:
       - "Zum Schutz vor Missbrauch prüfen wir, wie viele Anfragen innerhalb einer Minute von derselben IP-Adresse kommen. Schlägt der Versand fehl, wird ein technischer Fehlereintrag ohne Ihre Formularangaben bis zu sieben Tage gespeichert. Rechtsgrundlage ist Art. 6 Abs. 1 Buchst. f DSGVO. Unser berechtigtes Interesse ist ein funktionierendes und geschütztes Formular."
   - heading: "Kontakt per E-Mail"
     paragraphs:
-      - "Wenn Sie uns direkt schreiben, verarbeiten wir Ihre Angaben zu denselben Zwecken und auf denselben Rechtsgrundlagen wie bei einer Anfrage über das Formular. E-Mails an unsere Adresse leitet Cloudflare an das Postfach der verantwortlichen Person weiter."
+      - "Wenn Sie uns direkt schreiben, verarbeiten wir Ihre Angaben zu denselben Zwecken und auf denselben Rechtsgrundlagen wie bei einer Anfrage über das Formular. E-Mails an unsere Adresse leitet Cloudflare an das Postfach der verantwortlichen Person bei Posteo weiter. Cloudflare hält Absender, Empfänger, Betreff und Zeitpunkt der E-Mail bis zu 31 Tage vor."
   - heading: "Weitergabe an Musiker:innen"
     paragraphs:
       - "Das Ensemble spielt in wechselnder Besetzung mit freischaffenden Musiker:innen. Wir geben Ihre Anfrage an die Person aus dem Ensemble weiter, die den Auftritt koordiniert. Sie meldet sich direkt bei Ihnen. Soweit es für den Auftritt nötig ist, erhalten auch die mitwirkenden Musiker:innen Ihre Angaben. Rechtsgrundlage ist Art. 6 Abs. 1 Buchst. b DSGVO, bei Anfragen für ein Unternehmen oder eine andere Person Art. 6 Abs. 1 Buchst. f DSGVO."
   - heading: "Speicherdauer"
     paragraphs:
-      - "Kommt kein Auftritt zustande, löschen wir Ihre Anfrage spätestens sechs Monate nach dem letzten Kontakt. Kommt ein Auftritt zustande, speichern wir die Angaben, solange sie für die Durchführung nötig sind und gesetzliche Aufbewahrungspflichten bestehen."
+      - "Kommt kein Auftritt zustande, löschen wir Ihre Anfrage spätestens sechs Monate nach dem letzten Kontakt. Kommt ein Auftritt zustande, speichern wir die Angaben, solange sie für die Durchführung nötig sind. Danach bewahren wir sie nur auf, soweit das Gesetz es verlangt: Geschäftsbriefe sechs, Rechnungen und Buchungsbelege acht Jahre. Rechtsgrundlage ist Art. 6 Abs. 1 Buchst. c DSGVO."
   - heading: "YouTube-Video"
     paragraphs:
-      - "Auf der Startseite können Sie ein Video von YouTube ansehen. Anbieter ist Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Das Video wird erst geladen, wenn Sie auf den Knopf zum Laden klicken. Vorher besteht keine Verbindung zu YouTube."
+      - "Auf der Startseite können Sie ein Video von YouTube ansehen. Anbieter ist Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Das Video wird erst geladen, wenn Sie auf den Knopf zum Laden klicken. Vorher besteht keine Verbindung zu YouTube. Ist JavaScript ausgeschaltet, führt stattdessen ein Link direkt zum Video auf YouTube."
       - "Nach dem Klick erhält Google unter anderem Ihre IP-Adresse und Angaben zu Ihrem Browser. Wir nutzen den erweiterten Datenschutzmodus von YouTube. Trotzdem kann Google Informationen auf Ihrem Gerät speichern oder auslesen. Google kann Daten auch in den USA verarbeiten."
       - "Mit dem Klick willigen Sie in das Laden des Videos ein. Rechtsgrundlagen sind Art. 6 Abs. 1 Buchst. a DSGVO und § 25 Abs. 1 TDDDG. Wir speichern Ihre Auswahl nicht. Sie können die Einwilligung jederzeit für die Zukunft widerrufen, indem Sie die Seite neu laden oder schließen. Bereits gespeicherte Daten können Sie in den Einstellungen Ihres Browsers löschen."
       - "Mehr dazu in der Datenschutzerklärung von Google: https://policies.google.com/privacy?hl=de"
@@ -49,13 +51,13 @@ sections:
       - "Für die Besucherstatistik unserer Facebook-Seite sind wir gemeinsam mit Meta verantwortlich. Wir sehen nur zusammengefasste Zahlen. Rechtsgrundlage ist Art. 6 Abs. 1 Buchst. f DSGVO. Unser berechtigtes Interesse ist es, zu sehen, wie unsere Seite genutzt wird. Nach der Vereinbarung mit Meta informiert Meta über diese Verarbeitung und bearbeitet Anfragen zu Ihren Rechten. Sie können sich auch an uns wenden. Die Vereinbarung finden Sie hier: https://www.facebook.com/legal/terms/page_controller_addendum"
   - heading: "Übermittlung in die USA"
     paragraphs:
-      - "Cloudflare, Inc., Google LLC und Meta Platforms, Inc. haben ihren Sitz in den USA. Alle drei sind nach dem EU-US Data Privacy Framework zertifiziert. Für zertifizierte Unternehmen hat die Europäische Kommission ein angemessenes Datenschutzniveau festgestellt. Die Zertifizierungen können Sie hier prüfen: https://www.dataprivacyframework.gov/list"
+      - "Cloudflare, Inc., Google LLC und Meta Platforms, Inc. haben ihren Sitz in den USA. Alle drei sind nach dem EU-US Data Privacy Framework zertifiziert. Für zertifizierte Unternehmen hat die Europäische Kommission ein angemessenes Datenschutzniveau festgestellt. Der Vertrag mit Cloudflare zur Auftragsverarbeitung enthält außerdem die Standardvertragsklauseln der Europäischen Kommission. Die Zertifizierungen können Sie hier prüfen: https://www.dataprivacyframework.gov/list"
   - heading: "Ihre Rechte"
     paragraphs:
-      - "Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit. Eine Einwilligung können Sie jederzeit mit Wirkung für die Zukunft widerrufen. Schreiben Sie uns dazu an die oben genannte Adresse."
+      - "Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit. Eine Einwilligung können Sie jederzeit mit Wirkung für die Zukunft widerrufen. Die Verarbeitung bis zum Widerruf bleibt rechtmäßig. Schreiben Sie uns dazu an die oben genannte Adresse."
   - heading: "Widerspruchsrecht"
     paragraphs:
-      - "Soweit wir Daten auf Grundlage von Art. 6 Abs. 1 Buchst. f DSGVO verarbeiten, können Sie aus Gründen, die sich aus Ihrer besonderen Situation ergeben, jederzeit Widerspruch einlegen."
+      - "Soweit wir Daten auf Grundlage von Art. 6 Abs. 1 Buchst. f DSGVO verarbeiten, können Sie aus Gründen, die sich aus Ihrer besonderen Situation ergeben, jederzeit Widerspruch einlegen. Wir verarbeiten die Daten dann nicht weiter, außer es gibt zwingende schutzwürdige Gründe dafür oder wir brauchen sie, um Rechtsansprüche geltend zu machen, auszuüben oder zu verteidigen."
   - heading: "Beschwerde"
     paragraphs:
       - "Sie können sich bei einer Datenschutzaufsichtsbehörde beschweren. Für uns zuständig ist der Landesbeauftragte für den Datenschutz und die Informationsfreiheit Baden-Württemberg, Heilbronner Straße 35, 70191 Stuttgart, Telefon 0711 615541-0, E-Mail poststelle@lfdi.bwl.de. Beschwerde online: https://www.baden-wuerttemberg.datenschutz.de/beschwerde/"
