@@ -328,7 +328,7 @@ Ein CMS bekommt eine Seite nur, wenn dort jemand regelmäßig Inhalte pflegt: Ju
 **Datenschutz und Recht**
 
 - Keine Cookies und keine Besuchsstatistik: Schriften von der eigenen Domain, YouTube erst nach Klick über youtube-nocookie.com.
-- Die Datenschutzerklärung nennt Cloudflare (Hosting, E-Mail-Weiterleitung), das Formular mit Zweck und Speicherdauer sowie YouTube und die Profile bei Instagram und Facebook.
+- Die Datenschutzerklärung nennt Cloudflare (Hosting, E-Mail-Weiterleitung), das Formular mit Zweck und Speicherdauer sowie YouTube und das Profil bei Instagram.
 - Impressum nach § 5 Digitale-Dienste-Gesetz; fürs Ensemble mit ladungsfähiger Anschrift der verantwortlichen Person.
 - Impressum und Datenschutzerklärung vor dem Go-live mit einem Generator für deutsches Recht erstellen oder anwaltlich prüfen lassen.
 - Bildrechte und Nennungen schriftlich bestätigen lassen. Für die Fotos von michaelsetz.com und die Ballfotos des Musikvereins Gomaringen ist das erledigt.
