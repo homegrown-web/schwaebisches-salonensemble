@@ -34,6 +34,9 @@ const { content, strings } = Astro.props;
       fallbackLabel={strings.watchOnYouTube}
       class="video"
     />
+    <p class="video-privacy">
+      <a href="/datenschutz/">{strings.privacyLink}</a>
+    </p>
     <ul class="recordings">
       {content.recordings.map((recording, i) => (
         <li>
@@ -174,6 +177,18 @@ const { content, strings } = Astro.props;
     line-height: 1.6;
     /* Full ivory instead of the design's 82 %: more contrast on the darkened photo. */
     color: var(--color-ivory);
+  }
+
+  /* Closer to the video than the 24 px between the blocks: it belongs to it. */
+  .video-privacy {
+    margin: -14px 0 0;
+    font-size: 0.9375rem;
+  }
+
+  /* Block with 24 px of height: the target size of WCAG 2.2 (2.5.8). */
+  .video-privacy a {
+    display: inline-block;
+    min-height: 24px;
   }
 
   .recordings {
