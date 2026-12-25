@@ -1,7 +1,8 @@
 # Privacy policy, based on the owner's text (#161); the voluntary form fields
 # were extended with the owner's approval (#170). It stays a draft until
 # the owner approves it. The section on Instagram is a short version the
-# owner approved after the Facebook page was deleted (#234). The owner set „Stand“ to December 2026.
+# owner approved after the Facebook page was deleted (#234). The owner set
+# „Stand“ to December 2026.
 # Storage periods, statistics, e-mail and rights were revised after a review with
 # the owner (#229, #231); the 31 days for page views still need the owner's check.
 # Name and address are tokens, filled from build secrets (#160); never real
@@ -45,7 +46,7 @@ sections:
       - "Mehr dazu in der Datenschutzerklärung von Google: https://policies.google.com/privacy?hl=de"
   - heading: "Instagram"
     paragraphs:
-      - "Wir haben ein Profil bei Instagram (Meta Platforms Ireland Limited, Merrion Road, Dublin 4, D04 X2K5, Irland). Diese Website überträgt keine Daten dorthin. Wenn Sie unser Profil besuchen, verarbeitet Meta Ihre Daten, auch für Werbung. Wir sehen zusammengefasste Zahlen zur Nutzung, zum Beispiel zur Reichweite. Mehr dazu: https://www.facebook.com/privacy/policy"
+      - "Wir haben ein Profil bei Instagram (Meta Platforms Ireland Limited, Merrion Road, Dublin 4, D04 X2K5, Irland). Diese Website überträgt keine Daten dorthin. Wenn Sie unser Instagram-Profil besuchen, verarbeitet Meta Ihre Daten, auch für Werbung. Wir sehen zusammengefasste Zahlen zur Nutzung, zum Beispiel zur Reichweite. Mehr dazu: https://www.facebook.com/privacy/policy"
       - "Wenn Sie uns dort schreiben oder kommentieren, nutzen wir Ihren Profilnamen und den Inhalt, um Ihnen zu antworten. Nachrichten löschen wir spätestens sechs Monate nach dem letzten Kontakt, außer es geht um einen Auftritt. Rechtsgrundlage ist jeweils Art. 6 Abs. 1 Buchst. f DSGVO. Unser berechtigtes Interesse ist es, über das Ensemble zu informieren und Anfragen zu beantworten."
   - heading: "Übermittlung in die USA"
     paragraphs:
