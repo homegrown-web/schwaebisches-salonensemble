@@ -1,6 +1,7 @@
 import { type Locator, type Page } from "@playwright/test";
 import { ui } from "../src/i18n/ui";
 import { readEntry } from "../tests/content";
+import { tabTo } from "./support/keyboard";
 import { expectNoScriptIn } from "./support/no-script";
 import { expect, test } from "./support/test";
 import { desktop, mobile } from "./support/viewport";
@@ -22,6 +23,11 @@ function entry() {
 }
 
 const section = (page: Page): Locator => page.locator("main section#hoeren");
+/** The privacy link at the video, found by its name and its target together (#235). */
+const privacyLink = (page: Page): Locator =>
+  section(page)
+    .getByRole("link", { name: ui.de.listen.privacyLink, exact: true })
+    .and(page.locator('[href="/datenschutz/"]'));
 const GOOGLE_HOST =
   /(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be|ytimg\.com|ggpht\.com|googlevideo\.com|google\.[a-z.]+|googleapis\.com|gstatic\.com|googleusercontent\.com|doubleclick\.net)$/i;
 const isGoogle = (url: string) => {
@@ -85,6 +91,45 @@ test.describe("without JavaScript", () => {
       expect(ok, href).toBe(true);
     },
   );
+
+  test("the privacy link is there next to the link to YouTube (#235 AC3)", async ({ page }) => {
+    await page.goto("/");
+    await expect(
+      section(page).getByRole("link", { name: ui.de.listen.watchOnYouTube, exact: true }),
+    ).toBeVisible();
+    await expect(privacyLink(page)).toBeVisible();
+  });
+});
+
+// That nothing is requested from YouTube or Google before an interaction is
+// proved for the whole page by the request test below, at both widths.
+test("a visible privacy link belongs to the video before any interaction (#235 AC1)", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const link = privacyLink(page);
+  await expect(link).toBeVisible();
+  // It belongs to the video: after its button, before the audio recordings.
+  const button = section(page).getByRole("button", { name: ui.de.listen.loadVideo, exact: true });
+  await expect(button).toBeVisible();
+  const follows = async (a: Locator, b: Locator) =>
+    b.evaluate(
+      (second, first) =>
+        !!first && !!(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING),
+      await a.elementHandle(),
+    );
+  expect(await follows(button, link), "after the video's button").toBe(true);
+  expect(await follows(link, section(page).locator("audio").first()), "before the audio").toBe(
+    true,
+  );
+});
+
+test("the privacy link is still there once the video is loaded (#235 AC2)", async ({ page }) => {
+  await page.route(/youtube-nocookie\.com|youtube\.com|google|ytimg/, (route) => route.abort());
+  await page.goto("/");
+  await section(page).getByRole("button", { name: ui.de.listen.loadVideo, exact: true }).click();
+  await expect(section(page).locator("iframe")).toBeVisible();
+  await expect(privacyLink(page)).toBeVisible();
 });
 
 test(
@@ -223,6 +268,37 @@ for (const preset of [mobile, desktop]) {
       await button.focus();
       await page.keyboard.press("Enter");
       await expect(section(page).locator("iframe")).toBeFocused();
+    });
+
+    test("the privacy link is at least 24 px high, reached with Tab and seen when focused (#235 AC4)", async ({
+      page,
+    }) => {
+      await page.goto("/");
+      const link = privacyLink(page);
+      await expect(link).toBeVisible();
+      expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(24);
+
+      await section(page)
+        .getByRole("button", { name: ui.de.listen.loadVideo, exact: true })
+        .focus();
+      await tabTo(page, link);
+      const outline = await link.evaluate((el) => {
+        const s = getComputedStyle(el);
+        return { style: s.outlineStyle, width: parseFloat(s.outlineWidth) };
+      });
+      expect(outline.style).not.toBe("none");
+      expect(outline.width).toBeGreaterThan(0);
+      // Seen: in the viewport and not under the header or the enquiry bar.
+      await expect(link).toBeInViewport({ ratio: 1 });
+      await expect
+        .poll(() =>
+          link.evaluate((el) => {
+            const b = el.getClientRects()[0]!;
+            const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+            return !!hit && el.contains(hit);
+          }),
+        )
+        .toBe(true);
     });
 
     test(`no horizontal overflow at ${width} px (AC6)`, async ({ page }) => {

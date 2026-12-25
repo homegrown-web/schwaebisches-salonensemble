@@ -53,6 +53,8 @@ export interface UiStrings {
     readonly loadVideo: string;
     /** Fallback link to the video on YouTube when JavaScript is off. */
     readonly watchOnYouTube: string;
+    /** Link to the privacy policy below the video, shown before it loads (issue #235). */
+    readonly privacyLink: string;
   };
   /** Site footer of every page (issue #57). */
   readonly footer: {
@@ -157,6 +159,7 @@ export const ui = {
     listen: {
       loadVideo: "Video laden — dabei wird eine Verbindung zu YouTube hergestellt",
       watchOnYouTube: "Video auf YouTube ansehen",
+      privacyLink: "Datenschutz",
     },
     footer: {
       sectionsLabel: "Auf dieser Seite",

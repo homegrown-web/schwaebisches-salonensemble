@@ -10,9 +10,11 @@ interface Props {
   content: CollectionEntry<"listen">["data"];
   /** The locale's UI strings for the video. */
   strings: UiStrings["listen"];
+  /** Target of the link to the privacy page. */
+  privacyHref: string;
 }
 
-const { content, strings } = Astro.props;
+const { content, strings, privacyHref } = Astro.props;
 ---
 
 <section id="hoeren" class="listen" aria-labelledby="listen-heading">
@@ -34,6 +36,9 @@ const { content, strings } = Astro.props;
       fallbackLabel={strings.watchOnYouTube}
       class="video"
     />
+    <p class="video-privacy">
+      <a href={privacyHref}>{strings.privacyLink}</a>
+    </p>
     <ul class="recordings">
       {content.recordings.map((recording, i) => (
         <li>
@@ -174,6 +179,24 @@ const { content, strings } = Astro.props;
     line-height: 1.6;
     /* Full ivory instead of the design's 82 %: more contrast on the darkened photo. */
     color: var(--color-ivory);
+  }
+
+  /* Small and quiet below the video's right edge, like the photo credits (#176);
+     closer to the video than the 24 px between the blocks, as it belongs to it. */
+  .video-privacy {
+    margin: -18px 0 0;
+    font-size: 0.75rem;
+    text-align: right;
+  }
+
+  /* 24 px of height: the target size of WCAG 2.2 (2.5.8). The scroll margin
+     keeps the focus ring in view when the keyboard scrolls the link in. */
+  .video-privacy a {
+    scroll-margin-block: 8px;
+    display: inline-block;
+    min-height: 24px;
+    line-height: 24px;
+    color: color-mix(in srgb, var(--color-text) 68%, var(--color-surface));
   }
 
   .recordings {

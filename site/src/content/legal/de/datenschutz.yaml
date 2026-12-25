@@ -1,10 +1,10 @@
 # Privacy policy, based on the owner's text (#161); the voluntary form fields
 # were extended with the owner's approval (#170). It stays a draft until
-# the owner approves it. The section on Instagram and Facebook is the owner's
-# wording (#220): drop its last paragraph and „Facebook“ once that page is
-# deleted. The owner set „Stand“ to December 2026.
+# the owner approves it. The section on Instagram is a short version the
+# owner approved after the Facebook page was deleted (#234). The owner set
+# „Stand“ to December 2026.
 # Storage periods, statistics, e-mail and rights were revised after a review with
-# the owner (#229); the 31 days for page views still need the owner's check.
+# the owner (#229, #231); the 31 days for page views still need the owner's check.
 # Name and address are tokens, filled from build secrets (#160); never real
 # values in git.
 draft: true
@@ -17,11 +17,12 @@ sections:
       - "E-Mail: kontakt@schwaebisches-salonensemble.com"
   - heading: "Das Wichtigste in Kürze"
     paragraphs:
-      - "Diese Website verwendet keine Cookies zur Analyse oder Werbung. Wir setzen kein eigenes Werkzeug zur Besuchsmessung ein; Cloudflare zeigt uns zusammengefasste Zahlen zu den Aufrufen. Schriften, Bilder und Hörbeispiele kommen von unserer eigenen Domain. Personenbezogene Daten verarbeiten wir, wenn Sie die Seite aufrufen, uns eine Anfrage oder E-Mail senden, uns bei Instagram oder Facebook schreiben oder das YouTube-Video laden."
+      - "Diese Website verwendet keine Cookies zur Analyse oder Werbung. Wir setzen kein eigenes Werkzeug zur Besuchsmessung ein. Cloudflare speichert aber technische Daten zu den Aufrufen, die wir einsehen können. Schriften, Bilder und Hörbeispiele kommen von unserer eigenen Domain. Personenbezogene Daten verarbeiten wir, wenn Sie die Seite aufrufen, uns eine Anfrage oder E-Mail senden, unser Instagram-Profil besuchen, uns dort schreiben oder das YouTube-Video laden."
   - heading: "Aufruf der Website"
     paragraphs:
       - "Die Website wird über das Netzwerk von Cloudflare ausgeliefert (Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, USA). Beim Aufruf verarbeitet Cloudflare in unserem Auftrag technische Daten, die Ihr Browser übermittelt: IP-Adresse, aufgerufene Adresse, Datum und Uhrzeit sowie Angaben zu Browser und Betriebssystem."
-      - "Das ist nötig, um die Seite anzuzeigen und vor Angriffen zu schützen. Rechtsgrundlage ist Art. 6 Abs. 1 Buchst. f DSGVO. Unser berechtigtes Interesse ist der sichere und zuverlässige Betrieb der Website. Cloudflare hält die Daten für Auswertungen zu Betrieb und Sicherheit bis zu 31 Tage vor. Wir selbst führen keine Protokolle darüber, wer unsere Seiten aufruft."
+      - "Das ist nötig, um die Seite anzuzeigen und vor Angriffen zu schützen. Rechtsgrundlage ist Art. 6 Abs. 1 Buchst. f DSGVO. Unser berechtigtes Interesse ist der sichere und zuverlässige Betrieb der Website. Cloudflare speichert Aufrufe rund 31 Tage, unter anderem mit IP-Adresse, Land, aufgerufener Adresse und Zeitpunkt. Wir können diese Einträge einsehen. Wir nutzen sie nur, um Fehler und Angriffe zu erkennen."
+      - "Einen Teil der technischen Daten nutzt Cloudflare auch für eigene Zwecke: um Angriffe im gesamten Netzwerk zu erkennen und abzuwehren und um die eigenen Dienste zu verbessern. Mehr dazu steht in der Datenschutzerklärung von Cloudflare: https://www.cloudflare.com/privacypolicy/"
   - heading: "Anfrageformular"
     paragraphs:
       - "Wenn Sie uns über das Formular schreiben, verarbeiten wir Anlass, Datum, Ort, Name und E-Mail-Adresse oder Telefonnummer. Ohne diese Angaben können wir die Anfrage nicht bearbeiten. Gästezahl, Budgetrahmen, Besetzung, Musikstil und Nachricht sind freiwillig, ebenso die nähere Angabe zum Anlass, wenn Sie „Sonstiges“ wählen."
@@ -43,12 +44,10 @@ sections:
       - "Nach dem Klick erhält Google unter anderem Ihre IP-Adresse und Angaben zu Ihrem Browser. Wir nutzen den erweiterten Datenschutzmodus von YouTube. Trotzdem kann Google Informationen auf Ihrem Gerät speichern oder auslesen. Google kann Daten auch in den USA verarbeiten."
       - "Mit dem Klick willigen Sie in das Laden des Videos ein. Rechtsgrundlagen sind Art. 6 Abs. 1 Buchst. a DSGVO und § 25 Abs. 1 TDDDG. Wir speichern Ihre Auswahl nicht. Sie können die Einwilligung jederzeit für die Zukunft widerrufen, indem Sie die Seite neu laden oder schließen. Bereits gespeicherte Daten können Sie in den Einstellungen Ihres Browsers löschen."
       - "Mehr dazu in der Datenschutzerklärung von Google: https://policies.google.com/privacy?hl=de"
-  - heading: "Instagram und Facebook"
+  - heading: "Instagram"
     paragraphs:
-      - "Wir haben Profile bei Instagram und Facebook. Diese Website ist nicht mit ihnen verbunden und überträgt keine Daten dorthin. Anbieter ist Meta Platforms Ireland Limited, Merrion Road, Dublin 4, D04 X2K5, Irland."
-      - "Wenn Sie unsere Profile besuchen, verarbeitet Meta Daten wie Ihre IP-Adresse, Angaben zu Ihrem Gerät und Ihr Verhalten auf der Plattform. Meta kann daraus Nutzungsprofile bilden und für Werbung verwenden. Darauf haben wir keinen Einfluss. Mehr dazu: https://www.facebook.com/privacy/policy"
-      - "Wenn Sie uns dort schreiben oder kommentieren, verarbeiten wir Ihren Profilnamen und den Inhalt, um Ihnen zu antworten. Rechtsgrundlage ist Art. 6 Abs. 1 Buchst. f DSGVO. Unser berechtigtes Interesse ist es, über das Ensemble zu informieren und Anfragen zu beantworten. Geht es um einen Auftritt, gilt dasselbe wie bei einer Anfrage über das Formular. Andere Nachrichten löschen wir spätestens sechs Monate nach dem letzten Kontakt. Kommentare bleiben sichtbar, bis Sie oder wir sie löschen."
-      - "Für die Besucherstatistik unserer Facebook-Seite sind wir gemeinsam mit Meta verantwortlich. Wir sehen nur zusammengefasste Zahlen. Rechtsgrundlage ist Art. 6 Abs. 1 Buchst. f DSGVO. Unser berechtigtes Interesse ist es, zu sehen, wie unsere Seite genutzt wird. Nach der Vereinbarung mit Meta informiert Meta über diese Verarbeitung und bearbeitet Anfragen zu Ihren Rechten. Sie können sich auch an uns wenden. Die Vereinbarung finden Sie hier: https://www.facebook.com/legal/terms/page_controller_addendum"
+      - "Wir haben ein Profil bei Instagram (Meta Platforms Ireland Limited, Merrion Road, Dublin 4, D04 X2K5, Irland). Diese Website überträgt keine Daten dorthin. Wenn Sie unser Instagram-Profil besuchen, verarbeitet Meta Ihre Daten, auch für Werbung. Wir sehen zusammengefasste Zahlen zur Nutzung, zum Beispiel zur Reichweite. Mehr dazu: https://www.facebook.com/privacy/policy"
+      - "Wenn Sie uns dort schreiben oder kommentieren, nutzen wir Ihren Profilnamen und den Inhalt, um Ihnen zu antworten. Rechtsgrundlage ist jeweils Art. 6 Abs. 1 Buchst. f DSGVO. Unser berechtigtes Interesse ist es, über das Ensemble zu informieren und Anfragen zu beantworten. Nachrichten löschen wir spätestens sechs Monate nach dem letzten Kontakt. Geht es um einen Auftritt, gilt dasselbe wie bei einer Anfrage über das Formular."
   - heading: "Übermittlung in die USA"
     paragraphs:
       - "Cloudflare, Inc., Google LLC und Meta Platforms, Inc. haben ihren Sitz in den USA. Alle drei sind nach dem EU-US Data Privacy Framework zertifiziert. Für zertifizierte Unternehmen hat die Europäische Kommission ein angemessenes Datenschutzniveau festgestellt. Der Vertrag mit Cloudflare zur Auftragsverarbeitung enthält außerdem die Standardvertragsklauseln der Europäischen Kommission. Die Zertifizierungen können Sie hier prüfen: https://www.dataprivacyframework.gov/list"

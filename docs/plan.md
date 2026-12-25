@@ -328,7 +328,7 @@ Ein CMS bekommt eine Seite nur, wenn dort jemand regelmäßig Inhalte pflegt: Ju
 **Datenschutz und Recht**
 
 - Keine Cookies und keine Besuchsstatistik: Schriften von der eigenen Domain, YouTube erst nach Klick über youtube-nocookie.com.
-- Die Datenschutzerklärung nennt Cloudflare (Hosting, E-Mail-Weiterleitung), das Formular mit Zweck und Speicherdauer sowie YouTube und die Profile bei Instagram und Facebook.
+- Die Datenschutzerklärung nennt Cloudflare (Hosting, E-Mail-Weiterleitung), das Formular mit Zweck und Speicherdauer sowie YouTube und das Profil bei Instagram.
 - Impressum nach § 5 Digitale-Dienste-Gesetz; fürs Ensemble mit ladungsfähiger Anschrift der verantwortlichen Person.
 - Impressum und Datenschutzerklärung vor dem Go-live mit einem Generator für deutsches Recht erstellen oder anwaltlich prüfen lassen.
 - Bildrechte und Nennungen schriftlich bestätigen lassen. Für die Fotos von michaelsetz.com und die Ballfotos des Musikvereins Gomaringen ist das erledigt.
@@ -597,7 +597,7 @@ Der laufende Aufwand besteht aus dem Durchsehen von Update-PRs und einer jährli
 - **Updates:** Renovate bündelt wöchentlich und zielt auf `dev`. Patch- und Minor-Updates werden bei grüner CI automatisch gemergt, Major-Versionen (etwa Astro 8) von Hand. In die Produktion gehen sie mit dem nächsten Release.
 - **Core-Updates:** Änderung im Core, Changeset, Release-Tag; Renovate öffnet in jedem Site-Repo einen PR.
 - **Überwachung:** wöchentlicher Live-Check; einmal im Monat eine echte Testanfrage mit „\[Test\]“ im Betreff, die ein Filter im Postfach einsortiert.
-- **Fehler:** Workers Logs für den Formular-Endpunkt, ohne Invocation Logs, denn die speichern Request-Header samt IP-Adresse. Besuche werden nicht gezählt.
+- **Fehler:** Workers Logs für den Formular-Endpunkt, ohne Invocation Logs, denn die speichern Request-Header samt IP-Adresse. Wir zählen keine Besuche; Cloudflare speichert Aufrufe aber selbst, mit IP-Adresse und im Dashboard einsehbar (#231).
 - **Sicherung:** Git sichert alle Inhalte; das Repo wird wöchentlich gespiegelt. Originalfotos und Audio-Master liegen zusätzlich bei den Inhabern.
 - **Dokumentation je Repo:** README, `docs/adr/`, `docs/runbook.md` für Domain, DNS, Mail, Rücksprung und eine Liste der Zugänge ohne Passwörter, auf Seiten mit CMS dazu das Redaktionshandbuch.
 - **Jährlich:** Admin-Zugänge durchsehen, Domain-Verlängerung und Zahlungsmittel prüfen, Rechtstexte und Preise aktualisieren.
