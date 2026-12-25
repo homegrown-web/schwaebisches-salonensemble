@@ -10,9 +10,11 @@ interface Props {
   content: CollectionEntry<"listen">["data"];
   /** The locale's UI strings for the video. */
   strings: UiStrings["listen"];
+  /** Target of the link to the privacy page. */
+  privacyHref: string;
 }
 
-const { content, strings } = Astro.props;
+const { content, strings, privacyHref } = Astro.props;
 ---
 
 <section id="hoeren" class="listen" aria-labelledby="listen-heading">
@@ -35,7 +37,7 @@ const { content, strings } = Astro.props;
       class="video"
     />
     <p class="video-privacy">
-      <a href="/datenschutz/">{strings.privacyLink}</a>
+      <a href={privacyHref}>{strings.privacyLink}</a>
     </p>
     <ul class="recordings">
       {content.recordings.map((recording, i) => (
