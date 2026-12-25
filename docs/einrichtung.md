@@ -88,7 +88,8 @@ sonst schützt das Ruleset nicht gegen Pushes aus einer Claude-Session.
    - `dev`: Secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`,
      `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET`; Variable `DEV_URL`.
    - `production`: Secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`;
-     Variable `PROD_URL`; Deployment-Branch nur `main`.
+     Deployment-Branch nur `main`. `PROD_URL` gehört nicht hierher, siehe
+     Punkt 6.
    - `production`, Anbieterangaben für Impressum und Datenschutz (#160, #220):
      Secrets `PROVIDER_NAME` (Vor- und Nachname), `PROVIDER_STREET` (Straße
      und Hausnummer), `PROVIDER_CITY` (PLZ und Ort),
@@ -100,7 +101,10 @@ sonst schützt das Ruleset nicht gegen Pushes aus einer Claude-Session.
      den Namen. Nach einem Umzug das Secret ändern und `deploy-prod` von Hand
      starten (Actions → deploy-prod → Run workflow).
 6. Repo-Variablen: `DEPLOYS_ENABLED=true`, `NIGHTLY_REBUILD=false`
-   (Julia: `true`).
+   (Julia: `true`), `PROD_URL` (Adresse der Produktion mit `https://`).
+   `PROD_URL` nicht im Environment `production` anlegen: Der Rauchtest in
+   `deploy-prod` und der wöchentliche `live-check` laufen ohne Environment
+   und bekämen einen leeren Wert.
 7. Security: Secret Scanning mit Push Protection, Private Vulnerability
    Reporting, Dependabot-Alerts an. CodeQL Default Setup. Renovate öffnet
    Sicherheits-PRs mit dem Label `security` (ADR 0007); Dependabot selbst
