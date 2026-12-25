@@ -1,6 +1,7 @@
 /* Global rules of the binding design, mapped to the tokens in tokens.css. */
 /* Anchor targets and focused elements stay clear of the sticky header
-   (WCAG 2.4.11). Sections set no scroll-margin of their own. */
+   (WCAG 2.4.11). Sections set no scroll-margin of their own; a single link
+   may, to keep its focus ring in view (Listen.astro, #235). */
 html {
   scroll-padding-top: 6rem;
 }
