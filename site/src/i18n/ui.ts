@@ -159,7 +159,7 @@ export const ui = {
     listen: {
       loadVideo: "Video laden — dabei wird eine Verbindung zu YouTube hergestellt",
       watchOnYouTube: "Video auf YouTube ansehen",
-      privacyLink: "Mehr dazu in der Datenschutzerklärung",
+      privacyLink: "Datenschutz",
     },
     footer: {
       sectionsLabel: "Auf dieser Seite",

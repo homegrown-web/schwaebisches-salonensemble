@@ -181,16 +181,22 @@ const { content, strings, privacyHref } = Astro.props;
     color: var(--color-ivory);
   }
 
-  /* Closer to the video than the 24 px between the blocks: it belongs to it. */
+  /* Small and quiet below the video's right edge, like the photo credits (#176);
+     closer to the video than the 24 px between the blocks, as it belongs to it. */
   .video-privacy {
-    margin: -14px 0 0;
-    font-size: 0.9375rem;
+    margin: -18px 0 0;
+    font-size: 0.75rem;
+    text-align: right;
   }
 
-  /* Block with 24 px of height: the target size of WCAG 2.2 (2.5.8). */
+  /* 24 px of height: the target size of WCAG 2.2 (2.5.8). The scroll margin
+     keeps the focus ring in view when the keyboard scrolls the link in. */
   .video-privacy a {
+    scroll-margin-block: 8px;
     display: inline-block;
     min-height: 24px;
+    line-height: 24px;
+    color: color-mix(in srgb, var(--color-text) 68%, var(--color-surface));
   }
 
   .recordings {
