@@ -1,13 +1,14 @@
 # Privacy policy, based on the owner's text (#161); the voluntary form fields
-# were extended with the owner's approval (#170). It stays a draft until
-# the owner approves it. The section on Instagram is a short version the
+# were extended with the owner's approval (#170). The owner confirmed the whole
+# text on 25 Dec 2026. The section on Instagram is a short version the
 # owner approved after the Facebook page was deleted (#234). The owner set
 # „Stand“ to December 2026.
 # Storage periods, statistics, e-mail and rights were revised after a review with
-# the owner (#229, #231); the 31 days for page views still need the owner's check.
+# the owner (#229, #231). The 31 days for page views get checked in the
+# Cloudflare dashboard before go-live (#162).
 # Name and address are tokens, filled from build secrets (#160); never real
 # values in git.
-draft: true
+draft: false
 title: "Datenschutz"
 sections:
   - heading: "Verantwortlicher"

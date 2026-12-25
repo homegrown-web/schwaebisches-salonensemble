@@ -2,8 +2,8 @@
 # person, not the ensemble: every musician is booked and invoices individually.
 # Name, address and VAT or economic ID are tokens, filled from build secrets
 # (#160, #220); never real values in git. The contact texts are the owner's
-# wording (#220).
-draft: true
+# wording (#220). The owner confirmed the whole text on 25 Dec 2026.
+draft: false
 title: "Impressum"
 sections:
   - heading: "Angaben gemäß § 5 DDG"
