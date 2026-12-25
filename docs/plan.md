@@ -597,7 +597,7 @@ Der laufende Aufwand besteht aus dem Durchsehen von Update-PRs und einer jährli
 - **Updates:** Renovate bündelt wöchentlich und zielt auf `dev`. Patch- und Minor-Updates werden bei grüner CI automatisch gemergt, Major-Versionen (etwa Astro 8) von Hand. In die Produktion gehen sie mit dem nächsten Release.
 - **Core-Updates:** Änderung im Core, Changeset, Release-Tag; Renovate öffnet in jedem Site-Repo einen PR.
 - **Überwachung:** wöchentlicher Live-Check; einmal im Monat eine echte Testanfrage mit „\[Test\]“ im Betreff, die ein Filter im Postfach einsortiert.
-- **Fehler:** Workers Logs für den Formular-Endpunkt, ohne Invocation Logs, denn die speichern Request-Header samt IP-Adresse. Besuche werden nicht gezählt.
+- **Fehler:** Workers Logs für den Formular-Endpunkt, ohne Invocation Logs, denn die speichern Request-Header samt IP-Adresse. Wir zählen keine Besuche; Cloudflare speichert Aufrufe aber selbst, mit IP-Adresse und im Dashboard einsehbar (#231).
 - **Sicherung:** Git sichert alle Inhalte; das Repo wird wöchentlich gespiegelt. Originalfotos und Audio-Master liegen zusätzlich bei den Inhabern.
 - **Dokumentation je Repo:** README, `docs/adr/`, `docs/runbook.md` für Domain, DNS, Mail, Rücksprung und eine Liste der Zugänge ohne Passwörter, auf Seiten mit CMS dazu das Redaktionshandbuch.
 - **Jährlich:** Admin-Zugänge durchsehen, Domain-Verlängerung und Zahlungsmittel prüfen, Rechtstexte und Preise aktualisieren.
