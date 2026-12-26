@@ -1,0 +1,38 @@
+# Copied verbatim from the binding design; confirmed by the owner on 22 Dec 2026.
+# The intro is the authors' wording from feedback (issue #153); its first
+# sentence is the owner's wording (issue #158).
+# The author removed the organ from a member's role (#157); the owner removed
+# the voice type from another (#184).
+# Roles and their focus are split verbatim at the dash (#163).
+# The photo credit is copied verbatim from the former footer credit line (#176).
+# The owner approved the reworded last two sentences of the intro (#205).
+draft: false
+eyebrow: "Das Ensemble"
+heading: "Wer bei Ihnen spielt"
+intro: "Acht freischaffende Musiker:innen aus Stuttgart, die in wechselnder Besetzung spielen — mit Engagements an der Staatsoper Stuttgart, im Bundesjugendjazzorchester und in der Badischen Staatskapelle Karlsruhe. 2015 haben wir uns an der Musikhochschule Stuttgart gegründet. Zusammen gespielt haben wir schon viel früher, denn wir kommen alle aus dem Schwäbischen."
+image: "../../../assets/ensemble/SETZ_DSC5486.jpg"
+imageAlt: "Das Schwäbische Salonensemble in der Klosterbibliothek Roggenburg"
+credit: "michaelsetz.com"
+actionLabel: "Besetzung anfragen"
+members:
+  - name: "Julia Werner"
+    role: "Violine und Gesang"
+    website: "https://www.julia-werner.com"
+  - name: "Philipp Nicklaus"
+    role: "Klavier und Gesang"
+    website: "https://www.philipp-nicklaus.com"
+  - name: "Lukas Brenner"
+    role: "Violine und Klavier"
+    focus: "Klassik, Jazz, Latin"
+  - name: "Moritz Papp"
+    role: "Bratsche, Moderation"
+  - name: "Leonard Maas"
+    role: "Cello"
+    focus: "Schwerpunkt Tango"
+  - name: "Matthias Werner"
+    role: "Kontrabass und E-Bass"
+    focus: "Klassik, Jazz, Latin"
+  - name: "Achim Blech"
+    role: "Schlagzeug"
+  - name: "Lena Thanner"
+    role: "Violine"

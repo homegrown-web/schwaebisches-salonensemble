@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Datum Handy: Zustände</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/salonensemble/tokens.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body { margin:0; background:var(--color-surface); }
+a { color:var(--color-link); }
+a:hover { color:var(--color-action); }
+*:focus-visible, .chip:has(input:focus-visible) { outline:2px solid var(--color-accent); outline-offset:3px; }
+.chip input:focus-visible { outline:none; }
+::placeholder { color:color-mix(in srgb, var(--color-text) 68%, var(--color-page)); opacity:1; }
+</style>
+</helmet>
+<div style="--field-height:48px; box-sizing:border-box; width:100%; display:flex; flex-direction:column; gap:36px; padding:44px 20px; background:var(--color-surface); color:var(--color-text); font-family:var(--font-body); font-size:17px; line-height:1.62;">
+  <div>
+    <p style="margin:0 0 14px; padding-bottom:6px; border-bottom:1px solid color-mix(in srgb, var(--color-text) 12%, transparent); font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:var(--color-accent);">Leer</p>
+    <dc-import name="Datumsfeld" uid="datum-0" hint-size="100%,85px"></dc-import>
+  </div>
+  <div>
+    <p style="margin:0 0 14px; padding-bottom:6px; border-bottom:1px solid color-mix(in srgb, var(--color-text) 12%, transparent); font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:var(--color-accent);">Freitext getippt</p>
+    <dc-import name="Datumsfeld" uid="datum-1" value="Herbst 2026" hint-size="100%,85px"></dc-import>
+  </div>
+  <div>
+    <p style="margin:0 0 14px; padding-bottom:6px; border-bottom:1px solid color-mix(in srgb, var(--color-text) 12%, transparent); font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:var(--color-accent);">Datum aus dem Kalender</p>
+    <dc-import name="Datumsfeld" uid="datum-2" value="14.09.2026" hint-size="100%,85px"></dc-import>
+  </div>
+  <div>
+    <p style="margin:0 0 14px; padding-bottom:6px; border-bottom:1px solid color-mix(in srgb, var(--color-text) 12%, transparent); font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:var(--color-accent);">Fokus auf dem Button</p>
+    <dc-import name="Datumsfeld" uid="datum-3" fokus="{{ ja }}" hint-size="100%,85px"></dc-import>
+  </div>
+  <div>
+    <p style="margin:0 0 14px; padding-bottom:6px; border-bottom:1px solid color-mix(in srgb, var(--color-text) 12%, transparent); font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:var(--color-accent);">Fehler: leer abgesendet</p>
+    <dc-import name="Datumsfeld" uid="datum-4" fehler="{{ ja }}" hint-size="100%,85px"></dc-import>
+  </div>
+  <div>
+    <p style="margin:0 0 14px; padding-bottom:6px; border-bottom:1px solid color-mix(in srgb, var(--color-text) 12%, transparent); font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:var(--color-accent);">Ohne JavaScript</p>
+    <dc-import name="Datumsfeld" uid="datum-5" mit-js="{{ nein }}" hint-size="100%,85px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1064}}'>
+class Component extends DCLogic {
+  renderVals() { return { ja: true, nein: false }; }
+}
+</script>
+</body>
+</html>

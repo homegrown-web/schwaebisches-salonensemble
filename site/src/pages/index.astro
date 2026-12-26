@@ -1,0 +1,63 @@
+---
+import { getEntry, type CollectionEntry, type CollectionKey } from "astro:content";
+import Base from "../layouts/Base.astro";
+import EnquiryForm from "../components/EnquiryForm.astro";
+import Ensemble from "../components/Ensemble.astro";
+import FactBand from "../components/FactBand.astro";
+import Frame from "../components/Frame.astro";
+import Hero from "../components/Hero.astro";
+import MobileEnquiryBar from "../components/MobileEnquiryBar.astro";
+import Listen from "../components/Listen.astro";
+import Occasions from "../components/Occasions.astro";
+import Quotes from "../components/Quotes.astro";
+import References from "../components/References.astro";
+import { ui } from "../i18n/ui";
+import { HOME_PAGE } from "../seo/metadata";
+import { siteConfig } from "../site.config";
+
+const locale = siteConfig.defaultLocale;
+
+/** Data of the locale's entry of a home page collection; a missing entry fails the build. */
+async function load<C extends CollectionKey>(collection: C): Promise<CollectionEntry<C>["data"]> {
+  const entry = await getEntry(collection, `${locale}/${collection}`);
+  if (!entry) throw new Error(`Missing ${collection} entry for locale "${locale}"`);
+  return entry.data;
+}
+
+const [hero, facts, occasions, quotes, listen, references, frame, ensemble, enquiry] =
+  await Promise.all([
+    load("hero"),
+    load("facts"),
+    load("occasions"),
+    load("quotes"),
+    load("listen"),
+    load("references"),
+    load("frame"),
+    load("ensemble"),
+    load("enquiry"),
+  ]);
+---
+
+<Base lang={locale} page={HOME_PAGE}>
+  <Hero hero={hero} wordmark={siteConfig.name} />
+  <FactBand facts={facts.facts} heading={ui[locale].factBand.heading} />
+  <Occasions content={occasions} terms={ui[locale].occasions} />
+  <Quotes content={quotes} />
+  <Listen content={listen} strings={ui[locale].listen} privacyHref="/datenschutz/" />
+  <References
+    content={references}
+    strings={ui[locale].references}
+    photoStrings={ui[locale].photo}
+  />
+  <Frame content={frame} />
+  <Ensemble content={ensemble} strings={ui[locale].ensemble} photoStrings={ui[locale].photo} />
+  <EnquiryForm
+    content={enquiry}
+    occasions={occasions.occasions.map((o) => ({ value: o.slug, label: o.kind }))}
+    strings={ui[locale].enquiry}
+    privacyLink={ui[locale].footer.privacy}
+    privacyHref="/datenschutz/"
+    locale={locale}
+  />
+  <MobileEnquiryBar slot="before-main" href="/#anfrage" label={ui[locale].enquiryBar.label} />
+</Base>

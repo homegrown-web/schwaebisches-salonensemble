@@ -1,0 +1,18 @@
+# Template for pnpm-workspace.yaml (pnpm 11+ syntax; onlyBuiltDependencies is
+# gone).
+packages:
+  - "packages/*"
+  - "site"
+
+minimumReleaseAge: 4320 # minutes = 3 days (pnpm default is 1 day)
+# The core comes from git (github:homegrown-web/core#semver:^1.0.0, ADR 0003);
+# the release age applies to registry packages only. Only if the core is ever
+# published to npm, exclude it here:
+# minimumReleaseAgeExclude:
+#   - "@homegrown-web/*"
+
+strictDepBuilds: true # default since pnpm 11; listed for clarity
+allowBuilds:
+  esbuild: true
+  sharp: true
+  workerd: true

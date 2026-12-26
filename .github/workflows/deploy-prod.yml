@@ -1,0 +1,85 @@
+# Production deploy. Runs on every merge into main (only merge commits from
+# dev, which already passed ci-ok and dev-verified) and on dispatch from
+# nightly.yml.
+name: deploy-prod
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency: { group: deploy-prod, cancel-in-progress: false }
+
+env:
+  TZ: Europe/Berlin
+
+jobs:
+  deploy:
+    if: vars.DEPLOYS_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/setup
+      # Production build: content with [PLACEHOLDER] fails it (site/src/build/placeholders.ts).
+      # Provider name and address come from Environment secrets, one per line so
+      # the log masks each; only this step gets them (#160, site/src/build/provider.ts).
+      - run: pnpm build
+        env:
+          SITE_ENV: production
+          PROVIDER_NAME: ${{ secrets.PROVIDER_NAME }}
+          PROVIDER_STREET: ${{ secrets.PROVIDER_STREET }}
+          PROVIDER_CITY: ${{ secrets.PROVIDER_CITY }}
+          PROVIDER_TAX_ID: ${{ secrets.PROVIDER_TAX_ID }}
+      - run: pnpm check:budgets
+      - id: wrangler
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: site
+          command: deploy
+      - name: Deployment summary
+        if: success()
+        env:
+          SITE_URL: ${{ vars.PROD_URL }}
+          VERSION_OUTPUT: ${{ steps.wrangler.outputs.command-output }}
+        run: |
+          version=$(printf '%s' "$VERSION_OUTPUT" | grep -Eo 'Version ID: [0-9a-f-]+' | head -1)
+          {
+            echo "### Deployed: production"
+            echo ""
+            echo "- URL: $SITE_URL"
+            echo "- Commit: \`${GITHUB_SHA::7}\` $(git log -1 --pretty=%s | head -c 120)"
+            echo "- ${version:-Version ID: see the wrangler log}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  smoke:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: { contents: read, issues: write }
+    # Playwright image: browsers preinstalled (no `playwright install --with-deps`).
+    # Tag must equal @playwright/test; Renovate updates it as that package.
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
+      options: --user 1001
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/setup
+      - env: { BASE_URL: "${{ vars.PROD_URL }}" }
+        run: pnpm test:smoke # read-only checks, never submits the form; fails without specs
+      - if: failure()
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            await github.rest.issues.create({ ...context.repo,
+              title: `Production smoke test failed (${context.sha.slice(0, 7)})`,
+              body: `See ${run}. Roll back with: wrangler rollback (CI) or revert the release merge.` });

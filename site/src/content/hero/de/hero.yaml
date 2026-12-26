@@ -1,0 +1,10 @@
+# Copied verbatim from the binding design; confirmed by the owner on 22 Dec 2026.
+draft: false
+tagline: "Stuttgart · Salonmusik, Tanzmusik, Jazz"
+heading: "Ein Abend, der nachklingt"
+# Reworded in the text review and approved by the owner (#206).
+lead: "Vom Czárdás zum Empfang bis zum letzten Walzer: ein Ensemble für Ihren ganzen Abend."
+actionLabel: "Anlass & Termin prüfen"
+actionHref: "#anfrage"
+image: "../../../assets/hero/hero-3.jpeg"
+imageAlt: "Das Ensemble in der Klosterbibliothek Roggenburg"

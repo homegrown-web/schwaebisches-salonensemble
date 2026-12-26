@@ -1,0 +1,65 @@
+# Copied verbatim from the binding design (lines 127–178, `tracks` at 474–478,
+# `programs` at 480–490);
+# `programmes.mix` from the design for #184; the owner shortened the recordings'
+# composers to surnames, as in the programmes (#184);
+# title, description, action and the last part's name of `programmes.mix` are
+# the owner's wording (#203);
+# texts and video confirmed by the owner on 22 Dec 2026.
+# The recordings are the owner's, taken from the old site (issue #49).
+# Reworded in the text review and approved by the owner (#205): the
+# description of Salonmusik.
+draft: false
+eyebrow: "Hören"
+heading: "So klingt es im Raum"
+lead: "Live-Mitschnitt aus dem Bibliothekssaal des Klosters Roggenburg — akustisch, unbearbeitet."
+videoId: "QCPkivhIM8o"
+videoTitle: "Live-Mitschnitt Schwäbisches Salonensemble"
+poster: "../../../assets/hero/hero-3.jpeg"
+recordings:
+  - title: "Grastuno Bal"
+    composer: "traditionell"
+    audio: "/audio/grastuno-bal.mp3"
+  - title: "Puszta Fox"
+    composer: "von Géczy"
+    audio: "/audio/puszta-fox.mp3"
+  - title: "Ungarischer Tanz Nr. 5"
+    composer: "Brahms"
+    audio: "/audio/ungarischer-tanz-nr-5.mp3"
+programmes:
+  heading: "Drei Programme, nach Ihrem Ablauf gemischt"
+  items:
+    - title: "Salonmusik"
+      description: "Zum Empfang und zum Dinner: virtuos, aber leise genug zum Plaudern."
+      works:
+        - { title: "Czárdás", composer: "Monti" }
+        - { title: "Ungarischer Tanz Nr. 5", composer: "Brahms" }
+        - { title: "Humoresque", composer: "Dvořák" }
+        - { title: "Pizzicato-Polka", composer: "Strauss" }
+        - { title: "Jalousie", composer: "Gade" }
+      closing: "und weitere Titel"
+    - title: "Tanzmusik"
+      description: "Walzer, Tango, Charleston und Swing — auch ohne Anlage spielbar."
+      works:
+        - { title: "Bésame mucho", composer: "Velázquez" }
+        - { title: "El choclo", composer: "Villoldo" }
+        - { title: "Tea for two", composer: "Youmans" }
+        - { title: "Gold und Silber", composer: "Lehár" }
+        - { title: "I got rhythm", composer: "Gershwin" }
+      closing: "und weitere Titel"
+    - title: "Jazz & Latin"
+      description: "Standards mit Gesang und improvisierten Soli, dazu Bossa Nova und Latin."
+      works:
+        - { title: "Girl from Ipanema", composer: "Jobim" }
+        - { title: "Summertime", composer: "Gershwin" }
+        - { title: "Moon River", composer: "Mancini" }
+        - { title: "Mack the Knife", composer: "Weill" }
+        - { title: "What a wonderful world", composer: "Armstrong" }
+      closing: "und weitere Titel"
+  mix:
+    title: "Ihr Abend, Ihre Musik"
+    description: "Salon, Jazz oder Tanz? Gern gemischt! Wir richten uns nach Ihrem Ablauf. So könnte Ihr Abend klingen:"
+    parts:
+      - { part: "Empfang", style: "Salonmusik" }
+      - { part: "Dinner", style: "Jazz & Latin" }
+      - { part: "Nach dem Dinner", style: "Tanzmusik" }
+    action: "Abend anfragen"

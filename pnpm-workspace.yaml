@@ -1,0 +1,11 @@
+packages:
+  - site
+  - packages/core
+
+# Supply-chain guards (docs/reference.md, Stack): skip releases younger than
+# three days, and run install scripts only for the packages listed here.
+minimumReleaseAge: 4320
+allowBuilds:
+  esbuild: true
+  sharp: true
+  workerd: true

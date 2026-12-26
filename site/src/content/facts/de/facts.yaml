@@ -1,0 +1,10 @@
+# Copied verbatim from the binding design; confirmed by the owner on 22 Dec 2026.
+# The author dropped the 2006 fact and corrected the line-up fact (#148).
+draft: false
+facts:
+  - value: "2015"
+    label: "gegründet an der Musikhochschule Stuttgart"
+  - value: "2–8"
+    label: "Musiker:innen, in unterschiedlichen Besetzungen"
+  - value: "Süddeutschland"
+    label: "Anfahrt inklusive"

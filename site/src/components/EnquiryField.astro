@@ -1,0 +1,158 @@
+---
+/**
+ * One labelled text field of the enquiry form (#55): label with the required
+ * marker, optional hint tied by `aria-describedby`, the control and its error
+ * message, hidden until the enhancement script shows it. The default slot sits
+ * inside the control, at its right edge (calendar button, #170). Texts come from the
+ * caller; ids follow `enquiry-<name>`, which the script and the summary use.
+ */
+import type { EnquiryField as FieldName } from "../enquiry/schema";
+
+interface Props {
+  /** Field name posted to the endpoint, which drops names its schema does not know. */
+  name: FieldName;
+  label: string;
+  hint?: string | undefined;
+  placeholder?: string | undefined;
+  /** Required marker from the UI strings; shown only for required fields. */
+  marker: string;
+  /** Error message from the UI strings. */
+  error: string;
+  required: boolean;
+  maxlength: number;
+  autocomplete?: string | undefined;
+  /** Typed exactly, e.g. an address: no automatic capitals or corrections. */
+  literal?: boolean;
+  /** A textarea instead of a single-line input. */
+  multiline?: boolean;
+}
+
+const {
+  name,
+  label,
+  hint,
+  placeholder,
+  marker,
+  error,
+  required,
+  maxlength,
+  autocomplete,
+  literal = false,
+  multiline = false,
+} = Astro.props;
+const id = `enquiry-${name}`;
+const hintId = hint ? `${id}-hint` : undefined;
+const control = {
+  id,
+  name,
+  maxlength,
+  required,
+  placeholder,
+  "data-field": name,
+  "aria-describedby": hintId,
+};
+---
+
+<div class="field">
+  <label for={id}>
+    {label}
+    {required && <span class="marker">{marker}</span>}
+  </label>
+  {hint && (
+    <span class="hint" id={hintId}>
+      {hint}
+    </span>
+  )}
+  <div class="control">
+    {multiline ? (
+      <textarea {...control} rows="3" />
+    ) : (
+      <input
+        {...control}
+        type="text"
+        autocomplete={autocomplete}
+        {...(literal && { autocapitalize: "none", autocorrect: "off", spellcheck: "false" })}
+      />
+    )}
+    <slot />
+  </div>
+  <p class="error" id={`${id}-error`} data-error-for={name} hidden>
+    {error}
+  </p>
+</div>
+
+<style>
+  /* Values from the binding design (design/salonensemble, section #anfrage).
+     Label and hint at 68 % on surface: the design's 64 % and 44 % miss 4.5:1.
+     Placeholders at 68 % on page reach 4.5:1 (#55, AC6). */
+  .field {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    align-content: flex-start;
+    row-gap: 8px;
+    column-gap: 0.35em;
+  }
+
+  label,
+  .hint {
+    font-size: 0.875rem;
+    color: color-mix(in srgb, var(--color-text) 68%, var(--color-surface));
+  }
+
+  .marker {
+    margin-left: 0.35em;
+  }
+
+  .control {
+    position: relative;
+    flex-basis: 100%;
+    min-width: 0;
+  }
+
+  input,
+  textarea {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: var(--field-height, 54px);
+    padding: 0 16px;
+    font: inherit;
+    font-size: 1.0625rem;
+    color: var(--color-text);
+    background: var(--color-page);
+    border: 1px solid var(--color-border);
+    border-radius: 0;
+  }
+
+  textarea {
+    padding: 14px 16px;
+    line-height: 1.5;
+    resize: vertical;
+  }
+
+  /* Room for the calendar button, once the script shows it. */
+  .control:has(:global([data-enquiry-calendar]:not([hidden]))) input {
+    padding-right: 64px;
+  }
+
+  ::placeholder {
+    color: color-mix(in srgb, var(--color-text) 68%, var(--color-page));
+    opacity: 1;
+  }
+
+  [aria-invalid="true"] {
+    border-color: var(--color-action);
+  }
+
+  .error {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--color-action);
+  }
+
+  .error[hidden] {
+    display: none;
+  }
+</style>

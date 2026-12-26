@@ -1,0 +1,149 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:best-practices",
+    ":semanticCommits",
+    "schedule:weekly"
+  ],
+  "timezone": "Europe/Berlin",
+  "minimumReleaseAge": "3 days",
+  "internalChecksFilter": "strict",
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "description": "Security PRs (ADR 0007); defaults already skip the schedule and minimumReleaseAge",
+    "labels": [
+      "security"
+    ]
+  },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "automerge": true
+  },
+  "packageRules": [
+    {
+      "description": "Dev tooling: minor/patch automerge once ci-ok is green",
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "matchCurrentVersion": "!/^0/",
+      "matchDepTypes": [
+        "devDependencies"
+      ],
+      "automerge": true
+    },
+    {
+      "description": "GitHub Actions: digests and minor/patch automerge",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest"
+      ],
+      "automerge": true
+    },
+    {
+      "description": "Majors wait two weeks and need a human",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "minimumReleaseAge": "14 days",
+      "automerge": false
+    },
+    {
+      "groupName": "vitest + cloudflare plugin",
+      "matchPackageNames": [
+        "vitest",
+        "@vitest/**",
+        "@cloudflare/vitest-plugin"
+      ]
+    },
+    {
+      "groupName": "astro",
+      "matchPackageNames": [
+        "astro",
+        "@astrojs/**"
+      ]
+    },
+    {
+      "groupName": "playwright",
+      "matchPackageNames": [
+        "@playwright/test",
+        "playwright",
+        "@axe-core/playwright"
+      ],
+      "description": "Playwright npm packages and the container image move together; the image arrives as @playwright/test through the custom manager (#124)"
+    },
+    {
+      "groupName": "python ci tools",
+      "matchDatasources": [
+        "pypi"
+      ]
+    },
+    {
+      "description": "Hold TypeScript at 6.0.x until @astrojs/check and typescript-eslint support 7 (docs/reference.md); lift both together in their own issue",
+      "matchPackageNames": [
+        "typescript"
+      ],
+      "allowedVersions": "<6.1.0"
+    },
+    {
+      "description": "Hold Node and @types/node at the major in .nvmrc; moving to a new major is its own issue that updates .nvmrc and this limit together",
+      "matchPackageNames": [
+        "node",
+        "@types/node"
+      ],
+      "allowedVersions": "<25.0.0"
+    },
+    {
+      "description": "Playwright container image: no Docker updates; it follows @playwright/test through the custom manager, so release age and group are the same (#124)",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "mcr.microsoft.com/playwright"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "One weekly PR for all non-major updates (#135); last, so it overrides the groups above, which then apply to majors only. Automerges only if every update in it may",
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest",
+        "pin",
+        "pinDigest"
+      ],
+      "groupName": "non-major dependencies",
+      "groupSlug": "non-major"
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Python tools pinned in workflows as `pipx run --spec <pkg>==<version>`",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/[^/]+\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "pipx run --spec (?<depName>[A-Za-z0-9._-]+)==(?<currentValue>[^\\s]+)"
+      ],
+      "datasourceTemplate": "pypi"
+    },
+    {
+      "customType": "regex",
+      "description": "Playwright container image in workflows, versioned as npm @playwright/test (tag must equal it, #124); depType keeps the devDependencies automerge rule",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/[^/]+\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "mcr\\.microsoft\\.com/playwright:v(?<currentValue>\\d+\\.\\d+\\.\\d+)-noble"
+      ],
+      "datasourceTemplate": "npm",
+      "depNameTemplate": "@playwright/test",
+      "depTypeTemplate": "devDependencies"
+    }
+  ]
+}

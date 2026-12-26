@@ -1,0 +1,13 @@
+# Copied verbatim from the binding design; confirmed by the owner on 22 Dec 2026.
+# The design's note "Noch offen: …" is a note to the authors and is dropped (issue #48).
+# Reworded in the text review and approved by the owner (#205): heading.
+draft: false
+eyebrow: "Stimmen"
+heading: "Was andere über uns erzählen"
+quotes:
+  - text: "„Mit flottem Bossa-Nova und einem Gläschen Wein — das Schwäbische Salonensemble unterhielt die Gäste vorzüglich.“"
+    source: "Ellwanger Zeitung"
+    detail: "24. Mai 2022 · Benefizkonzert Rotary Club Ellwangen"
+  - text: "„Das renommierte Ensemble … begleitet Sie auch während des Buffets mit eleganter Dinnermusik.“"
+    source: "Musikverein Gomaringen e. V."
+    detail: "Ankündigung zum Herbstball — seit 2021 jedes Jahr gebucht"
