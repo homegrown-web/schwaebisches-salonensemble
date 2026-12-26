@@ -6,6 +6,7 @@
 # Roles and their focus are split verbatim at the dash (#163).
 # The photo credit is copied verbatim from the former footer credit line (#176).
 # The owner approved the reworded last two sentences of the intro (#205).
+# The owner corrected the surname of the drummer (26 Dec 2026).
 draft: false
 eyebrow: "Das Ensemble"
 heading: "Wer bei Ihnen spielt"
@@ -32,7 +33,7 @@ members:
   - name: "Matthias Werner"
     role: "Kontrabass und E-Bass"
     focus: "Klassik, Jazz, Latin"
-  - name: "Achim Blech"
+  - name: "Achim Thanner"
     role: "Schlagzeug"
   - name: "Lena Thanner"
     role: "Violine"
