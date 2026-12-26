@@ -632,7 +632,7 @@ Der Name der Organisation muss vor Phase 0 feststehen; die Inhaltsfragen bis Pha
 **Inhalte vom Ensemble (im Entwurf mit \* markiert)**
 
 - [ ] Besetzungsauswahl an acht Mitglieder anpassen: Die Auswahl endet beim Sextett (Faktenband nennt „2–8“, #148).
-- [ ] Porträts und Kurzbeschreibungen für Achim Blech (Schlagzeug) und Lena Thanner (Violine); prüfen, ob ein neues Gruppenfoto nötig ist.
+- [ ] Porträts und Kurzbeschreibungen für Achim Thanner (Schlagzeug) und Lena Thanner (Violine); prüfen, ob ein neues Gruppenfoto nötig ist.
 - [x] Honorar bestätigt: Preise nur noch in der Checkliste, Anlässe als Beispiele (#157).
 - [x] Stornoregel „bis vier Wochen vorher kostenfrei“ bestätigt (#148).
 - [x] Bildrechte für die Fotos von michaelsetz.com und die Ballfotos des Musikvereins Gomaringen liegen dem Inhaber schriftlich vor (22.12.2026, #197).

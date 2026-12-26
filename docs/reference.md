@@ -457,7 +457,7 @@ Run in a Claude Code session on `origin/dev` (the steps the owner tested on
   field the endpoint ignores for any other occasion. The parameter name is German
   because URLs follow the locale; a second locale needs its own name.
 - Person has an optional `website` field (two members link to own sites).
-- Eight members; Achim Blech (drums) and Lena Thanner (violin) are new. The
+- Eight members; Achim Thanner (drums) and Lena Thanner (violin) are new. The
   design still says "2–6 Musiker:innen" and the line-up choice ends at
   "Sextett" — ask before changing either.
 - Items marked `*` in the design are unconfirmed. Keep the marker.
