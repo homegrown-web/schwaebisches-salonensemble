@@ -10,6 +10,8 @@
 # descriptions of Firmenfeier, Konzert and Gala-Dinner, and the tangos at the
 # Privatfeier.
 # The owner set the order of the cards (#207).
+# The owner moved Firmenfeier to the first place and shortened its description
+# (26 Dec 2026).
 draft: false
 eyebrow: "Anlässe, Ablauf, Honorar"
 heading: "Ein Ensemble trägt den ganzen Abend — ohne Bandwechsel"
@@ -17,6 +19,13 @@ heading: "Ein Ensemble trägt den ganzen Abend — ohne Bandwechsel"
 intro: "Bei uns lohnt es sich, genau hinzuhören: Zwischen zwei Werken tauschen wir die Stimmen, eine:r von uns spielt solo, während das Ensemble begleitet, Jazzsoli entstehen aus dem Moment. Und mit einem Mal beginnt der Pianist beim Spielen zu singen!"
 footnote: "Anfahrt in Süddeutschland und Aufbau sind im Honorar enthalten."
 occasions:
+  - slug: firmenfeier
+    kind: "Firmenfeier"
+    title: "Jubiläum und Mitarbeiterfest"
+    description: "Vom ruhigen Empfang bis zur vollen Tanzfläche, auf Wunsch mit Schlagzeug oder Saxophon."
+    lineUp: "Sextett, erweiterbar"
+    duration: "3 × 45 Min"
+    action: "Firmenfeier anfragen"
   - slug: privatfeier
     kind: "Privatfeier"
     title: "Runder Geburtstag, Jubiläum, Empfang"
@@ -31,13 +40,6 @@ occasions:
     lineUp: "Duo bis Quintett"
     duration: "3 × 45 Min"
     action: "Hochzeit anfragen"
-  - slug: firmenfeier
-    kind: "Firmenfeier"
-    title: "Jubiläum und Mitarbeiterfest"
-    description: "Vom ruhigen Empfang bis zur vollen Tanzfläche, auf Wunsch mit Saxophon, Trompete und Schlagzeug. Auch in großen Hallen."
-    lineUp: "Sextett, erweiterbar"
-    duration: "3 × 45 Min"
-    action: "Firmenfeier anfragen"
   - slug: konzert
     kind: "Konzert"
     title: "Matinee und Benefizkonzert"
