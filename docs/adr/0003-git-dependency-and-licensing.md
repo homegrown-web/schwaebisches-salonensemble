@@ -1,6 +1,6 @@
 # ADR 0003: Core as git dependency, MIT with REUSE, private start
 
-Status: accepted, 2026-12-11
+Status: accepted, 2026-12-11; point 2 superseded by ADR 0012
 
 ## Context
 
