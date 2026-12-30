@@ -1,6 +1,7 @@
 # ADR 0004: The core serves small websites, not only artists
 
-Status: accepted, 2026-12-13
+Status: accepted, 2026-12-13; "core" now means the site template, and modules
+are built in the first site that needs them (ADR 0012, point 3)
 
 ## Context
 

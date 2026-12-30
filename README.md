@@ -7,9 +7,9 @@ cookies, without a database. Texts come from the ensemble and go in
 verbatim through a pull request, so content changes take the same checked
 path as code. The site has no CMS (ADR 0008).
 
-The repository also holds `packages/core`, the shared technology for other
-small websites (artists, local businesses) that will move to its own
-repository once this site is live (ADR 0004).
+Other small websites (artists, local businesses) will be generated from a
+template taken from this repository (ADR 0004, ADR 0012). `packages/core` is a
+leftover of an earlier plan and goes when this site joins the template.
 
 **Status:** phase 2 of [the plan](docs/plan.md) — building the home page from
 the binding design. Not deployed yet; deployments start in phase 3.
@@ -43,7 +43,7 @@ Locally Playwright uses Chromium; set `PW_WEBKIT=1` to add WebKit as CI does.
 
 ```
 site/            the Salonensemble site: pages, components, styles, content, Worker
-packages/core/   shared technology only (no design, fonts or content)
+packages/core/   one shared type; to be removed (ADR 0012)
 design/          design exports and handoff bundles — reference, never imported by code
 docs/            plan (German), reference facts, ADRs, setup steps, glossary
 scripts/         CI helpers (licences, budgets) and the Claude Code command guard

@@ -1,6 +1,7 @@
 # 0011 — Short path from a finished design to code
 
-- Status: accepted
+- Status: accepted ("core" now means the shared technology in the site
+  template: 0012)
 - Date: 2026-12-22
 - Refines: 0010 (proportionate workflow)
 

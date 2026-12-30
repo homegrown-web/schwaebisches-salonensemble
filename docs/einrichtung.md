@@ -116,8 +116,8 @@ sonst schützt das Ruleset nicht gegen Pushes aus einer Claude-Session.
 
 Diese Seite hat kein CMS (ADR 0008). Seiten mit CMS brauchen zusätzlich das
 Team `redaktion` mit Bypass auf dem `dev`-Ruleset, eine OAuth-App und
-`AUTO_PROMOTE_CONTENT`; diese Schritte kommen mit Julias Seite in die Vorlage
-(#38).
+`AUTO_PROMOTE_CONTENT`; diese Schritte entstehen mit Julias Seite in ihrem Repo
+(#38, ADR 0012).
 
 Hinweis: Wer die Historie des privaten Repos nicht veröffentlichen will, legt
 stattdessen ein neues öffentliches Repo an und überträgt einen Squash-Stand.
@@ -157,19 +157,22 @@ Für dieses Projekt nicht nötig, solange gitleaks grün ist.
    Fehlen sie, landet jede Anfrage auf der Fehlerseite. Turnstile ist
    vorerst nicht vorgesehen (#54).
 
-## 3. Core-Repo `homegrown-web/core` (erst Phase 5)
+## 3. Vorlagen-Repo `homegrown-web/site-template` (Phase 5)
 
-Bis dahin liegt der Core als `packages/core` im Salonensemble-Repo
-(`workspace:*`). Kein npm-Konto nötig.
+Aus diesem Repo entstehen neue Seiten, und seine Änderungen kommen als PR in
+die Seiten (ADR 0012). Kein npm-Konto nötig.
 
-1. Repo `core` **öffentlich** anlegen (Code ist MIT), dieselben Rulesets wie
-   oben inklusive `tags`.
-2. Der Release-Workflow baut `dist` und legt es nur im Tag `vX.Y.Z` ab;
-   `main` bleibt ohne Build-Artefakte.
-3. Sites binden ein mit
-   `"@homegrown-web/core": "github:homegrown-web/core#semver:^1.0.0"`.
-   Renovate erkennt neue Tags und öffnet PRs.
-4. npm bleibt eine spätere Option, falls Fremde den Core nutzen wollen.
+1. Repo `site-template` **öffentlich** anlegen (Code ist MIT), mit `main` als
+   einzigem Branch. Es deployt nichts, also gibt es weder `dev` noch Secrets
+   noch Environments. Zwei Rulesets ohne Bypass:
+   - `main`: PR erforderlich (0 Approvals), Status-Check nur `ci-ok`, kein
+     Force-Push, kein Löschen. **Nicht** `dev-verified`: Diesen Status setzt
+     nur ein Deployment der Dev-Site, er käme hier nie an.
+   - `tags` wie oben.
+2. Renovate-App auch für dieses Repo und jede neue Seite freigeben.
+3. Neue Seite erzeugen, Fragen beantworten, als neues Repo pushen, dann
+   Abschnitt 1 und 2 für diese Seite:
+   `pipx run --spec copier==<version> copier copy gh:homegrown-web/site-template <ordner>`
 
 ## 4. Claude Code (dein Rechner)
 

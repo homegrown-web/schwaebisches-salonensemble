@@ -1,6 +1,7 @@
 # ADR 0007: Licence allow-list from the Blue Oak list; vulnerabilities through Renovate
 
-Status: accepted, 2026-12-14
+Status: accepted, 2026-12-14; "core" in point 10 now means the site template
+(ADR 0012)
 
 ## Context
 

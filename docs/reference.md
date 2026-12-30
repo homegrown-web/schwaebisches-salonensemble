@@ -21,9 +21,9 @@ CLAUDE.md holds only the rules. This file holds the facts.
 | Analytics | No Web Analytics, no measuring tool of our own (#161); Cloudflare itself stores single page views with IP address for about 31 days, visible in the dashboard under Observability even with invocation logs off; the privacy policy says so and commits us to use them only to detect errors and attacks. Cloudflare also uses part of the technical data ("Network Data") for its own purposes: detecting threats across its network and improving its services (#231). No cookies, no consent banner |
 | Logs | Workers Logs on for console output (errors); invocation logs off, as they store request headers incl. `cf-connecting-ip` (#161). `env.dev` inherits `observability` |
 | Packages | pnpm (version in `packageManager`), Node in `.nvmrc`; `minimumReleaseAge`, `allowBuilds` allow-list |
-| Updates | Renovate, weekly (Monday before 4 am), `minimumReleaseAge` 3 days; all minor, patch and digest updates in one PR, which automerges only when every update in it may (dev tooling, Actions); majors and security PRs separate (#135). Holds in `.github/renovate.json`: TypeScript at 6.0.x (see Types), Node and `@types/node` at the major in `.nvmrc`; lifting a hold is its own issue. Vulnerabilities (ADR 0007): Renovate opens security PRs from OSV and GitHub alerts at once, labelled `security`; pnpm's own `minimumReleaseAge` (3 days, `pnpm-workspace.yaml`) can still hold a fix back for up to 3 days; for an urgent one the owner adds the package to `minimumReleaseAgeExclude` by hand. Dependabot alerts: the owner switches them on in the repository settings (stage B, `docs/einrichtung.md`), a manual step Claude does not take; no scheduled scan of our own until more than one site uses the core |
-| Core package | `packages/core` with `workspace:*` until phase 5; then its own repo `homegrown-web/core`, consumed as git dependency `github:homegrown-web/core#semver:^1.0.0`. The release workflow builds `dist` into each `v*` tag; a tag ruleset forbids moving or deleting tags. Changesets for versions and changelog. npm stays optional |
-| Licensing | Code MIT; content, photos, audio, design `LicenseRef-AllRightsReserved`; fonts OFL-1.1 (site only, never in the core); REUSE 3.x via `REUSE.toml`; dependency licence allow-list in `scripts/allowed-licenses.json`, sourced from the Blue Oak Council list (ADR 0007) and read by `scripts/check-licenses.mjs`. **Dependency rule:** whatever ends up in `dist/` or in the Worker bundle (fonts, client JS, Worker runtime libraries) is a `dependency` and so passes the licence check (`pnpm -r licenses list --prod`); pure build and test tools are `devDependencies` |
+| Updates | Renovate, weekly (Monday before 4 am), `minimumReleaseAge` 3 days; all minor, patch and digest updates in one PR, which automerges only when every update in it may (dev tooling, Actions); majors and security PRs separate (#135). Holds in `.github/renovate.json`: TypeScript at 6.0.x (see Types), Node and `@types/node` at the major in `.nvmrc`; lifting a hold is its own issue. Vulnerabilities (ADR 0007): Renovate opens security PRs from OSV and GitHub alerts at once, labelled `security`; pnpm's own `minimumReleaseAge` (3 days, `pnpm-workspace.yaml`) can still hold a fix back for up to 3 days; for an urgent one the owner adds the package to `minimumReleaseAgeExclude` by hand. Dependabot alerts: the owner switches them on in the repository settings (stage B, `docs/einrichtung.md`), a manual step Claude does not take; no scheduled scan of our own until more than one site uses the template |
+| Shared technology | Template repository `homegrown-web/site-template` (phase 5, ADR 0012): Copier generates a site and merges later template versions into it, one pull request per version. No shared package. Until this site joins the template (phase 7), `packages/core` stays as it is (`workspace:*`, only the type `SiteConfig`) and gets nothing new |
+| Licensing | Code MIT; content, photos, audio, design `LicenseRef-AllRightsReserved`; fonts OFL-1.1 (site only, never in the template); REUSE 3.x via `REUSE.toml`; dependency licence allow-list in `scripts/allowed-licenses.json`, sourced from the Blue Oak Council list (ADR 0007) and read by `scripts/check-licenses.mjs`. **Dependency rule:** whatever ends up in `dist/` or in the Worker bundle (fonts, client JS, Worker runtime libraries) is a `dependency` and so passes the licence check (`pnpm -r licenses list --prod`); pure build and test tools are `devDependencies` |
 | Repos | Organisation `homegrown-web` (ADR 0005). Private until the skeleton stands, public before phase 3 (see `docs/einrichtung.md`). Never put secrets in them |
 
 ## Branches and environments (ADR 0001)
@@ -46,7 +46,7 @@ CLAUDE.md holds only the rules. This file holds the facts.
 ```
 .claude/           agents, skills, hooks, settings (committed)
 .github/           workflows, renovate.json, PR template
-packages/core/     shared technology only
+packages/core/     one shared type; to be removed (ADR 0012)
 site/              Salonensemble site: components, styles, content, pages
 design/            design reference — read only, never imported by code
 docs/              plan.md, reference.md, adr/, GLOSSARY.md, einrichtung.md
@@ -60,12 +60,8 @@ Tests: unit tests (`*.test.ts`) next to the code, run in Node by
 `@a11y`. `site/wrangler.jsonc` stays plain JSON (no comments, no trailing
 commas) so tests can `JSON.parse` it.
 
-Core (`packages/core`) contains: content schemas (Zod) plus the matching
-Sveltia field definitions from one source; calendar module; media module; form
-handler; OAuth routes (sites with a CMS); SEO (meta, OG, sitemap, JSON-LD, `llms.txt`;
-until phase 5 in the site, `site/src/seo/`, without `llms.txt`); unstyled
-building blocks (two-click video, gallery/lightbox, audio player, form fields,
-event list); the reusable CI workflow. Package name `@homegrown-web/core`.
+`packages/core` holds only the type `SiteConfig` and gets nothing new; it goes
+when this site joins the template (ADR 0012).
 
 ## Design source (Salonensemble)
 
@@ -241,20 +237,23 @@ confirmation turns the flag to `false` (ADR 0006).
 Astro caches validated entries in `site/node_modules/.astro/`: to check a
 production build locally, delete that folder first. CI starts without it.
 
-## Phase 2: building blocks stay in the site
+## Shared building blocks (ADR 0012)
 
-Reusable blocks built in phase 2 (click-to-load video, audio list, form
-fields, …) live in `site/` and move to `packages/core` together in phase 5,
-when a second site uses them (owner, #49). Keep their behaviour separate from
-the site's styles so the move is mechanical.
+Helpers every site needs move to the site template in phase 5: the guards for
+placeholders and drafts, the contrast helper, page metadata, the click-to-load
+video, the security headers, the provider details and the link helper. This
+site keeps its copies until it joins the template. The enquiry form stays here
+until a second site needs it. Keep behaviour separate from the site's styles
+so that a move stays mechanical.
 
-## Scope of the core (ADR 0004)
+## Scope of the shared technology (ADR 0004, 0012)
 
 - Sites: artists (Salonensemble, Julia Werner) and other small,
   mostly-static sites (e.g. a local farm selling rapeseed oil).
-- Core modules: layout primitives, SEO/structured data, contact form, media,
-  calendar, gallery, press area; later products, opening hours, directions
-  (schema.org `LocalBusiness`, `Product`). Each module optional per site.
+- Into the template goes only what at least two sites use. Everything else is
+  built in the site that needs it: the enquiry form here; events, repertoire
+  and the CMS at Julia's; later products, opening hours, directions
+  (schema.org `LocalBusiness`, `Product`) with the first business site.
 - Out of scope: checkout, payment, stock, customer accounts. Sales =
   enquiry form or an external payment link / shop service.
 - Editors: only where content is maintained regularly (ADR 0008); then Sveltia
@@ -272,11 +271,10 @@ the site's styles so the move is mechanical.
   not exist in that locale; no machine fallback text.
 - Slugs are translated (`/ensemble/` ↔ `/en/ensemble/`, `/anfrage/` ↔
   `/en/enquiry/`); a translation key in front matter links the versions.
-- Core provides: locale-aware date, time and number formatting (`Intl`),
+- A site with several locales needs: locale-aware date, time and number formatting (`Intl`),
   `<html lang>`, `hreflang` alternates plus `x-default`, sitemap alternates,
-  a language switch that links to the translated page (or the locale home),
-  and default UI strings (de, en) for its blocks, overridable per site.
-- Until that core module exists, a site's UI strings live in
+  and a language switch that links to the translated page (or the locale home).
+- A site's UI strings live in
   `site/src/i18n/ui.ts`, typed so every locale has every string. They are
   UI microcopy (ADR 0006): development drafts, the maintainer approves,
   editors do not change them (on sites with a CMS, not in the CMS either).
@@ -314,7 +312,7 @@ Token contrast: each site has a unit test listing its text/background token
 pairs; ≥ 4.5:1 for body text, ≥ 3:1 for large text and UI borders.
 Decorative pairs are listed as such. Salonensemble:
 `site/src/styles/tokens.test.ts`, using the helper `site/tests/contrast.ts`
-(moves to the core in phase 5). Text on photos (`gold-on-photo`, `ivory` in
+(moves to the site template, ADR 0012). Text on photos (`gold-on-photo`, `ivory` in
 the hero) and the rgba shades of `text` are not token pairs; they stay with
 the manual check.
 
@@ -409,7 +407,7 @@ Borrow the patterns, not the code or the look:
   Its one PR holds the code and, in `design/<site>/<issue>-<slug>/`,
   screenshots of the final version and a short `HANDOFF.md`. The link itself
   never goes into the repo, an issue or a PR.
-- Larger designs (ADR, core API, built later or by someone else): Export →
+- Larger designs (ADR, shared technology, built later or by someone else): Export →
   "Hand off to Claude Code" → `/handoff` stores the bundle in the same
   folder → `/architect`. There, versions stay side by side (`v2/`, …).
 - Designs are input only, never copied into `site/`. All of `design/**` is
@@ -556,7 +554,7 @@ the Worker runs first and no redirect rule applies.
   every `*.workers.dev` host. The later `dev.` custom domain needs its own rule
   (#88). Written into `dist` after each build by `site/src/build/headers.ts`
   (#201). Cloudflare does not apply it to Worker responses (`/api/*`).
-- Form (`/api/enquiry`, schema and handler in `site/src/enquiry/` until the phase-5 move to the core): body at
+- Form (`/api/enquiry`, schema and handler in `site/src/enquiry/`): body at
   most 16 KiB (413, checked before parsing); 5 requests per 60 s per client IP
   (`ratelimits` binding, 429); honeypot field `homepage` and a minimum fill
   time of 3 s when the form sent the `started` stamp (both answer like a
@@ -590,8 +588,8 @@ the Worker runs first and no redirect rule applies.
 ## Quality gates (CI, required check `ci-ok`)
 
 `astro check`, lint, typecheck, unit tests + diff-cover (≥ 90 % changed lines
-in core, ≥ 80 % in the Worker), Worker contract tests, mutation tests on
-changed core files (non-blocking at first), build with size budget (mobile LCP
+in `packages/core`, ≥ 80 % in the Worker), Worker contract tests, mutation tests on
+changed files there (non-blocking), build with size budget (mobile LCP
 < 2.5 s, ≤ 30 KiB JS in total), rejects images over 5 MiB and any `.wav`/video file,
 Playwright, axe (`test:a11y`, WCAG 2.2 AA, see Accessibility), link check, release-source check, workflow lint (actionlint, zizmor) on PRs
 that touch `.github/**`, test lock on PRs into `dev`

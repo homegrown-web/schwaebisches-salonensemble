@@ -1,20 +1,20 @@
 <!-- This file is the source of the plan, including its diagrams (Mermaid). It started as an export of a Claude Docs draft on 13 Dec 2026; that draft is no longer maintained. -->
-# Plan: Kleine Webseiten auf gemeinsamem Core – Salonensemble, Julia Werner und weitere
+# Plan: Kleine Webseiten aus gemeinsamer Vorlage – Salonensemble, Julia Werner und weitere
 
 Dec 13, 2026 · @Matthias
 
-Die Seite des Schwäbischen Salonensembles wird als erste statische Astro-Seite auf Cloudflare gebaut, mit CI-Deployments und einem gemeinsamen Core, auf dem danach Julia Werners Seite und weitere kleine Seiten entstehen. Laufende Kosten:&#32;
+Die Seite des Schwäbischen Salonensembles wird als erste statische Astro-Seite auf Cloudflare gebaut, mit CI-Deployments. Aus ihr entsteht eine Vorlage, aus der danach Julia Werners Seite und weitere kleine Seiten erzeugt werden (ADR 0012). Laufende Kosten:&#32;
 
 ## Auf einen Blick
 
-Jede Seite ist ein eigenes Repo mit eigenem Design; die Technik kommt aus einem gemeinsamen Core. Die Seiten sind statisch, schnell, ohne Cookies und kommen ohne Datenbank aus.
+Jede Seite ist ein eigenes Repo mit eigenem Design; die gemeinsame Technik kommt aus einer Vorlage, deren Änderungen als PR nachkommen. Die Seiten sind statisch, schnell, ohne Cookies und kommen ohne Datenbank aus.
 
 | Bereich | Entscheidung |
 | --- | --- |
 | Framework | Astro 7, rein statischer Build, TypeScript strict, CSS Custom Properties, kein Tailwind |
 | Hosting | Cloudflare Workers mit Static Assets; Worker nur für das Formular und, wo es ein CMS gibt, für die CMS-Anmeldung |
 | Deployment | GitHub Actions mit Wrangler: geschützte Dev-Site aus `dev`, Produktion aus `main` nur nach bestandenen Tests |
-| Code-Struktur | Core `@homegrown-web/core` plus ein Repo je Seite; Core als Git-Abhängigkeit, kein npm |
+| Code-Struktur | ein Repo je Seite, erzeugt aus der Vorlage `homegrown-web/site-template`; Updates der Vorlage als PR (Copier, ADR 0012); kein gemeinsames Paket |
 | Inhalte | Dateien im Git; Sveltia CMS nur, wo Inhalte regelmäßig gepflegt werden (Julia), sonst per PR (ADR 0008); keine Content-API |
 | Texte | schreiben die Künstler:innen bzw. Inhaber selbst; Stilprofil in einem privaten Repo je Seite |
 | Sprachen | Deutsch unter `/`, weitere Sprachen unter `/en/` usw.; jede Seite darf einsprachig bleiben |
@@ -24,7 +24,7 @@ Jede Seite ist ein eigenes Repo mit eigenem Design; die Technik kommt aus einem 
 | Domain | Cloudflare Registrar, Inhaber ist die jeweilige Person oder Gruppe |
 | Kosten | nur Domains, rund 10 USD je .com und Jahr |
 
-Domain-Inhaber und Impressums-Verantwortlicher für das Ensemble ist Matthias Werner. Weitere Domains sind vorerst nicht geplant. Die Entscheidungen sind als ADR 0001 bis 0008 im Repo festgehalten.
+Domain-Inhaber und Impressums-Verantwortlicher für das Ensemble ist Matthias Werner. Weitere Domains sind vorerst nicht geplant. Die Entscheidungen sind als ADR in `docs/adr/` festgehalten.
 
 ## Design Salonensemble
 
@@ -80,13 +80,13 @@ Dazu Impressum und Datenschutz als eigene Seiten. Die Auswahlfelder sind echte R
 
 ## Architektur
 
-Alles Technische, was mehrere Seiten brauchen, steckt im Core; das Aussehen gehört der Seite. Eine neue Seite ist damit ein neues Repo mit eigenem Design, aber ohne neue Technik.
+Alles Technische, was mehrere Seiten brauchen, steckt in der Vorlage; das Aussehen gehört der Seite. Eine neue Seite ist damit ein neues Repo mit eigenem Design und vertrauter Technik. Geteilt wird vor allem die Arbeitsumgebung, weniger der Code der Seiten (ADR 0012).
 
-**Ein Core für die Technik, je Seite eigenes Design, Repo und Konto**
+**Eine Vorlage für die Technik, je Seite eigenes Design, Repo und Konto**
 
 ```mermaid
 flowchart TB
-  core["<b>Core @homegrown-web/core</b>, eingebunden per Git-Tag<br/>Schemas · Kalender · Medien · Formular · CMS-Login · Sprachen · CI-Vorlage"]
+  tpl["<b>Vorlage homegrown-web/site-template</b><br/>CI · Renovate · Skills und Agenten · Prüfskripte<br/>gemeinsame Helfer · Astro-Grundgerüst"]
 
   subgraph salon["Salonensemble"]
     direction TB
@@ -108,38 +108,35 @@ flowchart TB
   subgraph next["Weitere Seite (später)"]
     direction TB
     rn["<b>Repo weitere Seite</b><br/>z. B. Hof, aus der Vorlage"]
-    cn["<b>GitHub Actions</b><br/>dieselbe CI-Vorlage"]
+    cn["<b>GitHub Actions</b><br/>dieselben Workflows"]
     fn["<b>Cloudflare-Konto</b> (gehört den Inhabern)<br/>Static Assets, Domain<br/>Worker nur mit Formular"]
     rn -.-> cn -.-> fn
   end
 
-  core -- "Update-PR bei Core-Release" --> rs
-  core --> rj
-  core -.-> rn
+  tpl -- "erzeugt das Repo, danach Update-PRs" --> rj
+  tpl -- "Update-PRs, erst nach dem Go-live" --> rs
+  tpl -.-> rn
 ```
 
 Ein CMS gibt es nur, wo Inhalte regelmäßig gepflegt werden, zunächst bei Julia (ADR 0008). Seine Änderungen laufen als Commit ins Repo und nehmen denselben Weg durch die Pipeline wie Code. Auf den anderen Seiten kommen Textänderungen als PR.
 
-**Core `@homegrown-web/core`** (nur Technik, MIT-Lizenz, ohne Schriften, Logos oder Fotos):
+**Vorlage `homegrown-web/site-template`** (öffentlich, nur Technik, MIT-Lizenz, ohne Schriften, Logos, Fotos und Texte einer Seite):
 
-- **Inhaltsschemas** in Zod und die passenden Sveltia-Felder aus derselben Quelle, damit Schema und CMS nicht auseinanderlaufen. Die Schemas sind der Vertrag zwischen Redaktion, Core und Design.
-- **Layout-Bausteine ohne Aussehen:** Stack, Cluster, Grid, Sidebar.
-- **Fachbausteine ohne eigene Gestaltung:** Kontaktformular, Terminliste, Galerie mit Lightbox, Zwei-Klick-Video, Audio-Player, später Produktkarte und Öffnungszeiten. Sie liefern Struktur, Barrierefreiheit und Verhalten; Farben, Formen und Anordnung kommen von der Seite.
-- **Module, je Seite zuschaltbar:** Kalender (kommende und vergangene Termine, Jahresarchiv, iCal-Feed, `MusicEvent`), Medien (Galerie-Alben mit Bildrechten, Videos), Pressebereich, später Produkte, Öffnungszeiten und Anfahrt (`LocalBusiness`, `Product`).
-- **Mehrsprachigkeit:** Routing, `hreflang`, Formatierung je Sprache, Standardtexte der Bausteine auf Deutsch und Englisch.
-- **Auffindbarkeit:** Meta- und OG-Tags, Sitemap, `robots.txt`, JSON-LD, `llms.txt`.
-- **Site-Worker** mit höchstens zwei Routen: `/api/enquiry` (Formular) und, nur auf Seiten mit CMS, `/oauth/*` (CMS-Anmeldung). Eine Seite ohne Formular braucht keinen Worker. Seiteneffekte wie Mailversand, Speicher und Uhrzeit werden hineingereicht; das hält den Core testbar und Anbieter austauschbar.
-- **CI-Vorlage** als wiederverwendbarer GitHub-Workflow.
+- **Dateien der Vorlage**, die Updates bekommen und nur dort geändert werden: CI-Workflows, Renovate-Regeln, Skills, Agenten, Hooks und Rechte für Claude Code, Prüfskripte, allgemeine Regeln und Fakten.
+- **Gemeinsame Helfer**, ebenfalls mit Updates: Sperre für Platzhalter und Entwürfe, Kontrastprüfung, Metadaten (Meta- und OG-Tags, Sitemap, `robots.txt`, JSON-LD), Zwei-Klick-Video, Sicherheits-Header, Anbieterangaben, Links in Texten. Sie liefern Struktur, Barrierefreiheit und Verhalten; Farben, Formen und Anordnung kommen von der Seite.
+- **Startpunkte**, die einmal erzeugt werden und danach der Seite gehören: Astro-Grundgerüst, Tokens, `wrangler.jsonc`, Angaben zur Seite, Checkliste für die Einrichtung.
+- **Nicht in der Vorlage:** was nur eine Seite braucht. Das Anfrageformular bleibt beim Ensemble; Kalender, Repertoire und CMS entstehen in Julias Repo.
 
 **Site-Repo**, je Seite:
 
 - `site.config.ts`: Name, Domain, Sprachen, Kontakt, Social-Links, schema.org-Typ, aktive Module
-- `src/styles/`: Tokens in drei Ebenen (Rohwerte, Bedeutungen wie `--color-action`, Komponenten-Variablen); der Core kennt nur die Bedeutungs-Ebene. Reihenfolge per `@layer`: reset, tokens, core, site, utilities
+- `src/styles/`: Tokens in drei Ebenen (Rohwerte, Bedeutungen wie `--color-action`, Komponenten-Variablen); gemeinsame Helfer kennen nur die Bedeutungs-Ebene
 - `src/components/` und `src/pages/`: eigene Abschnitte und Seiten, dazu Impressum und Datenschutz
 - `src/content/`: alle Inhalte, je Sammlung und Sprache ein Ordner
-- `public/admin/`, nur auf Seiten mit CMS: Sveltia CMS, Konfiguration aus dem Core erzeugt
+- `public/admin/`, nur auf Seiten mit CMS: Sveltia CMS, Konfiguration aus den Zod-Schemas erzeugt, damit Schema und CMS nicht auseinanderlaufen
 - `design/`: der erste Entwurf (historisch) und Handoff-Pakete aus Claude Design
-- `wrangler.jsonc`, Weiterleitungen, ein kurzer Workflow, der die CI-Vorlage aufruft, und `CLAUDE.md`
+- `worker/`, höchstens zwei Routen: `/api/enquiry` (Formular) und, nur auf Seiten mit CMS, `/oauth/*` (CMS-Anmeldung). Eine Seite ohne beides braucht keinen Worker. Seiteneffekte wie Mailversand, Speicher und Uhrzeit werden hineingereicht; das hält den Code testbar und Anbieter austauschbar.
+- `wrangler.jsonc`, Weiterleitungen, `CLAUDE.md`, die Dateien der Vorlage und `.copier-answers.yml` mit ihrer Version
 
 **Inhaltstypen**
 
@@ -159,9 +156,9 @@ Ein CMS gibt es nur, wo Inhalte regelmäßig gepflegt werden, zunächst bei Juli
 
 **Regeln**
 
-- Logik, die zwei Seiten brauchen, wandert in den Core. Gestaltung bleibt in der Seite, auch wenn sie sich ähnelt. Der Core bringt Bausteine, aber keine fertigen Abschnitte, solange die Seiten sehr verschieden sind.
-- Abstrahiert wird erst bei zwei echten Anwendungsfällen. Der Core entsteht deshalb als `packages/core` im Salonensemble-Repo und zieht in Phase 5 als Version 1.0 in das Repo `homegrown-web/core` um.
-- Danach binden die Seiten ihn als Git-Abhängigkeit ein (`github:homegrown-web/core#semver:^1.0.0`). Versionen und Changelog über Changesets; das gebaute Paket steht nur im unveränderlichen Release-Tag. Renovate öffnet bei jedem Release einen Update-PR.
+- Was zwei Seiten wirklich brauchen, wandert in die Vorlage, vorher nichts. Gestaltung bleibt in der Seite, auch wenn sie sich ähnelt.
+- Was nur eine Seite braucht, entsteht in ihrem Repo, Logik und Gestaltung getrennt. So lässt es sich später in die Vorlage übernehmen.
+- Dateien der Vorlage werden nur in der Vorlage geändert. Jede neue Version kommt als eigener PR in die Seiten und wird nie automatisch gemergt, weil sie Schutzregeln ändern kann.
 - Ein Repo je Seite, weil GitHub Schreibrechte nur pro Repo vergibt: So bearbeitet das Ensemble nicht versehentlich Julias Seite, und jede Seite lässt sich ihren Inhabern übergeben.
 - Bewusst nicht: Content-API oder Headless-CMS mit Server, Backend for Frontend, Server-Rendering pro Anfrage, Micro-Frontends, State-Management.
 
@@ -175,7 +172,7 @@ Jede Seite kann mehrsprachig werden, ohne dass sich Aufbau oder Code ändern. Ba
 - Adressen werden übersetzt, etwa `/anfrage/` und `/en/enquiry/`; ein Schlüssel im Inhalt verbindet die Fassungen.
 - Inhalte liegen je Sammlung und Sprache in eigenen Ordnern; auf Seiten mit CMS pflegt Sveltia sie nebeneinander. Fehlt eine Übersetzung, gibt es die Seite in dieser Sprache nicht. Es gibt keine automatischen Ersatztexte.
 - Komponenten enthalten keine Texte. Besuchertexte kommen aus den Inhalten oder den UI-Texten der Seite.
-- Der Core setzt `lang`, `hreflang` mit `x-default`, Sitemap-Verweise und Datums- und Zahlenformate je Sprache. Der Sprachumschalter führt zur übersetzten Seite oder zur Startseite der Sprache.
+- Jede Seite setzt `lang`, `hreflang` mit `x-default`, Sitemap-Verweise und Datums- und Zahlenformate je Sprache. Der Sprachumschalter führt zur übersetzten Seite oder zur Startseite der Sprache.
 - Nicht vorgesehen: Schrift von rechts nach links, eigene Domains je Sprache, Übersetzungswerkzeuge.
 
 **Barrierefreiheit**
@@ -240,7 +237,7 @@ In Stufe A kostet GitHub nichts, begrenzt Actions aber auf 12 USD Rechenzeit im 
 
 | Auslöser | Schritte | Ergebnis |
 | --- | --- | --- |
-| Pull Request nach `dev` | Compliance (REUSE, Lizenzen, gitleaks), statische Prüfungen, Unit-Tests mit Changed-Lines-Coverage, Worker-Tests, Mutationstests auf geänderten Core-Dateien, Build mit Budgets, Playwright, axe (`test:a11y`) | `ci-ok`, Squash-Merge möglich |
+| Pull Request nach `dev` | Compliance (REUSE, Lizenzen, gitleaks), statische Prüfungen, Unit-Tests mit Changed-Lines-Coverage, Worker-Tests, Mutationstests auf geänderten Dateien in `packages/core`, Build mit Budgets, Playwright, axe (`test:a11y`) | `ci-ok`, Squash-Merge möglich |
 | Push auf `dev` (Merge oder CMS) | Inhaltswächter (nur Seiten mit CMS), alle Prüfungen, Deploy der Dev-Site, Playwright und Header-Prüfung gegen die Dev-Site | Status `dev-verified` |
 | Pull Request `dev` → `main` | Quelle muss `dev` sein; Pflicht `ci-ok` und `dev-verified` | Merge-Commit möglich |
 | Push auf `main` | Build, Deploy, Rauchtest gegen die Produktion | live; bei Fehler ein Issue |
@@ -343,7 +340,7 @@ Texte schreiben und veröffentlichen die Künstler:innen bzw. Inhaber selbst, me
 | Werkzeuge | ein KI-Werkzeug ihrer Wahl, das eigene Stilprofil; Sveltia CMS nur auf Seiten mit CMS | Claude Code, GitHub, Cloudflare |
 | Veröffentlicht über | Seiten mit CMS (Julia): CMS, reine Inhaltsänderungen gehen nach den Prüfungen automatisch live. Seiten ohne CMS (Ensemble, Hof): Texte an die Entwicklung, die sie wörtlich per PR einträgt | Release-PR `dev` → `main` |
 
-- **Stilprofil:** Je Seite ein privates Repo `homegrown-web/<seite>-editorial` mit `voice.md` und dem Ordner `examples/`. Schlichtes Markdown, mit jedem KI-Werkzeug nutzbar. Die Vorlage nennt Tonfall, Zielgruppen, Begriffe, feste Fakten, verbotene KI-Floskeln und Formate für Website, Instagram und Mail.
+- **Stilprofil:** Je Seite ein privates Repo `homegrown-web/<seite>-editorial` mit `voice.md` und dem Ordner `examples/`. Schlichtes Markdown, mit jedem KI-Werkzeug nutzbar. Der Ausgangspunkt `docs/templates/voice.md` nennt Tonfall, Zielgruppen, Begriffe, feste Fakten, verbotene KI-Floskeln und Formate für Website, Instagram und Mail.
 - Ein Repo je Seite, damit Autor:innen nur ihr eigenes Profil sehen. Private Repos ohne CI kosten nichts.
 - Autor:innen bearbeiten ihr Profil im GitHub-Editor im Browser oder legen es in Claude in ein eigenes Projekt.
 - Keine personenbezogenen Daten in Stilprofilen: keine Empfängerlisten, Kontakte oder Honorare.
@@ -387,8 +384,8 @@ Das Repo ist die Quelle des Designsystems. Claude Design arbeitet mit einer Kopi
 
 **Tests nur für neuen Code**
 
-- Kein Ziel für die Gesamtabdeckung. Gemessen wird, was ein PR ändert: mindestens 90 % der geänderten Zeilen im Core, 80 % im Worker.
-- Mutationstests mit StrykerJS nur auf geänderten Core-Dateien; erst als Hinweis, ab Phase 5 blockierend.
+- Kein Ziel für die Gesamtabdeckung. Gemessen wird, was ein PR ändert: mindestens 90 % der geänderten Zeilen in `packages/core`, 80 % im Worker.
+- Mutationstests mit StrykerJS nur auf geänderten Dateien in `packages/core`, als Hinweis. Ob sie künftig die gemeinsamen Helfer prüfen oder entfallen, klärt Phase 5.
 - Property-Tests mit fast-check für Schemas und Kalender, Vertragstests für Worker-Routen in der echten Workers-Laufzeit, Playwright und axe für alle Seiten. Snapshots nur für die erzeugte CMS-Konfiguration, wo es eine gibt.
 - Gegen abgeschwächte Tests ([Kent Beck](https://newsletter.kentbeck.com/p/genie-wants-to-leap)) helfen Rollentrennung, Testsperre, Mutationstests und ein Review, das abgeschwächte Assertions blockiert.
 
@@ -416,10 +413,11 @@ Die Studien nutzen andere Modelle und meist Benchmark-Aufgaben; sie zeigen Richt
 | --- | --- |
 | 0001 | Branches `dev` und `main`, geschützte Dev-Site |
 | 0002 | Agentenstruktur |
-| 0003 | Core als Git-Abhängigkeit, MIT mit REUSE, privater Start |
-| 0004 | Core für kleine Webseiten allgemein |
+| 0003 | MIT mit REUSE, privater Start; Core als Git-Abhängigkeit (ersetzt durch 0012) |
+| 0004 | gemeinsame Technik für kleine Webseiten allgemein |
 | 0005 | englische Namen, Mehrsprachigkeit, Barrierefreiheit |
 | 0006 | Autor:innen schreiben, Entwicklung baut |
+| 0012 | Vorlage mit Updates statt Core-Paket |
 
 Das Paket `Salonensemble-Dev-Setup.zip` enthält `CLAUDE.md` (nur Regeln), `docs/reference.md` (Fakten), `.claude/` mit Agents, Skills und Hooks, `.github/` mit Workflows, `docs/adr/`, `docs/einrichtung.md`, Vorlagen, `REUSE.toml` und `LICENSES/`.
 
@@ -441,7 +439,7 @@ Die Architektur ist robust: kein Server, keine Datenbank, kein Login für Besuch
 | --- | --- |
 | Übernahme eines Kontos (GitHub, Cloudflare, Registrar) | Passkeys für alle Admins, je Konto zwei Inhaber, Transfersperre, API-Tokens mit minimalen Rechten und Ablaufdatum |
 | Manipulierte Pakete in der Lieferkette | Lockfile, neue Versionen erst nach drei Tagen (Renovate und pnpm `minimumReleaseAge`), Installationsskripte nur per Freigabeliste, Actions auf Commit-Hash, minimale `permissions`, actionlint und zizmor |
-| Manipulierte Core-Version | kein npm-Konto und kein Token; Seiten binden den Core per Git-Tag ein, ein Tag-Ruleset verbietet Verschieben und Löschen |
+| Manipulierte Version der Vorlage | Änderungen nur per PR mit grüner CI, Tags lassen sich nicht verschieben oder löschen; Updates nur als PR, den ein Mensch prüft; die Vorlage führt beim Erzeugen und Aktualisieren keinen eigenen Code aus |
 | Secrets im öffentlichen Repo | nie Secrets im Repo; gitleaks prüft die ganze Historie, bevor ein Repo öffentlich wird; danach Secret Scanning mit Push Protection |
 | Schadcode über CMS-Inhalte | Astro maskiert Ausgaben, kein rohes HTML in Markdown, strenge Content-Security-Policy |
 | Missbrauch des Formulars | Honigtopf, Mindest-Ausfüllzeit, Größenlimit, Drosselung, nur verifizierte Empfänger, Eingaben nur im Mailtext, Dev-Site sendet nur an den Betreuer |
@@ -454,7 +452,7 @@ Die Architektur ist robust: kein Server, keine Datenbank, kein Login für Besuch
 **Lizenzen**
 
 - Code steht unter MIT. Inhalte, Fotos, Audio und Design sind als `LicenseRef-AllRightsReserved` markiert.
-- Jede Datei ist über `REUSE.toml` erfasst; Core-Quelldateien tragen zusätzlich SPDX-Header. Die CI prüft mit `reuse lint`.
+- Jede Datei ist über `REUSE.toml` erfasst; Quelldateien, die in andere Repos kopiert werden, sollen zusätzlich SPDX-Header tragen (Phase 5). Die CI prüft mit `reuse lint`.
 - Abhängigkeiten werden gegen eine Positivliste geprüft (MIT, ISC, BSD, Apache-2.0 und ähnliche); Ausnahmen nur mit Begründung.
 - Vorlagen und Muster aus fremden Projekten wie dem KERN UX-Standard werden als Idee übernommen, Code nur nach Lizenzprüfung.
 
@@ -480,7 +478,7 @@ Ein ISMS oder eine Zertifizierung ist für diese Größe unverhältnismäßig.
 
 ## Julia Werner
 
-Julias Seite bekommt ein eigenes Design und nutzt vom Core vor allem Kalender, Medien, Pressebereich und Formular. Gebaut wird sie, wenn der Core als Version 1.0 steht.
+Julias Seite bekommt ein eigenes Design. Ihr Repo wird aus der Vorlage erzeugt; Kalender, Repertoire und CMS entstehen dort. Gebaut wird sie, sobald die Vorlage steht; auf den Go-live des Ensembles muss sie nicht warten.
 
 **Vorgehen**
 
@@ -528,22 +526,22 @@ Längere Mitschnitte über YouTube, kurze Ausschnitte aus R2. Vor jeder Veröffe
 
 ## Weitere Seiten
 
-Der Core eignet sich für jede kleine, überwiegend statische Seite, etwa einen Hof, der Speise-Rapsöl presst und verkauft (ADR 0004). Neue Technik braucht so eine Seite kaum, wohl aber klare Absprachen.
+Die Vorlage eignet sich für jede kleine, überwiegend statische Seite, etwa einen Hof, der Speise-Rapsöl presst und verkauft (ADR 0004). Neue Technik braucht so eine Seite kaum, wohl aber klare Absprachen.
 
-- **Module:** Produkte, Öffnungszeiten und Anfahrt mit `LocalBusiness`- und `Product`-Daten; alles andere wie bei den Künstlerseiten.
-- **Kein Shop im Core:** Verkauft wird über eine Bestellanfrage per Formular oder einen externen Zahlungslink bzw. Shop-Dienst. Pflichten beim Online-Verkauf von Lebensmitteln (Pflichtangaben, Widerruf, Verpackungsregister) bleiben beim Inhaber und dem Shop-Dienst und werden im Einzelfall geprüft.
+- **Module:** Produkte, Öffnungszeiten und Anfahrt mit `LocalBusiness`- und `Product`-Daten entstehen mit der ersten Seite, die sie braucht; alles andere wie bei den Künstlerseiten.
+- **Kein Shop:** Verkauft wird über eine Bestellanfrage per Formular oder einen externen Zahlungslink bzw. Shop-Dienst. Pflichten beim Online-Verkauf von Lebensmitteln (Pflichtangaben, Widerruf, Verpackungsregister) bleiben beim Inhaber und dem Shop-Dienst und werden im Einzelfall geprüft.
 - **Redaktion:** zunächst statisch ohne CMS (ADR 0008). Erst wenn der Inhaber regelmäßig pflegt: Sveltia mit GitHub-Konto oder Pages CMS mit E-Mail-Einladung, je nachdem, was er annimmt.
 - **Pflege:** Seiten für Dritte gehen nur mit schriftlicher Pflegevereinbarung online: wer aktualisiert, wie schnell, zu welchen Kosten, wie lange.
 - **Ausstiegsweg:** Domain und Cloudflare-Konto laufen auf den Inhaber; ein Übergabedokument und ein Inhaltsexport liegen bereit.
 - Wer online verkaufen will oder die Seite ohne Betreuer weiterführen muss, ist mit einem Baukasten oft besser bedient. Das wird vor dem Start offen besprochen.
 
-Eine neue Seite entsteht aus dem Vorlagen-Repo: `site.config.ts` und Tokens füllen, Cloudflare-Konto und, nur mit CMS, die OAuth-App anlegen, Secrets im GitHub-Environment setzen, Domain verbinden. Die Schritte stehen als Checkliste in der Vorlage.
+Eine neue Seite entsteht aus der Vorlage: `copier copy` fragt die Angaben zur Seite ab, danach `site.config.ts` und Tokens füllen, Cloudflare-Konto und, nur mit CMS, die OAuth-App anlegen, Secrets im GitHub-Environment setzen, Domain verbinden. Die Schritte stehen als Checkliste in der Vorlage.
 
 ## Vorgehen in Phasen
 
-Erst das Salonensemble vollständig live bringen, dann den Core als Version 1.0 auslagern, dann Julia Werners Seite darauf bauen. Jede Phase endet mit einer prüfbaren Abnahme; die Rauten markieren die Schwellen, ohne die die nächste Phase nicht beginnt.
+Das Salonensemble geht live, ohne dass sich an seinem Code etwas für andere Seiten ändert. Unabhängig davon entstehen die Vorlage und daraus Julia Werners Seite; das Ensemble schließt sich der Vorlage erst nach seinem Go-live an. Jede Phase endet mit einer prüfbaren Abnahme; die Beschriftungen an den Pfeilen nennen die Schwellen, ohne die die nächste Phase nicht beginnt.
 
-**Erst das Ensemble live, dann Core 1.0, dann die zweite Seite**
+**Go-live des Ensembles und Julias Seite laufen unabhängig voneinander**
 
 ```mermaid
 flowchart LR
@@ -552,8 +550,10 @@ flowchart LR
     p0["Phase 0<br/><b>Klären</b>"] --> p1["Phase 1<br/><b>Fundament</b>"] --> p2["Phase 2<br/><b>Umsetzen</b>"] --> p3["Phase 3<br/><b>Qualität</b>"]
     p3 -- "Freigabe durch das Ensemble" --> p4["Phase 4<br/><b>Go-live</b>"]
   end
-  p4 -- "4–6 Wochen stabil live" --> p5["Phase 5<br/><b>Core 1.0</b>"]
-  p5 -- "Core 1.0 als Release-Tag" --> p6["Phase 6<br/><b>Zweite Seite</b><br/>Julia Werner"]
+  p2 --> p5["Phase 5<br/><b>Vorlage</b>"]
+  p5 -- "erste Version als Tag" --> p6["Phase 6<br/><b>Zweite Seite</b><br/>Julia Werner"]
+  p4 -- "4–6 Wochen stabil live" --> p7["Phase 7<br/><b>Ensemble anschließen</b>"]
+  p6 -- "Vorlage an Julias Seite erprobt" --> p7
 ```
 
 0. **Klären, sichern, einrichten**
@@ -580,22 +580,29 @@ flowchart LR
    - DNS-Schritte 1 bis 5, wöchentlicher Live-Check aktiv, Testanfrage.
    - Nach vier bis sechs Wochen: Domain-Transfer, dann WordPress.com kündigen.
    - Abnahme: Die Domain zeigt die neue Seite, alte URLs leiten um, Anfragen kommen an, die Search Console meldet keine Fehler.
-5. **Core 1.0**
-   - `packages/core` in das Repo `homegrown-web/core` mit Changesets und Release-Tags; Vorlagen-Repo für neue Seiten.
-   - Kalender-, Medien- und Pressemodul ergänzen; Mutationstests werden blockierend.
-   - Salonensemble auf die Git-Abhängigkeit umstellen.
-   - Abnahme: Die Salonensemble-Seite baut gegen Core 1.0 ohne sichtbaren Unterschied (Screenshot-Vergleich).
+5. **Vorlage** (unabhängig vom Go-live des Ensembles)
+   - Repo `homegrown-web/site-template` öffentlich anlegen, Rulesets nach `docs/einrichtung.md`.
+   - Dateien der Vorlage und Startpunkte aus dem Ensemble-Repo herauslösen, Seitennamen durch Fragen ersetzen, allgemeine Regeln von den Angaben zur Seite trennen. Am Code der Ensemble-Seite ändert sich dabei nichts.
+   - Eigener CI-Workflow für das Vorlagen-Repo: `ci-ok` ohne die Prüfung `release-source` (es gibt kein `dev`), Testsperre für PRs nach `main`.
+   - Update-Weg erproben: Renovate-App oder `copier update` von Hand. Dazu eine eigene Renovate-Regel, sonst landen Updates der Vorlage im wöchentlichen Sammel-PR.
+   - SPDX-Header in den gemeinsamen Helfern und Skripten ergänzen.
+   - Entscheiden, ob Mutationstests die gemeinsamen Helfer prüfen oder entfallen.
+   - Abnahme: Ein frisch erzeugtes Repo besteht `ci-ok`, und eine Änderung der Vorlage kommt dort als PR an.
 6. **Julia Werner**
-   - Vorgehen wie im Abschnitt Julia Werner: Wix-Seite auslesen, Briefing, Richtungen in Claude Design, Auswahl und Abnahme durch Julia, ihr Designsystem, Umsetzung, Pressebereich, nächtlicher Neubau, Domain-Umzug nach dem Muster aus Phase 4.
+   - Repo aus der Vorlage erzeugen, dann Vorgehen wie im Abschnitt Julia Werner: Wix-Seite auslesen, Briefing, Richtungen in Claude Design, Auswahl und Abnahme durch Julia, ihr Designsystem, Umsetzung, Pressebereich, nächtlicher Neubau, Domain-Umzug nach dem Muster aus Phase 4.
    - CMS (ADR 0008): Sveltia für Termine, Repertoire, Galerie und Texte, Anmeldung über OAuth, Team `redaktion`, Inhaltswächter und automatische Veröffentlichung; Redaktionshandbuch und 30 Minuten Einweisung.
    - Abnahme: wie Phase 2 bis 4; zusätzlich erscheinen Termine im Rich-Results-Test als `MusicEvent`, und Julia legt einen Termin vom Handy aus an.
+7. **Ensemble anschließen**
+   - Vier bis sechs Wochen nach dem Go-live, wenn die Vorlage an Julias Seite erprobt ist.
+   - Dateien der Vorlage übernehmen, `packages/core` entfernen (enthält nur den Typ `SiteConfig`).
+   - Abnahme: Die Seite baut ohne sichtbaren Unterschied (Screenshot-Vergleich), und ein Update der Vorlage kommt als PR an.
 
 ## Betrieb und Wartung
 
 Der laufende Aufwand besteht aus dem Durchsehen von Update-PRs und einer jährlichen Prüfung. Alles andere läuft automatisch oder fällt auf, bevor es Anfragen kostet.
 
 - **Updates:** Renovate bündelt wöchentlich und zielt auf `dev`. Patch- und Minor-Updates werden bei grüner CI automatisch gemergt, Major-Versionen (etwa Astro 8) von Hand. In die Produktion gehen sie mit dem nächsten Release.
-- **Core-Updates:** Änderung im Core, Changeset, Release-Tag; Renovate öffnet in jedem Site-Repo einen PR.
+- **Vorlagen-Updates:** Änderung in der Vorlage, neuer Tag; Renovate öffnet in jeder angeschlossenen Seite einen eigenen PR, den ein Mensch prüft. Geht das mit der Renovate-App nicht, läuft `copier update` von Hand.
 - **Überwachung:** wöchentlicher Live-Check; einmal im Monat eine echte Testanfrage mit „\[Test\]“ im Betreff, die ein Filter im Postfach einsortiert.
 - **Fehler:** Workers Logs für den Formular-Endpunkt, ohne Invocation Logs, denn die speichern Request-Header samt IP-Adresse. Wir zählen keine Besuche; Cloudflare speichert Aufrufe aber selbst, mit IP-Adresse und im Dashboard einsehbar (#231).
 - **Sicherung:** Git sichert alle Inhalte; das Repo wird wöchentlich gespiegelt. Originalfotos und Audio-Master liegen zusätzlich bei den Inhabern.
@@ -647,7 +654,9 @@ Der Name der Organisation muss vor Phase 0 feststehen; die Inhaltsfragen bis Pha
 - [ ] Wo die Videos liegen, wie viele es sind und welche gezeigt werden dürfen.
 - [ ] Pressefotos auswählen und mit den Fotograf:innen Nutzung und Bildnachweis klären.
 - [ ] URL-Schema und Sprachen: englische Wix-Pfade wie `/calendar` behalten oder auf deutsche Pfade mit Englisch unter `/en/` umstellen.
-- [ ] Richtigen Facebook-Link klären; der heutige zeigt auf einen Platzhalter der Vorlage.
+- [ ] Richtigen Facebook-Link klären; der heutige zeigt auf einen Platzhalter der Wix-Vorlage.
+- [ ] Formular, Galerie und Pressebereich: Der erste Entwurf enthält sie nicht. Bewusst weggelassen oder für später?
+- [ ] Terminarchiv nach Spielzeit (wie im ersten Entwurf) oder nach Kalenderjahr gliedern?
 
 ## Quellen
 
