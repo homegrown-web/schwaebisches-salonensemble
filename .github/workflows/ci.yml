@@ -211,7 +211,7 @@ jobs:
     # --with-deps` tends to hang on package downloads. Keep the tag equal to
     # @playwright/test in package.json (Renovate updates the tag as that package).
     container:
-      image: mcr.microsoft.com/playwright:v1.66.0-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
       options: --user 1001
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -383,7 +383,7 @@ jobs:
     # --with-deps` tends to hang on package downloads. Keep the tag equal to
     # @playwright/test in package.json (Renovate updates the tag as that package).
     container:
-      image: mcr.microsoft.com/playwright:v1.66.0-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
       options: --user 1001
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
