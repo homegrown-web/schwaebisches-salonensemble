@@ -3,24 +3,15 @@ import { resolve } from "node:path";
 import { expect, test } from "@playwright/test";
 import { fillProviderTokens, providerFrom } from "../src/build/provider";
 import { readEntry } from "../tests/content";
+import { removeAll } from "../tests/visible-text";
 
 // The e2e build is never production, so provider tokens hold the sample
 // values (#160). Files are read inside the test.
 const readDist = (file: string) =>
   readFileSync(resolve(import.meta.dirname, "../dist", file), "utf8");
 
-const stripTags = (html: string) => {
-  let previous: string;
-  let current = html;
-  do {
-    previous = current;
-    current = current.replace(/<[^>]*>/g, "");
-  } while (current !== previous);
-  return current;
-};
-
 const decode = (html: string) =>
-  stripTags(html)
+  removeAll(html, /<[^>]*>/g)
     .replace(/&quot;/g, '"')
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")

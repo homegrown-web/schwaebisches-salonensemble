@@ -9,9 +9,8 @@ import { removeAll } from "./visible-text";
  * protocol-relative URL) is kept.
  */
 export function stripComments(source: string): string {
-  return removeAll(source, /<!--[\s\S]*?-->/g)
-    .replace(/\/\*[\s\S]*?\*\//g, "")
-    .replace(/(^|[^:"'=`\\])\/\/[^\n]*/gm, "$1");
+  const code = removeAll(source, /<!--[\s\S]*?-->/g);
+  return removeAll(code, /\/\*[\s\S]*?\*\//g).replace(/(^|[^:"'=`\\])\/\/[^\n]*/gm, "$1");
 }
 
 /** The labels that occur in `source` outside its comments. */
