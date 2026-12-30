@@ -63,7 +63,9 @@ pull requests.
    tasks, migrations or extensions, so generating or updating a site runs no
    code from it.
 5. **Public and MIT**, with one branch, `main`: it deploys nothing, so it needs
-   no `dev`. Changes go through a pull request with `ci-ok`.
+   no `dev`. Changes go through a pull request with `ci-ok`, set by a workflow
+   of its own: the sites' `ci.yml` accepts pull requests into `main` only from
+   `dev` and checks the test lock only on `dev`.
 6. **Editorial repositories** (ADR 0006) are not part of the template: they
    are private, have other writers and hold two things, `voice.md` and
    `examples/`. `docs/templates/voice.md` remains their starting point.
@@ -90,6 +92,9 @@ pull requests.
   the core. They change in a follow-up with its own issue, because most of
   them are guardrail files (ADR 0010). Where they disagree with this ADR, this
   ADR holds.
+- Planned for the core, never built and no longer planned: layout primitives,
+  gallery with lightbox, `llms.txt`. A site that needs one gets it through an
+  issue of its own.
 - #62 (move building blocks to the core) no longer applies; #38 (CMS) moves to
   Julia's repository.
 

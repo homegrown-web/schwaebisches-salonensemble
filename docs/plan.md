@@ -384,8 +384,8 @@ Das Repo ist die Quelle des Designsystems. Claude Design arbeitet mit einer Kopi
 
 **Tests nur für neuen Code**
 
-- Kein Ziel für die Gesamtabdeckung. Gemessen wird, was ein PR ändert: mindestens 90 % der geänderten Zeilen im Core, 80 % im Worker.
-- Mutationstests mit StrykerJS nur auf geänderten Core-Dateien, als Hinweis. Ob sie künftig die gemeinsamen Helfer prüfen oder entfallen, klärt Phase 5.
+- Kein Ziel für die Gesamtabdeckung. Gemessen wird, was ein PR ändert: mindestens 90 % der geänderten Zeilen in `packages/core`, 80 % im Worker.
+- Mutationstests mit StrykerJS nur auf geänderten Dateien in `packages/core`, als Hinweis. Ob sie künftig die gemeinsamen Helfer prüfen oder entfallen, klärt Phase 5.
 - Property-Tests mit fast-check für Schemas und Kalender, Vertragstests für Worker-Routen in der echten Workers-Laufzeit, Playwright und axe für alle Seiten. Snapshots nur für die erzeugte CMS-Konfiguration, wo es eine gibt.
 - Gegen abgeschwächte Tests ([Kent Beck](https://newsletter.kentbeck.com/p/genie-wants-to-leap)) helfen Rollentrennung, Testsperre, Mutationstests und ein Review, das abgeschwächte Assertions blockiert.
 
@@ -452,7 +452,7 @@ Die Architektur ist robust: kein Server, keine Datenbank, kein Login für Besuch
 **Lizenzen**
 
 - Code steht unter MIT. Inhalte, Fotos, Audio und Design sind als `LicenseRef-AllRightsReserved` markiert.
-- Jede Datei ist über `REUSE.toml` erfasst; Core-Quelldateien tragen zusätzlich SPDX-Header. Die CI prüft mit `reuse lint`.
+- Jede Datei ist über `REUSE.toml` erfasst; Quelldateien, die in andere Repos kopiert werden, tragen zusätzlich SPDX-Header. Die CI prüft mit `reuse lint`.
 - Abhängigkeiten werden gegen eine Positivliste geprüft (MIT, ISC, BSD, Apache-2.0 und ähnliche); Ausnahmen nur mit Begründung.
 - Vorlagen und Muster aus fremden Projekten wie dem KERN UX-Standard werden als Idee übernommen, Code nur nach Lizenzprüfung.
 
@@ -583,6 +583,7 @@ flowchart LR
 5. **Vorlage** (unabhängig vom Go-live des Ensembles)
    - Repo `homegrown-web/site-template` öffentlich anlegen, Rulesets nach `docs/einrichtung.md`.
    - Dateien der Vorlage und Startpunkte aus dem Ensemble-Repo herauslösen, Seitennamen durch Fragen ersetzen, allgemeine Regeln von den Angaben zur Seite trennen. Am Code der Ensemble-Seite ändert sich dabei nichts.
+   - Eigener CI-Workflow für das Vorlagen-Repo: `ci-ok` ohne die Prüfung `release-source` (es gibt kein `dev`), Testsperre für PRs nach `main`.
    - Update-Weg erproben: Renovate-App oder `copier update` von Hand.
    - Entscheiden, ob Mutationstests die gemeinsamen Helfer prüfen oder entfallen.
    - Abnahme: Ein frisch erzeugtes Repo besteht `ci-ok`, und eine Änderung der Vorlage kommt dort als PR an.
