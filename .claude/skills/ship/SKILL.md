@@ -7,11 +7,9 @@ allowed-tools: Bash(git *) Bash(gh api *) Bash(pnpm verify) Bash(pnpm test *) Re
 2. Run `pnpm verify` and `pnpm test:e2e` (from `/design-build`: only the e2e
    specs the change adds or touches). Stop on any failure.
 3. Confirm the latest `reviewer` result had `BLOCKING: 0`. If not, stop.
-4. If the change touches `packages/core`, describe it in the PR body with the
-   reason: the folder gets nothing new (ADR 0012).
-5. Remove the test lock: `rm -f .claude/state/tests-locked`, and any
+4. Remove the test lock: `rm -f .claude/state/tests-locked`, and any
    leftover approval token: `node scripts/test-change-approval.mjs release`.
-6. Push the branch. The guard hook lets ordinary pushes through
+5. Push the branch. The guard hook lets ordinary pushes through
    without asking; the PR is my gate, on every path.
    Write the PR body to `/tmp/pr.md`
    from `.github/pull_request_template.md`: link the issue (`Closes #n`), tick
@@ -20,4 +18,4 @@ allowed-tools: Bash(git *) Bash(gh api *) Bash(pnpm verify) Bash(pnpm test *) Re
    without an issue (ADR 0010), replace `Closes` and the criteria with What,
    Why and Done when. Then open it:
    `gh api --method POST repos/{owner}/{repo}/pulls -f base=dev -f head=<branch> -f title='<conventional title>' -F body=@/tmp/pr.md --jq .html_url`
-7. Tell me the PR URL and what CI will check.
+6. Tell me the PR URL and what CI will check.

@@ -10,8 +10,7 @@ already stored under `design/<site>/<n>-<slug>/`.
 Use this path only if ALL of these hold; otherwise say why and switch to
 `/feature` (ADR 0011):
 - the design is finished: I say so, or it is already stored by `/handoff`
-- no decision that needs an ADR, no new dependency, no change to
-  `packages/core` (ADR 0012)
+- no decision that needs an ADR, no new dependency
 - one section or a few components, one pull request
 
 1. **Read the design** from the artifact, not from screenshots alone. Render

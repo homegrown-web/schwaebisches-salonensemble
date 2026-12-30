@@ -6,7 +6,7 @@ allowed-tools: Read Grep Glob Edit Write Agent Task Bash(pnpm *) Bash(git *) Bas
 Use this path only if ALL of these hold; otherwise say why and switch to
 `/feature` (or to `/chore` if visitors see no difference, ADR 0010):
 - no new page, section, component, layout or token, no design needed
-- no new dependency, no change to `packages/core` (ADR 0012)
+- no new dependency
 - no new route, no change to the content schema
 - about an hour of work, a handful of files
 

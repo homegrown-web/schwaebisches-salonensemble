@@ -46,7 +46,6 @@ CLAUDE.md holds only the rules. This file holds the facts.
 ```
 .claude/           agents, skills, hooks, settings (committed)
 .github/           workflows, renovate.json, PR template
-packages/core/     one shared type; to be removed (ADR 0012)
 site/              Salonensemble site: components, styles, content, pages
 design/            design reference — read only, never imported by code
 docs/              plan.md, reference.md, adr/, GLOSSARY.md, einrichtung.md
@@ -59,9 +58,6 @@ Tests: unit tests (`*.test.ts`) next to the code, run in Node by
 (`pnpm test:worker`); Playwright specs in `site/e2e/`, axe specs tagged
 `@a11y`. `site/wrangler.jsonc` stays plain JSON (no comments, no trailing
 commas) so tests can `JSON.parse` it.
-
-`packages/core` holds only the type `SiteConfig` and gets nothing new; it goes
-when this site joins the template (ADR 0012).
 
 ## Design source (Salonensemble)
 
@@ -520,13 +516,13 @@ the Worker runs first and no redirect rule applies.
   (`$GITHUB_STEP_SUMMARY`). `webServer` builds and
   runs `astro preview --ignore-lock` (without the flag Astro 7 backgrounds the
   server when it detects a coding agent); `reuseExistingServer` only locally.
-- Screenshots for review: on PRs that touch `site/` or `packages/core/`,
+- Screenshots for review: on PRs that touch `site/`,
   the e2e job captures every built page at 390 and 1280 px as JPEG
   (`site/scripts/screenshots.mjs`) and uploads the artifact `screenshots`,
   kept 14 days. The job `screenshots-comment` links it in one PR comment,
   which later runs update in place (#180); a run whose commit is no longer
   the PR head leaves it unchanged. It always links the current run's
-  screenshots and notes when `site/` and `packages/core/` have not changed
+  screenshots and notes when `site/` has not changed
   since the screenshots linked before (compared in the job: `changes` sees
   the whole PR); a run without screenshots keeps the last link. The link downloads a zip
   (GitHub login). PRs from forks get no comment: their token cannot write.
@@ -587,9 +583,8 @@ the Worker runs first and no redirect rule applies.
 
 ## Quality gates (CI, required check `ci-ok`)
 
-`astro check`, lint, typecheck, unit tests + diff-cover (≥ 90 % changed lines
-in `packages/core`, ≥ 80 % in the Worker), Worker contract tests, mutation tests on
-changed files there (non-blocking), build with size budget (mobile LCP
+`astro check`, lint, typecheck, unit tests + diff-cover (≥ 80 % of the
+changed lines in the Worker), Worker contract tests, build with size budget (mobile LCP
 < 2.5 s, ≤ 30 KiB JS in total), rejects images over 5 MiB and any `.wav`/video file,
 Playwright, axe (`test:a11y`, WCAG 2.2 AA, see Accessibility), link check, release-source check, workflow lint (actionlint, zizmor) on PRs
 that touch `.github/**`, test lock on PRs into `dev`

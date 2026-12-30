@@ -62,8 +62,8 @@ rules below hold for all paths and for steps run by hand.
 - Snapshots only for generated Sveltia config, where a site has a CMS
   (ADR 0008). `TZ=Europe/Berlin`.
 - Separate `refactor:` commits from `feat:`/`fix:` commits.
-- Template vs site (ADR 0012): new site code goes into `site/`;
-  `packages/core` gets nothing new. Keep behaviour separate from design, CSS,
+- Template vs site (ADR 0012): new site code goes into `site/`; there is no
+  shared package. Keep behaviour separate from design, CSS,
   content and copy, so that a helper can move to the template
   (`homegrown-web/site-template`, public, MIT) once a second site needs it.
   Design, fonts, logos, photos and texts never go there.
@@ -113,7 +113,6 @@ rules below hold for all paths and for steps run by hand.
 - `pnpm test:worker` — Worker contract tests in workerd
 - `pnpm test:e2e` — Playwright against `astro preview`
 - `pnpm test:a11y` — axe (WCAG 2.2 AA rules) on every built page, in every locale
-- `pnpm test:mutation` — Stryker on changed files in `packages/core`
 
 ## Names
 

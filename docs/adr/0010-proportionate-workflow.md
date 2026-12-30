@@ -1,7 +1,7 @@
 # 0010 — Proportionate workflow: the kind of change decides the path
 
 - Status: accepted ("core" now means the shared technology in the site
-  template, mutation tests are decided in the new phase 5: 0012)
+  template, mutation tests are removed: 0012)
 - Date: 2026-12-19
 - Refines: 0002 (agent structure)
 

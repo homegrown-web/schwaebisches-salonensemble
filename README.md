@@ -8,8 +8,7 @@ verbatim through a pull request, so content changes take the same checked
 path as code. The site has no CMS (ADR 0008).
 
 Other small websites (artists, local businesses) will be generated from a
-template taken from this repository (ADR 0004, ADR 0012). `packages/core` is a
-leftover of an earlier plan and goes when this site joins the template.
+template taken from this repository (ADR 0004, ADR 0012).
 
 **Status:** phase 2 of [the plan](docs/plan.md) — building the home page from
 the binding design. Not deployed yet; deployments start in phase 3.
@@ -34,7 +33,6 @@ pnpm build && pnpm preview    # the built site, as it will be served
 | `pnpm test:worker` | Worker contract tests in the real workerd runtime |
 | `pnpm test:e2e` | Playwright against the built site (builds it first when run locally) |
 | `pnpm test:a11y` | axe (WCAG 2.2 AA rules) on every built page |
-| `pnpm test:mutation` | Stryker on changed files in `packages/core` |
 | `pnpm check:budgets` | build budgets: client JS ≤ 30 KiB in total, images ≤ 5 MiB, no WAV or video files |
 
 Locally Playwright uses Chromium; set `PW_WEBKIT=1` to add WebKit as CI does.
@@ -43,7 +41,6 @@ Locally Playwright uses Chromium; set `PW_WEBKIT=1` to add WebKit as CI does.
 
 ```
 site/            the Salonensemble site: pages, components, styles, content, Worker
-packages/core/   one shared type; to be removed (ADR 0012)
 design/          design exports and handoff bundles — reference, never imported by code
 docs/            plan (German), reference facts, ADRs, setup steps, glossary
 scripts/         CI helpers (licences, budgets) and the Claude Code command guard
