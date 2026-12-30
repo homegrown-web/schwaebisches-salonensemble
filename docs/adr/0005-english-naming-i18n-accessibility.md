@@ -1,6 +1,7 @@
 # ADR 0005: English naming, internationalisation, accessibility target
 
-Status: accepted, 2026-12-13
+Status: accepted, 2026-12-13; there is no shared package `core` any more, i18n
+helpers follow ADR 0012, point 3
 
 ## Context
 

@@ -439,7 +439,7 @@ Die Architektur ist robust: kein Server, keine Datenbank, kein Login für Besuch
 | --- | --- |
 | Übernahme eines Kontos (GitHub, Cloudflare, Registrar) | Passkeys für alle Admins, je Konto zwei Inhaber, Transfersperre, API-Tokens mit minimalen Rechten und Ablaufdatum |
 | Manipulierte Pakete in der Lieferkette | Lockfile, neue Versionen erst nach drei Tagen (Renovate und pnpm `minimumReleaseAge`), Installationsskripte nur per Freigabeliste, Actions auf Commit-Hash, minimale `permissions`, actionlint und zizmor |
-| Manipulierte Version der Vorlage | dieselben Rulesets wie bei den Seiten, Tags lassen sich nicht verschieben oder löschen; Updates nur als PR, den ein Mensch prüft; die Vorlage führt beim Erzeugen und Aktualisieren keinen eigenen Code aus |
+| Manipulierte Version der Vorlage | Änderungen nur per PR mit grüner CI, Tags lassen sich nicht verschieben oder löschen; Updates nur als PR, den ein Mensch prüft; die Vorlage führt beim Erzeugen und Aktualisieren keinen eigenen Code aus |
 | Secrets im öffentlichen Repo | nie Secrets im Repo; gitleaks prüft die ganze Historie, bevor ein Repo öffentlich wird; danach Secret Scanning mit Push Protection |
 | Schadcode über CMS-Inhalte | Astro maskiert Ausgaben, kein rohes HTML in Markdown, strenge Content-Security-Policy |
 | Missbrauch des Formulars | Honigtopf, Mindest-Ausfüllzeit, Größenlimit, Drosselung, nur verifizierte Empfänger, Eingaben nur im Mailtext, Dev-Site sendet nur an den Betreuer |
@@ -584,6 +584,7 @@ flowchart LR
    - Repo `homegrown-web/site-template` öffentlich anlegen, Rulesets nach `docs/einrichtung.md`.
    - Dateien der Vorlage und Startpunkte aus dem Ensemble-Repo herauslösen, Seitennamen durch Fragen ersetzen, allgemeine Regeln von den Angaben zur Seite trennen. Am Code der Ensemble-Seite ändert sich dabei nichts.
    - Update-Weg erproben: Renovate-App oder `copier update` von Hand.
+   - Entscheiden, ob Mutationstests die gemeinsamen Helfer prüfen oder entfallen.
    - Abnahme: Ein frisch erzeugtes Repo besteht `ci-ok`, und eine Änderung der Vorlage kommt dort als PR an.
 6. **Julia Werner**
    - Repo aus der Vorlage erzeugen, dann Vorgehen wie im Abschnitt Julia Werner: Wix-Seite auslesen, Briefing, Richtungen in Claude Design, Auswahl und Abnahme durch Julia, ihr Designsystem, Umsetzung, Pressebereich, nächtlicher Neubau, Domain-Umzug nach dem Muster aus Phase 4.

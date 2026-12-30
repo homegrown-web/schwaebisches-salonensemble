@@ -1,7 +1,7 @@
 # ADR 0008: A CMS only where editors maintain content
 
-Status: accepted, 2026-12-14; point 5 superseded by ADR 0012: the CMS parts are
-built in Julia's repository
+Status: accepted, 2026-12-14; point 5 superseded by ADR 0012: the CMS parts,
+content guard and promotion included, are built in Julia's repository
 
 ## Context
 

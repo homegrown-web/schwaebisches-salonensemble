@@ -116,8 +116,8 @@ sonst schützt das Ruleset nicht gegen Pushes aus einer Claude-Session.
 
 Diese Seite hat kein CMS (ADR 0008). Seiten mit CMS brauchen zusätzlich das
 Team `redaktion` mit Bypass auf dem `dev`-Ruleset, eine OAuth-App und
-`AUTO_PROMOTE_CONTENT`; diese Schritte kommen mit Julias Seite in die Vorlage
-(#38).
+`AUTO_PROMOTE_CONTENT`; diese Schritte entstehen mit Julias Seite in ihrem Repo
+(#38, ADR 0012).
 
 Hinweis: Wer die Historie des privaten Repos nicht veröffentlichen will, legt
 stattdessen ein neues öffentliches Repo an und überträgt einen Squash-Stand.
@@ -162,8 +162,13 @@ Für dieses Projekt nicht nötig, solange gitleaks grün ist.
 Aus diesem Repo entstehen neue Seiten, und seine Änderungen kommen als PR in
 die Seiten (ADR 0012). Kein npm-Konto nötig.
 
-1. Repo `site-template` **öffentlich** anlegen (Code ist MIT), dieselben
-   Rulesets wie oben inklusive `tags`. Keine Secrets, keine Deployments.
+1. Repo `site-template` **öffentlich** anlegen (Code ist MIT), mit `main` als
+   einzigem Branch. Es deployt nichts, also gibt es weder `dev` noch Secrets
+   noch Environments. Zwei Rulesets ohne Bypass:
+   - `main`: PR erforderlich (0 Approvals), Status-Check nur `ci-ok`, kein
+     Force-Push, kein Löschen. **Nicht** `dev-verified`: Diesen Status setzt
+     nur ein Deployment der Dev-Site, er käme hier nie an.
+   - `tags` wie oben.
 2. Renovate-App auch für dieses Repo und jede neue Seite freigeben.
 3. Neue Seite erzeugen, Fragen beantworten, als neues Repo pushen, dann
    Abschnitt 1 und 2 für diese Seite:

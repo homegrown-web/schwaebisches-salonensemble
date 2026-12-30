@@ -4,7 +4,9 @@
 - Date: 2026-12-30
 - Supersedes: 0003, point 2 (core as git dependency), and 0008, point 5 (CMS
   scaffold in the core)
-- Refines: 0004 (its scope and limits now hold for the template)
+- Refines: 0004 (its scope and limits now hold for the template), 0005 (no
+  package name, no i18n module in a core), 0007 (point 10: the scan runs in the
+  template repository), 0010 (mutation tests, see Consequences)
 
 ## Context
 
@@ -60,7 +62,8 @@ pull requests.
    automerged, because it can change guardrails. The template uses no Copier
    tasks, migrations or extensions, so generating or updating a site runs no
    code from it.
-5. **Public and MIT**, with the same rulesets as the site repositories.
+5. **Public and MIT**, with one branch, `main`: it deploys nothing, so it needs
+   no `dev`. Changes go through a pull request with `ci-ok`.
 6. **Editorial repositories** (ADR 0006) are not part of the template: they
    are private, have other writers and hold two things, `voice.md` and
    `examples/`. `docs/templates/voice.md` remains their starting point.
@@ -81,6 +84,8 @@ pull requests.
   and how the three-day release age treats plain git tags. If it does not
   work, `copier update` is run by hand and the result goes into a pull
   request.
+- Mutation tests stay non-blocking and point at `packages/core`, where there is
+  nothing to test. Phase 5 decides whether they cover the shared helpers or go.
 - `CLAUDE.md`, `.claude/**`, `.github/**` and comments in `site/` still name
   the core. They change in a follow-up with its own issue, because most of
   them are guardrail files (ADR 0010). Where they disagree with this ADR, this
