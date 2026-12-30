@@ -588,8 +588,8 @@ the Worker runs first and no redirect rule applies.
 ## Quality gates (CI, required check `ci-ok`)
 
 `astro check`, lint, typecheck, unit tests + diff-cover (≥ 90 % changed lines
-in core, ≥ 80 % in the Worker), Worker contract tests, mutation tests on
-changed core files (non-blocking), build with size budget (mobile LCP
+in `packages/core`, ≥ 80 % in the Worker), Worker contract tests, mutation tests on
+changed files there (non-blocking), build with size budget (mobile LCP
 < 2.5 s, ≤ 30 KiB JS in total), rejects images over 5 MiB and any `.wav`/video file,
 Playwright, axe (`test:a11y`, WCAG 2.2 AA, see Accessibility), link check, release-source check, workflow lint (actionlint, zizmor) on PRs
 that touch `.github/**`, test lock on PRs into `dev`

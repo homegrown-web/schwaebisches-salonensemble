@@ -1,7 +1,6 @@
 # Template for pnpm-workspace.yaml (pnpm 11+ syntax; onlyBuiltDependencies is
 # gone).
 packages:
-  - "packages/*"
   - "site"
 
 minimumReleaseAge: 4320 # minutes = 3 days (pnpm default is 1 day)

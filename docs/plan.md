@@ -237,7 +237,7 @@ In Stufe A kostet GitHub nichts, begrenzt Actions aber auf 12 USD Rechenzeit im 
 
 | Auslöser | Schritte | Ergebnis |
 | --- | --- | --- |
-| Pull Request nach `dev` | Compliance (REUSE, Lizenzen, gitleaks), statische Prüfungen, Unit-Tests mit Changed-Lines-Coverage, Worker-Tests, Mutationstests auf geänderten Core-Dateien, Build mit Budgets, Playwright, axe (`test:a11y`) | `ci-ok`, Squash-Merge möglich |
+| Pull Request nach `dev` | Compliance (REUSE, Lizenzen, gitleaks), statische Prüfungen, Unit-Tests mit Changed-Lines-Coverage, Worker-Tests, Mutationstests auf geänderten Dateien in `packages/core`, Build mit Budgets, Playwright, axe (`test:a11y`) | `ci-ok`, Squash-Merge möglich |
 | Push auf `dev` (Merge oder CMS) | Inhaltswächter (nur Seiten mit CMS), alle Prüfungen, Deploy der Dev-Site, Playwright und Header-Prüfung gegen die Dev-Site | Status `dev-verified` |
 | Pull Request `dev` → `main` | Quelle muss `dev` sein; Pflicht `ci-ok` und `dev-verified` | Merge-Commit möglich |
 | Push auf `main` | Build, Deploy, Rauchtest gegen die Produktion | live; bei Fehler ein Issue |
@@ -340,7 +340,7 @@ Texte schreiben und veröffentlichen die Künstler:innen bzw. Inhaber selbst, me
 | Werkzeuge | ein KI-Werkzeug ihrer Wahl, das eigene Stilprofil; Sveltia CMS nur auf Seiten mit CMS | Claude Code, GitHub, Cloudflare |
 | Veröffentlicht über | Seiten mit CMS (Julia): CMS, reine Inhaltsänderungen gehen nach den Prüfungen automatisch live. Seiten ohne CMS (Ensemble, Hof): Texte an die Entwicklung, die sie wörtlich per PR einträgt | Release-PR `dev` → `main` |
 
-- **Stilprofil:** Je Seite ein privates Repo `homegrown-web/<seite>-editorial` mit `voice.md` und dem Ordner `examples/`. Schlichtes Markdown, mit jedem KI-Werkzeug nutzbar. Die Vorlage nennt Tonfall, Zielgruppen, Begriffe, feste Fakten, verbotene KI-Floskeln und Formate für Website, Instagram und Mail.
+- **Stilprofil:** Je Seite ein privates Repo `homegrown-web/<seite>-editorial` mit `voice.md` und dem Ordner `examples/`. Schlichtes Markdown, mit jedem KI-Werkzeug nutzbar. Der Ausgangspunkt `docs/templates/voice.md` nennt Tonfall, Zielgruppen, Begriffe, feste Fakten, verbotene KI-Floskeln und Formate für Website, Instagram und Mail.
 - Ein Repo je Seite, damit Autor:innen nur ihr eigenes Profil sehen. Private Repos ohne CI kosten nichts.
 - Autor:innen bearbeiten ihr Profil im GitHub-Editor im Browser oder legen es in Claude in ein eigenes Projekt.
 - Keine personenbezogenen Daten in Stilprofilen: keine Empfängerlisten, Kontakte oder Honorare.
@@ -452,7 +452,7 @@ Die Architektur ist robust: kein Server, keine Datenbank, kein Login für Besuch
 **Lizenzen**
 
 - Code steht unter MIT. Inhalte, Fotos, Audio und Design sind als `LicenseRef-AllRightsReserved` markiert.
-- Jede Datei ist über `REUSE.toml` erfasst; Quelldateien, die in andere Repos kopiert werden, tragen zusätzlich SPDX-Header. Die CI prüft mit `reuse lint`.
+- Jede Datei ist über `REUSE.toml` erfasst; Quelldateien, die in andere Repos kopiert werden, sollen zusätzlich SPDX-Header tragen (Phase 5). Die CI prüft mit `reuse lint`.
 - Abhängigkeiten werden gegen eine Positivliste geprüft (MIT, ISC, BSD, Apache-2.0 und ähnliche); Ausnahmen nur mit Begründung.
 - Vorlagen und Muster aus fremden Projekten wie dem KERN UX-Standard werden als Idee übernommen, Code nur nach Lizenzprüfung.
 
@@ -584,7 +584,8 @@ flowchart LR
    - Repo `homegrown-web/site-template` öffentlich anlegen, Rulesets nach `docs/einrichtung.md`.
    - Dateien der Vorlage und Startpunkte aus dem Ensemble-Repo herauslösen, Seitennamen durch Fragen ersetzen, allgemeine Regeln von den Angaben zur Seite trennen. Am Code der Ensemble-Seite ändert sich dabei nichts.
    - Eigener CI-Workflow für das Vorlagen-Repo: `ci-ok` ohne die Prüfung `release-source` (es gibt kein `dev`), Testsperre für PRs nach `main`.
-   - Update-Weg erproben: Renovate-App oder `copier update` von Hand.
+   - Update-Weg erproben: Renovate-App oder `copier update` von Hand. Dazu eine eigene Renovate-Regel, sonst landen Updates der Vorlage im wöchentlichen Sammel-PR.
+   - SPDX-Header in den gemeinsamen Helfern und Skripten ergänzen.
    - Entscheiden, ob Mutationstests die gemeinsamen Helfer prüfen oder entfallen.
    - Abnahme: Ein frisch erzeugtes Repo besteht `ci-ok`, und eine Änderung der Vorlage kommt dort als PR an.
 6. **Julia Werner**

@@ -6,7 +6,8 @@
   scaffold in the core)
 - Refines: 0004 (its scope and limits now hold for the template), 0005 (no
   package name, no i18n module in a core), 0007 (point 10: the scan runs in the
-  template repository), 0010 (mutation tests, see Consequences)
+  template repository), 0010 (mutation tests, see Consequences), 0011 (its
+  "core" is the shared technology in the template)
 
 ## Context
 
