@@ -1,7 +1,7 @@
 /**
  * Removes every match of `pattern` (needs the `g` flag) and repeats until none
  * is left. A single pass can join the text around a match into a new one, e.g.
- * `<scr<b>ipt>` (CodeQL: incomplete multi-character sanitization).
+ * `<!<!-- a -->-- b -->` (CodeQL: incomplete multi-character sanitization).
  */
 export function removeAll(source: string, pattern: RegExp): string {
   let previous: string;
