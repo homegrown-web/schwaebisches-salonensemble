@@ -3,11 +3,9 @@ dist/
 .astro/
 .wrangler/
 coverage/
-reports/
 test-results/
 playwright-report/
 screenshots/
-.stryker-tmp/
 
 # secrets — never commit
 .env

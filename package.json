@@ -10,7 +10,6 @@
     "check": "pnpm --filter site check",
     "test:unit": "vitest run",
     "test:worker": "pnpm --filter site test:worker",
-    "test:mutation": "stryker run",
     "build": "pnpm --filter site build",
     "preview": "pnpm --filter site preview",
     "check:budgets": "node scripts/check-budgets.mjs site/dist",
@@ -22,8 +21,6 @@
   },
   "devDependencies": {
     "@blueoak/list": "15.0.0",
-    "@stryker-mutator/core": "10.2.0",
-    "@stryker-mutator/vitest-runner": "10.2.0",
     "@types/node": "24.19.5",
     "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.17.0",

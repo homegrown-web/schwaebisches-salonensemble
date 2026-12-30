@@ -11,8 +11,6 @@ export default defineConfig(
       // Worktrees of Claude Code agents hold full copies of the repo (#103).
       ".claude/worktrees/**",
       "coverage/**",
-      "reports/**",
-      ".stryker-tmp/**",
       "**/playwright-report/**",
       "**/test-results/**",
       "design/**",

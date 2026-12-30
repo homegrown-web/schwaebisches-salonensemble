@@ -49,7 +49,7 @@ describe("checkCommits: test lock", () => {
 
   it("treats *.test.ts, *.spec.ts, e2e/ and fixtures/ as test files (AC1)", () => {
     const paths = [
-      "packages/core/src/x.test.ts",
+      "site/src/x.test.ts",
       "site/tests/y.spec.ts",
       "site/e2e/support/helper.ts",
       "site/tests/fixtures/data.json",
