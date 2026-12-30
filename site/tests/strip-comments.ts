@@ -1,3 +1,5 @@
+import { removeAll } from "./visible-text";
+
 /**
  * Removes code comments from component or layout source, so a check for
  * hard-coded visitor text ignores what developers write in comments.
@@ -7,8 +9,7 @@
  * protocol-relative URL) is kept.
  */
 export function stripComments(source: string): string {
-  return source
-    .replace(/<!--[\s\S]*?-->/g, "")
+  return removeAll(source, /<!--[\s\S]*?-->/g)
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/(^|[^:"'=`\\])\/\/[^\n]*/gm, "$1");
 }

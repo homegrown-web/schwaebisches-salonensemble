@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import type { z } from "astro/zod";
 import { describe, expect, it } from "vitest";
 import { readEntry } from "../../tests/content";
+import { visibleTemplateText } from "../../tests/visible-text";
 import { PLACEHOLDER } from "../build/placeholders";
 import { collectionSchemas } from "./collections";
 import { createFrameSchema } from "./frame";
@@ -86,16 +87,6 @@ describe("frame schema (AC4)", () => {
     expect(schema().safeParse(readEntry(entryUrl)).success).toBe(true);
   });
 });
-
-/** Template part of an Astro file without expressions, tags, styles, scripts and comments. */
-function visibleTemplateText(source: string): string {
-  const parts = source.split(/^---\s*$/m);
-  let template = parts.length >= 3 ? parts.slice(2).join("---") : source;
-  template = template.replace(/<(style|script)[\s\S]*?<\/\1>/g, "");
-  template = template.replace(/<!--[\s\S]*?-->/g, "");
-  for (let i = 0; i < 8; i++) template = template.replace(/\{[^{}]*\}/g, "");
-  return template.replace(/<[^>]*>/g, " ");
-}
 
 describe("frame source holds no visitor text (AC5)", () => {
   const entryTexts = () => {
