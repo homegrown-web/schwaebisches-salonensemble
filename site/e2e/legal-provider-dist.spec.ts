@@ -2,14 +2,14 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, test } from "@playwright/test";
 import { fillProviderTokens, providerFrom } from "../src/build/provider";
+import { removeAll } from "../tests/visible-text";
 
 // The e2e build is never production, so the legal pages show the sample
 // provider values (#160 AC3, #220 AC3). Files are read inside the tests.
 const read = (file: string) => readFileSync(resolve(import.meta.dirname, "../dist", file), "utf8");
 
 const decode = (html: string) =>
-  html
-    .replace(/<[^>]*>/g, " ")
+  removeAll(html, /<[^>]*>/g, " ")
     .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)))
     .replace(/&amp;/g, "&")
     .replace(/\s+/g, " ");

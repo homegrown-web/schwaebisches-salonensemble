@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { expect, test } from "@playwright/test";
 import { siteConfig } from "../src/site.config";
 import { ui } from "../src/i18n/ui";
+import { removeAll } from "../tests/visible-text";
 
 const t = ui.de.header;
 const read = (file: string) => readFileSync(resolve(import.meta.dirname, "../dist", file), "utf8");
@@ -29,8 +30,7 @@ for (const file of ["index.html", "404.html"]) {
       const head = html.match(/<header[\s\S]*?<\/header>/)![0];
       const m = [...head.matchAll(/<a[^>]*\bhref="\/#top"[^>]*>([\s\S]*?)<\/a>/g)];
       expect(m.length).toBeGreaterThan(0);
-      const textOf = m[0]![1]!
-        .replace(/<[^>]+>/g, "")
+      const textOf = removeAll(m[0]![1]!, /<[^>]+>/g)
         .replace(/\s+/g, " ")
         .trim();
       expect(textOf).toBe(siteConfig.name);
