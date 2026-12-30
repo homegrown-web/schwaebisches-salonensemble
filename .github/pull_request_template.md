@@ -13,6 +13,6 @@ Closes #
 
 - [ ] Tests written first (`test(...)` commit before the implementation)
 - [ ] `reviewer` agent: BLOCKING 0
-- [ ] Changeset added if `packages/core` behaviour or API changed
+- [ ] Nothing new in `packages/core` (ADR 0012)
 - [ ] No new client JS, or the reason is stated here
 - [ ] Visitor-facing text is German, code and comments English

@@ -1,7 +1,7 @@
 /**
  * WCAG 2.x contrast check for a site's colour tokens (docs/reference.md,
- * Accessibility). Test helper only; it moves to packages/core with the core
- * extraction (phase 5).
+ * Accessibility). Test helper only; it also goes into the site template
+ * (ADR 0012).
  */
 
 /** How a pair is used: text 4.5:1, large text and UI borders 3:1. */

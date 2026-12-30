@@ -4,7 +4,7 @@ description: Path for a change without visible behaviour for visitors — config
 allowed-tools: Read Grep Glob Edit Write Agent Task Bash(pnpm *) Bash(git *) Bash(gh api *)
 ---
 Use this path only if visitors would see no difference: no rendered page,
-Worker route, content schema or core API changes. If one does, stop and
+Worker route, content schema or `packages/core` API changes. If one does, stop and
 say which path fits (`/small` or `/feature`).
 
 1. **Record.** Guardrail files (`.claude/**`, `.github/**`,

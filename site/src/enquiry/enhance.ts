@@ -6,7 +6,8 @@
  * form posts as usual and the endpoint redirects to a result page. With it,
  * validation errors show in an error summary and at the fields, and a sent
  * enquiry is confirmed in place. All visible text is in the HTML; this module
- * only shows, hides and links it. It moves to the core with the schema (#62).
+ * only shows, hides and links it. It stays in this site until a
+ * second one needs it (ADR 0012).
  *
  * Markup it expects inside `root`:
  * - `form` with the fields; `input[data-enquiry-started]` (the endpoint's
