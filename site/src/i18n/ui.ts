@@ -145,8 +145,8 @@ const deHeader: UiStrings["header"] = {
 };
 
 /**
- * The site's UI strings per locale. They stay here until the core i18n
- * module with default strings exists (ADR 0005); editors do not change them.
+ * The site's UI strings per locale. They belong to this site (ADR 0012);
+ * editors do not change them.
  */
 export const ui = {
   de: {

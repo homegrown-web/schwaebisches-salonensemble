@@ -1,6 +1,6 @@
 # Licensing of every file, per the REUSE specification (https://reuse.software).
-# `reuse lint` runs in CI. Source files in packages/core also carry SPDX headers,
-# because they get copied into other projects.
+# `reuse lint` runs in CI. Source files meant for the site template
+# (ADR 0012) also carry SPDX headers, because they get copied into other projects.
 version = 1
 
 [[annotations]]

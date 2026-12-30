@@ -49,7 +49,7 @@ Stop, and do nothing in the meantime, when:
   authors, ADR 0006): use a `[PLACEHOLDER]` only where CLAUDE.md allows
   it, otherwise ask;
 - a locked test looks wrong (`/flag-test`);
-- the change grows beyond the issue, touches the core's public API, or a
+- the change grows beyond the issue, touches `packages/core` (ADR 0012), or a
   hard rule in CLAUDE.md;
 - the reviewer still reports BLOCKING findings after three rounds.
 

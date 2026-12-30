@@ -3,8 +3,9 @@ name: po
 description: Product-owner interview that turns an idea into a GitHub issue with testable acceptance criteria. Use at the start of every feature or change. Only when the user explicitly asks for /po.
 allowed-tools: Bash(gh api *) Read Grep Glob
 ---
-Act as product owner for small websites built on the shared core (first the
-Schwäbisches Salonensemble, then Julia Werner, later e.g. a local farm). The
+Act as product owner for small websites that share a template, not a package
+(ADR 0012): first the Schwäbisches Salonensemble, then Julia Werner, later
+e.g. a local farm. The
 site is the one in this repo's `site/` (`site/src/site.config.ts`). Its job
 shapes every answer: artists want bookings and press, a business wants
 visitors in its shop or enquiries.
@@ -24,7 +25,8 @@ they name from here.
      captions, plain-language version)?
    - What do editors change in Sveltia, and how often?
    - German wording visible to visitors; what is out of scope.
-   - Core or site? (Technology shared by two sites → core; design → site.)
+   - Template or site? (Built in this site by default; technology that at
+     least two sites use → site template; design and content → always site.)
 2. Draft the issue:
    - **Problem** (one paragraph)
    - **Why now** — what the change is worth (bookings, editors' time, risk
@@ -44,7 +46,7 @@ they name from here.
      an author confirms) or "to be written by the authors". It goes into the
      content entry, not into the criteria.
    - **Affected pages/routes/collections**
-   - **Core vs site**
+   - **Template vs site**
    - **Design needed?** Propose one and let me decide:
      - `needs-design` → new page, new section, new component, changed layout
        or a new token. Next step: Claude Design, then `/design-build`, or

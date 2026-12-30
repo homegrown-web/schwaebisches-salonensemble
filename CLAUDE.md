@@ -1,8 +1,9 @@
-# Schwäbisches Salonensemble — website and shared core for small websites
+# Schwäbisches Salonensemble — website
 
-Static Astro 7 site on Cloudflare Workers, replacing WordPress.com. A shared
-core (`packages/core`) will later serve other, visually unrelated small
-sites: artists, local businesses (ADR 0004).
+Static Astro 7 site on Cloudflare Workers, replacing WordPress.com. Other,
+visually unrelated small sites (artists, local businesses, ADR 0004) will be
+generated from a template repository taken from this one; there is no shared
+core package (ADR 0012).
 
 Read the relevant part before working on an area:
 - `docs/reference.md` — facts: stack, tokens, i18n, accessibility, redirects,
@@ -61,8 +62,11 @@ rules below hold for all paths and for steps run by hand.
 - Snapshots only for generated Sveltia config, where a site has a CMS
   (ADR 0008). `TZ=Europe/Berlin`.
 - Separate `refactor:` commits from `feat:`/`fix:` commits.
-- Core vs site: shared logic goes to `packages/core`; design, CSS, content
-  and copy never do. No fonts, logos or photos in the core (MIT package).
+- Template vs site (ADR 0012): new site code goes into `site/`;
+  `packages/core` gets nothing new. Keep behaviour separate from design, CSS,
+  content and copy, so that a helper can move to the template
+  (`homegrown-web/site-template`, public, MIT) once a second site needs it.
+  Design, fonts, logos, photos and texts never go there.
 - No secrets in the repo or its history: it is public. CI runs gitleaks over
   the full history.
 - No links to non-public content (private artifacts, drafts, shared
@@ -70,8 +74,8 @@ rules below hold for all paths and for steps run by hand.
 - No new dependency without asking. Allowed licences are listed in
   `scripts/check-licenses.mjs`; CI fails on anything else.
 <!-- REUSE-IgnoreStart -->
-- Every file must be REUSE-compliant (`reuse lint`). New source files in
-  `packages/core` start with
+- Every file must be REUSE-compliant (`reuse lint`). New source files
+  meant for the template (generic helpers, scripts) start with
   `// SPDX-FileCopyrightText: 2026 Matthias Werner` and
   `// SPDX-License-Identifier: MIT`. Content, photos, audio and design are
   `LicenseRef-AllRightsReserved` via `REUSE.toml`, never MIT.
@@ -109,9 +113,9 @@ rules below hold for all paths and for steps run by hand.
 - `pnpm test:worker` — Worker contract tests in workerd
 - `pnpm test:e2e` — Playwright against `astro preview`
 - `pnpm test:a11y` — axe (WCAG 2.2 AA rules) on every built page, in every locale
-- `pnpm test:mutation` — Stryker on changed core files
+- `pnpm test:mutation` — Stryker on changed files in `packages/core`
 
 ## Names
 
-GitHub organisation: `homegrown-web` (ADR 0005). The core is consumed as a git
-dependency (`github:homegrown-web/core#semver:^1.0.0`), not from npm.
+GitHub organisation: `homegrown-web` (ADR 0005). Site template:
+`homegrown-web/site-template`, from phase 5 (ADR 0012).

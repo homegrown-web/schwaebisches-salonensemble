@@ -36,9 +36,10 @@ Check, in this order, and quote file:line for every finding:
 3. Security: no secrets; input validation and size limits in Worker routes;
    Turnstile verified server-side; OAuth `state`; CSP/headers not loosened;
    no new third-party origins.
-4. Core boundary: no design, fonts or site-specific copy in `packages/core`;
-   public API changes are described in the PR (a changeset once Changesets
-   is set up in phase 5); no non-permissive licences.
+4. Template boundary (ADR 0012): nothing new in `packages/core`, and no
+   design, fonts or site-specific copy there; a change to what it exports is
+   described in the PR; generic behaviour stays separate from the site's
+   design and copy; no non-permissive licences.
    Guardrails: changes to `.claude/**`, `.github/**`,
    `scripts/guard-command.mjs`, `scripts/check-test-lock.mjs`, the
    modules they import (today `scripts/is-main.mjs`),

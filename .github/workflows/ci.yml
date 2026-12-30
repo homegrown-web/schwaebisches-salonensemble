@@ -139,9 +139,8 @@ jobs:
         # Second call gates the Worker's code: its routes plus the enquiry
         # modules it runs, as a folder so a new file is gated too (#71, #75,
         # #224). Not the form's browser code (enhance.ts): Vitest runs without
-        # a DOM, so its DOM part is gated by the e2e tests instead. #62 moves
-        # the folder into the core, whose 90 % gate takes it over; then the
-        # site/src/enquiry paths go.
+        # a DOM, so its DOM part is gated by the e2e tests instead. The
+        # first call stays until packages/core goes (phase 7, ADR 0012).
         run: |
           pipx run --spec diff-cover==12.0.0 diff-cover coverage/cobertura-coverage.xml \
             --compare-branch="origin/$BASE_REF" --fail-under=90 \
@@ -164,7 +163,7 @@ jobs:
   mutation:
     needs: changes
     if: github.event_name == 'pull_request' && needs.changes.outputs.core == 'true'
-    continue-on-error: true # make blocking once the score is stable (phase 5)
+    continue-on-error: true # phase 5 decides whether it covers the shared helpers or goes (ADR 0012)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions: { contents: read }
@@ -322,7 +321,7 @@ jobs:
   ci-ok:
     # The ONLY required check. Skipped jobs are fine; failures are not.
     if: always()
-    # `mutation` joins this list once it is blocking (phase 5).
+    # `mutation` is not in this list: it does not block (ADR 0012).
     needs: [changes, workflow-lint, test-lock, release-source, compliance, static, unit, worker, build, e2e]
     runs-on: ubuntu-latest
     timeout-minutes: 10
