@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Hören: Programme mit „Ihre Mischung“</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/salonensemble/tokens.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body { margin:0; background:var(--color-surface); }
+a { color:var(--color-link); }
+a:hover { color:var(--color-action); }
+*:focus-visible { outline:2px solid var(--color-accent); outline-offset:3px; }
+/* Feste Spaltenzahlen statt auto-fit: so bleibt bei keiner Breite eine Kachel leer. */
+@container (min-width:640px) { #hoeren > div { --program-columns:2; } }
+@container (min-width:880px) { #hoeren > div { --track-columns:3; } }
+</style>
+</helmet>
+<section id="hoeren" style="container-type:inline-size; padding:clamp(44px,6vw,88px) clamp(20px,4vw,56px); border-top:1px solid color-mix(in srgb, var(--color-text) 12%, transparent); background:var(--color-surface); color:var(--color-text); font-family:var(--font-body); font-size:17px; line-height:1.62;">
+  <div style="display:flex; flex-wrap:wrap; gap:18px 40px; align-items:flex-end; justify-content:space-between; max-width:1180px;">
+    <div>
+      <p style="margin:0 0 12px; font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:var(--color-accent);">Hören</p>
+      <h2 style="font-family:var(--font-display); font-weight:500; font-size:clamp(28px,4vw,44px); margin:0; letter-spacing:-.01em; text-wrap:balance;">So klingt es im Raum</h2>
+    </div>
+    <p style="margin:0; max-width:40ch; color:color-mix(in srgb, var(--color-text) 68%, transparent); font-size:16px;">Live-Mitschnitt aus dem Bibliothekssaal des Klosters Roggenburg — akustisch, unbearbeitet.</p>
+  </div>
+  <div style="display:flex; flex-direction:column; gap:24px; margin-top:clamp(26px,3vw,40px); max-width:1180px;">
+    <div style="position:relative; isolation:isolate; aspect-ratio:16/9; border:1px solid color-mix(in srgb, var(--color-text) 16%, transparent); background:var(--color-text); overflow:hidden;">
+      <sc-if value="{{ videoOn }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute; inset:0; display:grid; place-content:center; justify-items:center; gap:10px; padding:20px; text-align:center; color:var(--color-ivory); font-size:15px;"><span>Prototyp — hier startet später das Video.</span><a href="https://www.youtube.com/watch?v=QCPkivhIM8o" target="_blank" rel="noopener" style="color:var(--color-gold-on-photo);">Video auf YouTube ansehen</a></div>
+      </sc-if>
+      <sc-if value="{{ videoOff }}" hint-placeholder-val="{{ true }}">
+        <button type="button" onClick="{{ playVideo }}" style="position:absolute; inset:0; width:100%; height:100%; border:0; padding:20px; cursor:pointer; background:none; display:grid; place-content:center; justify-items:center; gap:14px; color:var(--color-ivory); font-family:inherit;">
+          <img src="/_blob/2bea9cc3149c26c8c9e698b07b052152" alt="" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 40%; filter:brightness(.5); z-index:-1;">
+          <span aria-hidden="true" style="width:70px; height:70px; border:1px solid var(--color-gold-on-photo); border-radius:50%; display:grid; place-content:center;"><span style="width:0; height:0; border-left:15px solid var(--color-ivory); border-top:9px solid transparent; border-bottom:9px solid transparent; margin-left:5px;"></span></span>
+          <span style="font-size:14px; max-width:32ch; line-height:1.6;">Video laden — dabei wird eine Verbindung zu YouTube hergestellt</span>
+        </button>
+      </sc-if>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(var(--track-columns,1),minmax(0,1fr)); gap:14px;">
+      <sc-for list="{{ tracks }}" as="tr" hint-placeholder-count="3">
+        <div style="border:1px solid color-mix(in srgb, var(--color-text) 18%, transparent); padding:14px 16px;">
+          <p style="font-family:var(--font-display); font-weight:500; margin:0; font-size:18px;">{{ tr.title }}</p>
+          <p style="font-size:14px; color:color-mix(in srgb, var(--color-text) 68%, transparent); margin:2px 0 0;">{{ tr.composer }}</p>
+          <audio controls preload="none" aria-label="{{ tr.title }}" style="display:block; width:100%; margin-top:12px;"></audio>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+  <div style="margin-top:clamp(32px,4vw,52px); max-width:1180px;">
+    <h3 style="margin:0 0 18px; font-size:13px; font-weight:400; letter-spacing:.12em; text-transform:uppercase; color:var(--color-accent);">Drei Programme, nach Ihrem Ablauf gemischt</h3>
+    <div style="display:grid; grid-template-columns:repeat(var(--program-columns,1),minmax(0,1fr)); gap:1px; padding:1px; box-sizing:border-box;">
+      <sc-for list="{{ programs }}" as="pr" hint-placeholder-count="3">
+        <div style="background:var(--color-page); box-shadow:0 0 0 1px color-mix(in srgb, var(--color-text) 14%, var(--color-page)); min-width:0; overflow-wrap:anywhere; padding:clamp(20px,2.4vw,28px); display:flex; flex-direction:column; gap:12px;">
+          <sc-if value="{{ pr.narrow }}" hint-placeholder-val="{{ false }}"><h4 style="margin:0; font-weight:400;"><button type="button" aria-expanded="{{ pr.open }}" onClick="{{ pr.toggle }}" style="display:flex; align-items:center; justify-content:space-between; gap:16px; box-sizing:border-box; width:100%; min-height:44px; margin:0; padding:0; border:0; background:none; color:var(--color-accent); font-family:var(--font-display); font-weight:500; font-size:21px; line-height:1.25; text-align:left; cursor:pointer;"><span style="min-width:0;">{{ pr.title }}</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" style="flex:none; transform:{{ pr.turn }};"><path d="M4 7.5l6 6 6-6"></path></svg></button></h4></sc-if>
+          <sc-if value="{{ pr.wide }}" hint-placeholder-val="{{ true }}"><h4 style="font-family:var(--font-display); font-weight:500; margin:0; font-size:clamp(21px,2vw,26px); color:var(--color-accent);">{{ pr.title }}</h4></sc-if>
+          <sc-if value="{{ pr.open }}" hint-placeholder-val="{{ true }}">
+          <p style="margin:0; font-size:16px; color:color-mix(in srgb, var(--color-text) 70%, transparent);">{{ pr.description }}</p>
+          <ul style="list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; font-size:15px; color:color-mix(in srgb, var(--color-text) 72%, transparent);">
+            <sc-for list="{{ pr.works }}" as="w" hint-placeholder-count="5">
+              <li style="display:flex; gap:10px; justify-content:space-between; border-bottom:1px solid color-mix(in srgb, var(--color-text) 10%, transparent); padding-bottom:5px;"><span>{{ w.title }}</span><span style="color:color-mix(in srgb, var(--color-text) 68%, transparent); text-align:right; white-space:nowrap;">{{ w.composer }}</span></li>
+            </sc-for>
+          </ul>
+          <p style="margin:0; font-size:14px; color:color-mix(in srgb, var(--color-text) 68%, transparent);">{{ pr.closing }}</p>
+          </sc-if>
+        </div>
+      </sc-for>
+      <div style="background:var(--color-surface); box-shadow:0 0 0 1px color-mix(in srgb, var(--color-text) 14%, var(--color-page)); min-width:0; overflow-wrap:anywhere; padding:clamp(20px,2.4vw,28px); display:flex; flex-direction:column; gap:12px;">
+        <h4 style="font-family:var(--font-display); font-weight:500; margin:0; font-size:clamp(21px,2vw,26px); color:var(--color-accent);">Ihre Mischung</h4>
+        <p style="margin:0; font-size:16px; color:color-mix(in srgb, var(--color-text) 72%, transparent);">Sie müssen sich nicht für ein Programm entscheiden. Wir verteilen die Stile über Ihren Abend, zum Beispiel so:</p>
+        <ul style="list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; font-size:15px; color:color-mix(in srgb, var(--color-text) 72%, transparent);">
+          <li style="display:flex; gap:10px; justify-content:space-between; border-bottom:1px solid color-mix(in srgb, var(--color-text) 10%, transparent); padding-bottom:5px;"><span>Empfang</span><span style="text-align:right;">Salonmusik</span></li>
+          <li style="display:flex; gap:10px; justify-content:space-between; border-bottom:1px solid color-mix(in srgb, var(--color-text) 10%, transparent); padding-bottom:5px;"><span>Dinner</span><span style="text-align:right;">Jazz &amp; Latin</span></li>
+          <li style="display:flex; gap:10px; justify-content:space-between; border-bottom:1px solid color-mix(in srgb, var(--color-text) 10%, transparent); padding-bottom:5px;"><span>Nach dem Essen</span><span style="text-align:right;">Tanzmusik</span></li>
+        </ul>
+        <a href="#anfrage" style="display:inline-flex; align-self:flex-start; align-items:center; gap:10px; box-sizing:border-box; min-height:52px; margin-top:auto; padding:0 22px; border:1px solid var(--color-accent); font-size:16px; color:var(--color-text); text-decoration:none;" style-hover="border-color:var(--color-action); color:var(--color-action);">Mischung anfragen <span aria-hidden="true" style="color:var(--color-accent);">&rarr;</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1960}}'>
+class Component extends DCLogic {
+  // Handy: Programme ausklappbar, das erste ist offen. Ab zwei Spalten: alle vollständig.
+  state = { video: false, narrow: false, open: { Salonmusik: true } };
+  componentDidMount() {
+    const root = document.getElementById("hoeren");
+    if (!root) return;
+    const measure = () => {
+      const narrow = root.offsetWidth <= 690;
+      if (narrow !== this.state.narrow) this.setState({ narrow });
+    };
+    measure();
+    if (typeof ResizeObserver !== "undefined") {
+      this.ro = new ResizeObserver(measure);
+      this.ro.observe(root);
+    }
+  }
+  componentWillUnmount() { if (this.ro) this.ro.disconnect(); }
+  renderVals() {
+    return {
+      videoOn: this.state.video,
+      videoOff: !this.state.video,
+      playVideo: () => this.setState({ video: true }),
+      tracks: [
+        {"title": "Grastuno Bal", "composer": "traditionell"},
+        {"title": "Puszta Fox", "composer": "Barnabás von Géczy"},
+        {"title": "Ungarischer Tanz Nr. 5", "composer": "Johannes Brahms"}
+      ],
+      programs: [
+        {"title": "Salonmusik", "description": "Zum Empfang und zum Dinner — virtuos, aber laut genug zum Gespräch.", "works": [{"title": "Czárdás", "composer": "Monti"}, {"title": "Ungarischer Tanz Nr. 5", "composer": "Brahms"}, {"title": "Humoresque", "composer": "Dvořák"}, {"title": "Pizzicato-Polka", "composer": "Strauss"}, {"title": "Jalousie", "composer": "Gade"}], "closing": "und weitere Titel"},
+        {"title": "Tanzmusik", "description": "Walzer, Tango, Charleston und Swing — auch ohne Anlage spielbar.", "works": [{"title": "Bésame mucho", "composer": "Velázquez"}, {"title": "El choclo", "composer": "Villoldo"}, {"title": "Tea for two", "composer": "Youmans"}, {"title": "Gold und Silber", "composer": "Lehár"}, {"title": "I got rhythm", "composer": "Gershwin"}], "closing": "und weitere Titel"},
+        {"title": "Jazz & Latin", "description": "Standards mit Gesang und improvisierten Soli, dazu Bossa Nova und Latin.", "works": [{"title": "Girl from Ipanema", "composer": "Jobim"}, {"title": "Summertime", "composer": "Gershwin"}, {"title": "Moon River", "composer": "Mancini"}, {"title": "Mack the Knife", "composer": "Weill"}, {"title": "What a wonderful world", "composer": "Armstrong"}], "closing": "und weitere Titel"}
+      ].map(p => {
+        const narrow = this.state.narrow, on = !!this.state.open[p.title];
+        return {
+          ...p, narrow, wide: !narrow, open: !narrow || on,
+          turn: on ? "rotate(180deg)" : "none",
+          toggle: () => this.setState(s => ({ open: { ...s.open, [p.title]: !s.open[p.title] } }))
+        };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

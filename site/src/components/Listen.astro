@@ -1,0 +1,250 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { PLACEHOLDER } from "../build/placeholders";
+import type { UiStrings } from "../i18n/ui";
+import ClickToLoadVideo from "./ClickToLoadVideo.astro";
+import Programmes from "./Programmes.astro";
+
+interface Props {
+  /** The locale's listen entry: intro texts, video and recordings in display order. */
+  content: CollectionEntry<"listen">["data"];
+  /** The locale's UI strings for the video. */
+  strings: UiStrings["listen"];
+  /** Target of the link to the privacy page. */
+  privacyHref: string;
+}
+
+const { content, strings, privacyHref } = Astro.props;
+---
+
+<section id="hoeren" class="listen" aria-labelledby="listen-heading">
+  <div class="intro">
+    <div>
+      <p class="eyebrow">{content.eyebrow}</p>
+      <h2 id="listen-heading">{content.heading}</h2>
+    </div>
+    <p class="lead">{content.lead}</p>
+  </div>
+
+  <div class="media">
+    <ClickToLoadVideo
+      videoId={content.videoId}
+      title={content.videoTitle}
+      poster={content.poster}
+      posterSizes="(min-width: 1292px) 1180px, 92vw"
+      loadLabel={strings.loadVideo}
+      fallbackLabel={strings.watchOnYouTube}
+      class="video"
+    />
+    <p class="video-privacy">
+      <a href={privacyHref}>{strings.privacyLink}</a>
+    </p>
+    <ul class="recordings">
+      {content.recordings.map((recording, i) => (
+        <li>
+          <p class="title" id={`recording-${i}`}>
+            {recording.title}
+          </p>
+          <p class="composer">{recording.composer}</p>
+          {/* No src while the file is a placeholder (dev builds only), so the link check stays green. */}
+          <audio
+            controls
+            preload="none"
+            aria-labelledby={`recording-${i}`}
+            src={recording.audio === PLACEHOLDER ? undefined : recording.audio}
+          />
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <Programmes programmes={content.programmes} />
+</section>
+
+<style>
+  /* Values from the binding design (design/salonensemble, #hoeren, lines 127–153). */
+  .listen {
+    padding: clamp(44px, 6vw, 88px) clamp(20px, 4vw, 56px);
+    background: var(--color-surface);
+    border-top: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
+  }
+
+  .intro {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px 40px;
+    align-items: flex-end;
+    justify-content: space-between;
+    max-width: 1180px;
+  }
+
+  h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 4vw, 2.75rem);
+    font-weight: var(--font-weight-display);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  /* The design's 64 % and 52 % shades miss 4.5:1 on surface; 68 % (4.9:1)
+     keeps lead and composer readable (as in the fact band, #40). */
+  .lead {
+    max-width: 40ch;
+    margin: 0;
+    font-size: 1rem;
+    color: color-mix(in srgb, var(--color-text) 68%, var(--color-surface));
+  }
+
+  .media {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    max-width: 1180px;
+    margin-top: clamp(26px, 3vw, 40px);
+  }
+
+  /* Video box: the component sets the behaviour, the site its look. */
+  .media :global(.video) {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--color-text);
+    border: 1px solid color-mix(in srgb, var(--color-text) 16%, transparent);
+  }
+
+  .media :global(.video .poster),
+  .media :global(.video img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 40%;
+    filter: brightness(0.5);
+  }
+
+  .media :global(.video iframe) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .media :global(.video .load) {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 14px;
+    width: 100%;
+    height: 100%;
+    padding: 20px;
+    border: 0;
+    background: none;
+    color: var(--color-ivory);
+    font: inherit;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .media :global(.video .load:focus-visible) {
+    outline: 3px solid var(--color-gold-on-photo);
+    outline-offset: -6px;
+  }
+
+  .media :global(.video .play) {
+    display: grid;
+    place-content: center;
+    width: 70px;
+    height: 70px;
+    border: 1px solid var(--color-gold-on-photo);
+    border-radius: 50%;
+  }
+
+  .media :global(.video .play)::after {
+    content: "";
+    margin-left: 5px;
+    border-top: 9px solid transparent;
+    border-bottom: 9px solid transparent;
+    border-left: 15px solid var(--color-ivory);
+  }
+
+  .media :global(.video .label) {
+    max-width: 32ch;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    /* Full ivory instead of the design's 82 %: more contrast on the darkened photo. */
+    color: var(--color-ivory);
+  }
+
+  /* Small and quiet below the video's right edge, like the photo credits (#176);
+     closer to the video than the 24 px between the blocks, as it belongs to it. */
+  .video-privacy {
+    margin: -18px 0 0;
+    font-size: 0.75rem;
+    text-align: right;
+  }
+
+  /* 24 px of height: the target size of WCAG 2.2 (2.5.8). The scroll margin
+     keeps the focus ring in view when the keyboard scrolls the link in. */
+  .video-privacy a {
+    scroll-margin-block: 8px;
+    display: inline-block;
+    min-height: 24px;
+    line-height: 24px;
+    color: color-mix(in srgb, var(--color-text) 68%, var(--color-surface));
+  }
+
+  .recordings {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* In one row only where three players fit: from 880 px of content (#184). */
+  @media (min-width: 960px) {
+    .recordings {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* Title and composer share a line, like the works of the programmes; a pair
+     that is too long wraps (#184). */
+  .recordings li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 10px;
+    align-items: baseline;
+    justify-content: space-between;
+    min-width: 0;
+    padding: 14px 16px;
+    border: 1px solid color-mix(in srgb, var(--color-text) 18%, transparent);
+    overflow-wrap: anywhere;
+  }
+
+  .title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-display);
+    font-size: 1.125rem;
+  }
+
+  .composer {
+    margin: 0;
+    font-size: 0.875rem;
+    color: color-mix(in srgb, var(--color-text) 68%, var(--color-surface));
+  }
+
+  audio {
+    flex: 0 0 100%;
+    width: 100%;
+    margin-top: 12px;
+  }
+</style>

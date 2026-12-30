@@ -1,0 +1,24 @@
+# Nightly rebuild so past events move to the archive and the iCal feed stays
+# current. Only needed for sites with a calendar: set the repository variable
+# NIGHTLY_REBUILD=true to enable. workflow_dispatch from GITHUB_TOKEN does
+# start new runs (unlike push events).
+name: nightly
+
+on:
+  schedule:
+    - cron: "23 2 * * *" # 03:23 CET / 04:23 CEST
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  rebuild:
+    if: vars.DEPLOYS_ENABLED == 'true' && vars.NIGHTLY_REBUILD == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: { actions: write }
+    steps:
+      - env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        run: |
+          gh workflow run ci.yml --ref dev
+          gh workflow run deploy-prod.yml --ref main

@@ -1,0 +1,61 @@
+---
+/**
+ * Static result page of the enquiry form for visitors without JavaScript
+ * (#55): the endpoint redirects here after sending (`danke`) or on invalid
+ * input or a failed send (`fehler`). Texts come from the UI strings; the
+ * error page also offers the contact address from the enquiry entry.
+ */
+import Base from "../layouts/Base.astro";
+import type { Locale } from "../i18n/ui";
+
+interface Props {
+  lang: Locale;
+  /** Full document title. */
+  title: string;
+  heading: string;
+  text: string;
+  /** Label and target of the link back to the form. */
+  backLink: string;
+  backHref: string;
+  /** Contact address with its lead-in; the error page offers it. */
+  mail?: { lead: string; address: string } | undefined;
+}
+
+const { lang, title, heading, text, backLink, backHref, mail } = Astro.props;
+---
+
+<Base lang={lang} page={null} title={title}>
+  <div class="result">
+    <h1>{heading}</h1>
+    <p>{text}</p>
+    {mail && (
+      <p>
+        {mail.lead} <a href={`mailto:${mail.address}`}>{mail.address}</a>
+      </p>
+    )}
+    <p>
+      <a href={backHref}>{backLink}</a>
+    </p>
+  </div>
+</Base>
+
+<style>
+  .result {
+    max-width: 40rem;
+    padding: clamp(20px, 4vw, 56px);
+  }
+
+  h1 {
+    margin: 0 0 14px;
+    font-size: clamp(1.75rem, 4vw, 2.75rem);
+    line-height: 1.12;
+  }
+
+  p {
+    margin: 0 0 12px;
+  }
+
+  a {
+    overflow-wrap: anywhere;
+  }
+</style>

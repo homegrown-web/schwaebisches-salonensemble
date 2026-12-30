@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Datumsfeld mit Kalender-Button</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/salonensemble/tokens.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body { margin:0; background:var(--color-surface); }
+a { color:var(--color-link); }
+a:hover { color:var(--color-action); }
+*:focus-visible, .chip:has(input:focus-visible) { outline:2px solid var(--color-accent); outline-offset:3px; }
+.chip input:focus-visible { outline:none; }
+::placeholder { color:color-mix(in srgb, var(--color-text) 68%, var(--color-page)); opacity:1; }
+</style>
+</helmet>
+<div style="display:flex; flex-wrap:wrap; align-items:baseline; align-content:flex-start; gap:8px .35em; width:100%; font-family:var(--font-body); line-height:1.62;">
+  <label for="{{ id }}" style="font-size:14px; color:color-mix(in srgb, var(--color-text) 68%, var(--color-surface));">Datum <span style="margin-left:.1em;">(Pflichtangabe)</span></label>
+  <span id="{{ hintId }}" style="font-size:14px; color:color-mix(in srgb, var(--color-text) 68%, var(--color-surface));">— auch „noch offen“ ist ok</span>
+  <div style="position:relative; flex-basis:100%; width:100%;">
+    <input id="{{ id }}" type="text" value="{{ value }}" onChange="{{ type }}" placeholder="z. B. 14.09.2026 oder Herbst 2026" aria-required="true" aria-invalid="{{ invalid }}" aria-describedby="{{ described }}" style="box-sizing:border-box; width:100%; min-height:var(--field-height,54px); padding:0 16px; font-family:var(--font-body); font-size:17px; color:var(--color-text); background:var(--color-page); border-radius:0; display:block; padding-right:{{ padRight }}; border:1px solid {{ border }};">
+    <sc-if value="{{ mitJs }}" hint-placeholder-val="{{ true }}">
+      <input type="date" ref="{{ dateRef }}" onChange="{{ pick }}" tabindex="-1" aria-hidden="true" style="position:absolute; right:0; bottom:0; width:52px; height:1px; padding:0; border:0; opacity:0; pointer-events:none;">
+      <button type="button" onClick="{{ open }}" aria-label="Datum im Kalender wählen" style="position:absolute; top:1px; right:1px; bottom:1px; width:52px; padding:0; display:grid; place-content:center; cursor:pointer; color:var(--color-text); background:var(--color-page); border:0; border-left:1px solid var(--color-border); outline:{{ ring }}; outline-offset:3px;">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 5h16v14H3zM3 9.5h16M7 2.5v4M15 2.5v4"></path><path d="M7 13h2M13 13h2M7 16h2M13 16h2"></path></svg>
+      </button>
+    </sc-if>
+  </div>
+  <sc-if value="{{ invalid }}" hint-placeholder-val="{{ false }}">
+    <p id="{{ errId }}" style="margin:0; flex-basis:100%; font-size:15px; color:var(--color-action);">Bitte nennen Sie ein Datum – auch „noch offen“ ist ok.</p>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":557,"height":86}}'>
+class Component extends DCLogic {
+  state = { value: null };
+  dateRef = el => { this.dateEl = el; };
+  set(value) {
+    this.setState({ value });
+    if (this.props.onValue) this.props.onValue(value);
+  }
+  renderVals() {
+    const id = this.props.uid ?? "enquiry-date";
+    const value = this.state.value ?? this.props.value ?? "";
+    const invalid = !!this.props.fehler && value.trim() === "";
+    const mitJs = this.props.mitJs ?? true;
+    return {
+      id, hintId: id + "-hint", errId: id + "-error", value, invalid, mitJs,
+      described: id + "-hint" + (invalid ? " " + id + "-error" : ""),
+      border: invalid ? "var(--color-action)" : "var(--color-border)",
+      padRight: mitJs ? "64px" : "16px",
+      ring: this.props.fokus ? "2px solid var(--color-accent)" : undefined,
+      dateRef: this.dateRef,
+      type: e => this.set(e.target.value),
+      // Datumswähler des Browsers; ein bereits getipptes Datum ist dort vorgewählt.
+      open: () => {
+        const el = this.dateEl;
+        if (!el) return;
+        const m = value.trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+        el.value = m ? m[3] + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0") : "";
+        try { el.showPicker(); } catch (err) { /* eingebettete Vorschau kann den Wähler sperren */ }
+      },
+      pick: e => {
+        const [y, mo, d] = e.target.value.split("-");
+        if (d) this.set(d + "." + mo + "." + y);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

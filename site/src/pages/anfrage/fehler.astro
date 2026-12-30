@@ -1,0 +1,22 @@
+---
+import { getEntry } from "astro:content";
+import EnquiryResult from "../../components/EnquiryResult.astro";
+import { ui } from "../../i18n/ui";
+import { siteConfig } from "../../site.config";
+
+// Path is `enquiryPages()` in worker/enquiry-config.ts; keep both in step.
+const locale = siteConfig.defaultLocale;
+const t = ui[locale].enquiry;
+const enquiry = await getEntry("enquiry", `${locale}/enquiry`);
+if (!enquiry) throw new Error(`Missing enquiry entry for locale "${locale}"`);
+---
+
+<EnquiryResult
+  lang={locale}
+  title={t.errorPage.title}
+  heading={t.errorPage.heading}
+  text={t.errorPage.text}
+  backLink={t.backLink}
+  backHref="/#anfrage"
+  mail={{ lead: t.errorPage.mailLead, address: enquiry.data.contactEmail }}
+/>

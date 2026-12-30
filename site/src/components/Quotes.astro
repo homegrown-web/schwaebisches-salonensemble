@@ -1,0 +1,93 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  /** The locale's quotes entry: eyebrow, heading and quotes in display order. */
+  content: CollectionEntry<"quotes">["data"];
+}
+
+const { content } = Astro.props;
+---
+
+<section id="stimmen" class="quotes" aria-labelledby="quotes-heading">
+  <p class="eyebrow">{content.eyebrow}</p>
+  <h2 id="quotes-heading">{content.heading}</h2>
+  <div class="grid">
+    {content.quotes.map((quote) => (
+      <blockquote>
+        <p>{quote.text}</p>
+        <footer>
+          {quote.source}
+          {quote.detail && (
+            <>
+              <br />
+              <span class="detail">{quote.detail}</span>
+            </>
+          )}
+        </footer>
+      </blockquote>
+    ))}
+  </div>
+</section>
+
+<style>
+  /* Values from the binding design (design/salonensemble, section after #anlaesse). */
+  .quotes {
+    padding: clamp(40px, 5vw, 80px) clamp(20px, 4vw, 56px);
+    background: var(--color-surface);
+    border-top: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
+  }
+
+  h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 4vw, 2.75rem);
+    font-weight: var(--font-weight-display);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  /* 1 px gaps on a tinted background draw the lines between the quotes. */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 1px;
+    max-width: 1180px;
+    margin-top: 24px;
+    background: color-mix(in srgb, var(--color-text) 14%, var(--color-page));
+    border: 1px solid color-mix(in srgb, var(--color-text) 14%, var(--color-page));
+  }
+
+  blockquote {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    margin: 0;
+    padding: clamp(24px, 3vw, 34px);
+    background: var(--color-page);
+    overflow-wrap: anywhere;
+  }
+
+  blockquote p {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-display);
+    font-size: clamp(1.1875rem, 1.9vw, 1.4375rem);
+    line-height: 1.4;
+    color: var(--color-text);
+  }
+
+  /* The design's 58 % and 42 % shades miss 4.5:1 on page; 72 % (6.1:1) for
+     the source and 64 % (4.7:1) for the detail keep the hierarchy (issue #48, AC5). */
+  footer {
+    margin-top: auto;
+    font-size: 0.875rem;
+    line-height: 1.7;
+    color: color-mix(in srgb, var(--color-text) 72%, var(--color-page));
+  }
+
+  .detail {
+    color: color-mix(in srgb, var(--color-text) 64%, var(--color-page));
+  }
+</style>

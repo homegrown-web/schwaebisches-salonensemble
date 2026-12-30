@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Anlässe Handy: Karten mit Button</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/salonensemble/tokens.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body { margin:0; background:var(--color-page); }
+a { color:var(--color-link); }
+a:hover { color:var(--color-action); }
+*:focus-visible { outline:2px solid var(--color-accent); outline-offset:3px; }
+</style>
+</helmet>
+<div style="width:100%; background:var(--color-page);">
+<dc-import name="Anlaesse" hint-size="100%,1960px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1960}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

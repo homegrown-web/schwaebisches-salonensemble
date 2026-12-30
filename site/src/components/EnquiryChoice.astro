@@ -1,0 +1,201 @@
+---
+/**
+ * One choice group of the enquiry form (#55), drawn as chips: a fieldset with
+ * a legend, one radio (or checkbox, with `multiple`) per option and an error
+ * message, hidden until the enhancement script shows it. Each input covers its
+ * chip, so the whole chip is the control. The default slot follows the chips
+ * and shows only while an option with `reveals` is chosen, by CSS alone (#170).
+ * Texts come from the caller; ids follow `enquiry-<name>`.
+ */
+import type { EnquiryField as FieldName } from "../enquiry/schema";
+
+interface Props {
+  /** Field name posted to the endpoint, which drops names its schema does not know. */
+  name: FieldName;
+  label: string;
+  hint?: string | undefined;
+  /** Required marker from the UI strings; shown only for a required group. */
+  marker: string;
+  /** Error message from the UI strings. */
+  error: string;
+  required: boolean;
+  /** Posted value and visible label per option, in display order. */
+  options: readonly { value: string; label: string; reveals?: boolean }[];
+  /** Checkboxes instead of radios. Only for optional groups. */
+  multiple?: boolean;
+  /** Left-aligned, larger text (the occasions). */
+  wide?: boolean;
+  /** Smallest chip width before the row wraps, from the design. */
+  minChipWidth?: 120 | 130 | 140;
+  /** Always three equal columns instead of wrapping by `minChipWidth`. */
+  threeColumns?: boolean;
+}
+
+const {
+  name,
+  label,
+  hint,
+  marker,
+  error,
+  required,
+  options,
+  multiple = false,
+  wide = false,
+  minChipWidth = 120,
+  threeColumns = false,
+} = Astro.props;
+const id = `enquiry-${name}`;
+---
+
+<fieldset id={id} data-field={name}>
+  <legend>
+    {label}
+    {required && <span class="marker">{marker}</span>}
+    {hint && <span class="hint">{hint}</span>}
+  </legend>
+  <div class:list={["chips", threeColumns ? "three" : `min-${minChipWidth}`, { wide }]}>
+    {options.map((option) => (
+      <label class="chip">
+        <input
+          type={multiple ? "checkbox" : "radio"}
+          name={name}
+          value={option.value}
+          required={required}
+          data-reveals={option.reveals}
+        />
+        <span>{option.label}</span>
+      </label>
+    ))}
+  </div>
+  {Astro.slots.has("default") && (
+    <div class="detail">
+      <slot />
+    </div>
+  )}
+  <p class="error" id={`${id}-error`} data-error-for={name} hidden>
+    {error}
+  </p>
+</fieldset>
+
+<style>
+  /* Values from the binding design (design/salonensemble, section #anfrage).
+     Legend at 68 % on surface: the design's 64 % and 44 % miss 4.5:1. Chip
+     borders use --color-border: the design's 24 % misses 3:1. */
+  fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    margin-bottom: 10px;
+    padding: 0;
+    font-size: 0.875rem;
+    color: color-mix(in srgb, var(--color-text) 68%, var(--color-surface));
+  }
+
+  .marker,
+  .hint {
+    margin-left: 0.35em;
+  }
+
+  .chips {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(var(--chip-min), 1fr));
+    gap: var(--chip-gap, 10px);
+  }
+
+  /* Classes, not an inline style, so a strict CSP needs no 'unsafe-inline'. */
+  .min-120 {
+    --chip-min: 120px;
+  }
+
+  .min-130 {
+    --chip-min: 130px;
+  }
+
+  .min-140 {
+    --chip-min: 140px;
+  }
+
+  .chip {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: var(--chip-height, 52px);
+    padding: 0 12px;
+    font-size: 0.9375rem;
+    color: var(--color-text);
+    text-align: center;
+    background: var(--color-page);
+    border: 1px solid var(--color-border);
+    cursor: pointer;
+  }
+
+  .wide .chip {
+    justify-content: flex-start;
+    padding: 0 14px;
+    font-size: 1rem;
+    text-align: left;
+  }
+
+  .three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* Narrow sides, so a single long word still fits at 320 px. */
+  .three .chip {
+    padding: 0 4px;
+    line-height: 1.35;
+  }
+
+  .detail {
+    margin-top: 14px;
+  }
+
+  /* Negated, so a browser without :has() always shows the field. */
+  fieldset:not(:has([data-reveals]:checked)) .detail {
+    display: none;
+  }
+
+  /* The input covers its chip, border included: the whole chip is the control (≥ 44 × 44 px). */
+  input {
+    position: absolute;
+    inset: -1px;
+    width: calc(100% + 2px);
+    height: calc(100% + 2px);
+    margin: 0;
+    border: 0;
+    opacity: 0;
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .chip:has(input:checked) {
+    color: var(--color-ivory);
+    background: var(--color-action);
+    border-color: var(--color-action);
+  }
+
+  .chip:has(input:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  .chip:has(input[aria-invalid="true"]) {
+    border-color: var(--color-action);
+  }
+
+  .error {
+    margin: 8px 0 0;
+    font-size: 0.9375rem;
+    color: var(--color-action);
+  }
+
+  .error[hidden] {
+    display: none;
+  }
+</style>

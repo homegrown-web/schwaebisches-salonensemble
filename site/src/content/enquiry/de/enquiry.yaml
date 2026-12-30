@@ -1,0 +1,75 @@
+# Copied verbatim from the binding design; confirmed by the owner on 22 Dec 2026.
+# Changes against the design (issue #55): the single label „Kontakt“ became two
+# labels from the fields' placeholders („Name“, „E-Mail“), and the privacy note
+# lost „Die Datenschutzseite wird noch entworfen.“; the page shows a link
+# to the privacy page after it. The heading was the authors'
+# „Ihre Terminreservierung“ (#153) until the owner chose the current one (#205).
+# The privacy note is the owner's wording (issue #158, #234), contactEmail the owner's
+# choice (#220). The intro and the
+# budget ranges are the author's wording without a fixed price (#157).
+# „E-Mail oder Telefon“ replaced the label „E-Mail“, owner's wording (#190).
+# {{NEXT_YEAR}} in a placeholder becomes the year after the build's (#192).
+# „Sonstiges“, „Welcher Anlass?“, the line-up chips and „Musikstil“ come from the
+# design of issue #170. The first reassurance is the owner's wording (#162).
+draft: false
+eyebrow: "Anfrage"
+heading: "Erzählen Sie uns von Ihrem Anlass, wir bringen die Musik"
+intro: "Sie bekommen einen konkreten Vorschlag für Besetzung, Programm und Honorar."
+reassurances:
+  - "Unverbindlich — Sie bekommen eine Einschätzung, keine Rechnung."
+  - "Wir antworten persönlich, auch wenn der Termin schon belegt ist."
+  - "Sie müssen nicht wissen, welche Besetzung passt — das schlagen wir vor."
+fields:
+  occasion:
+    label: "Anlass"
+  occasionOther:
+    label: "Welcher Anlass?"
+    hint: "— optional"
+    placeholder: "z. B. Vereinsjubiläum"
+  date:
+    label: "Datum"
+    hint: "— auch „noch offen“ ist ok"
+    placeholder: "z. B. 14.09.{{NEXT_YEAR}} oder Herbst {{NEXT_YEAR}}"
+  place:
+    label: "Ort"
+    placeholder: "Stadt oder Location"
+  guests:
+    label: "Gäste"
+    placeholder: "ca. 80"
+  budget:
+    label: "Budgetrahmen"
+    hint: "— hilft uns, gleich passend zu planen"
+  lineUp:
+    label: "Besetzung"
+    hint: "— wir beraten gern"
+  musicStyle:
+    label: "Musikstil"
+    hint: "— optional, mehrere möglich"
+  name:
+    label: "Name"
+  contact:
+    label: "E-Mail oder Telefon"
+  message:
+    label: "Was noch wichtig ist"
+    hint: "— optional"
+    placeholder: "Ablauf, Wünsche, Besonderheiten der Location …"
+otherOccasionLabel: "Sonstiges"
+budgetLabels:
+  900-1800: "900–1.800 €"
+  1800-2700: "1.800–2.700 €"
+  ueber-2700: "mehr als 2.700\u00a0€" # no line break before the € (#170)
+  offen: "noch offen"
+lineUpLabels:
+  duo: "Duo"
+  trio: "Trio"
+  quartett: "Quartett"
+  quintett: "Quintett"
+  sextett: "Sextett"
+  offen: "noch offen"
+musicStyleLabels:
+  salonmusik: "Salonmusik"
+  tanzmusik: "Tanzmusik"
+  jazz-latin: "Jazz & Latin"
+submit: "Anfrage senden"
+privacy: "Ihre Anfrage ist unverbindlich. Wir leiten sie an die Person weiter, die den Auftritt koordiniert, und nutzen Ihre Angaben nur für diese Anfrage und einen möglichen Auftritt."
+contactEmail: "kontakt@schwaebisches-salonensemble.com"

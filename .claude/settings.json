@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": [
+      "Bash(pnpm verify)",
+      "Bash(pnpm test *)",
+      "Bash(pnpm test:*)",
+      "Bash(pnpm build)",
+      "Bash(pnpm lint)",
+      "Bash(pnpm format)",
+      "Bash(pnpm typecheck)",
+      "Bash(pnpm check)",
+      "Bash(pnpm astro check)",
+      "Bash(pnpm preview *)",
+      "Bash(pnpm install --frozen-lockfile)",
+      "Bash(pnpm --filter * test*)",
+      "Bash(pnpm --filter * build)",
+      "Bash(pnpm --filter * exec *)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git show *)",
+      "Bash(git fetch*)",
+      "Bash(git switch *)",
+      "Bash(git checkout *)",
+      "Bash(git branch*)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git merge origin/dev*)",
+      "Bash(git rebase origin/dev*)",
+      "Bash(git restore *)",
+      "Bash(git stash*)",
+      "Bash(git rev-parse *)",
+      "Bash(git push *)",
+      "Bash(git push)",
+      "Bash(gh api *)",
+      "Bash(rm -f .claude/state/tests-locked)",
+      "Bash(ls *)",
+      "Bash(cat *)",
+      "Bash(grep *)",
+      "Bash(find *)",
+      "Bash(jq *)",
+      "Bash(node scripts/*)"
+    ],
+    "ask": [
+      "Bash(pnpm add *)",
+      "Bash(pnpm remove *)",
+      "Bash(pnpm * add *)",
+      "Bash(pnpm * remove *)",
+      "Bash(pnpm update *)",
+      "Bash(pnpm up *)",
+      "Bash(npm install *)",
+      "Bash(npm i *)",
+      "Bash(git reset --hard*)",
+      "Bash(git clean *)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./.dev.vars)",
+      "Read(./**/.dev.vars)",
+      "Bash(git push origin main)",
+      "Bash(git push origin dev)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(wrangler deploy *)",
+      "Bash(pnpm wrangler deploy *)",
+      "Bash(npm publish *)",
+      "Bash(pnpm publish *)",
+      "Bash(changeset publish *)",
+      "Bash(git push * main)",
+      "Bash(git push * dev)",
+      "Bash(git push *:main)",
+      "Bash(git push *:dev)",
+      "Bash(git push * --force*)",
+      "Bash(gh pr merge*)",
+      "Bash(gh repo *)",
+      "Bash(gh api * --method PUT *merge*)",
+      "Bash(gh api * -X PUT *merge*)",
+      "Bash(wrangler deploy*)",
+      "Bash(wrangler versions*)",
+      "Bash(wrangler rollback*)",
+      "Bash(wrangler secret*)",
+      "Bash(wrangler r2*)",
+      "Bash(wrangler kv*)",
+      "Bash(wrangler d1*)",
+      "Bash(pnpm wrangler deploy*)",
+      "Bash(pnpm wrangler versions*)",
+      "Bash(pnpm wrangler rollback*)",
+      "Bash(pnpm wrangler secret*)",
+      "Bash(pnpm wrangler r2*)",
+      "Bash(pnpm wrangler kv*)",
+      "Bash(pnpm wrangler d1*)",
+      "Bash(npx wrangler deploy*)",
+      "Bash(npx wrangler versions*)",
+      "Bash(npx wrangler rollback*)",
+      "Bash(npx wrangler secret*)",
+      "Bash(npx wrangler r2*)",
+      "Bash(npx wrangler kv*)",
+      "Bash(npx wrangler d1*)",
+      "Bash(pnpm --filter site exec wrangler deploy*)",
+      "Bash(pnpm --filter site exec wrangler versions*)",
+      "Bash(pnpm --filter site exec wrangler rollback*)",
+      "Bash(pnpm --filter site exec wrangler secret*)",
+      "Bash(pnpm --filter site exec wrangler r2*)",
+      "Bash(pnpm --filter site exec wrangler kv*)",
+      "Bash(pnpm --filter site exec wrangler d1*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard-bash.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/tests-lock.sh"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/format.sh"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/verify.sh",
+            "timeout": 300
+          }
+        ]
+      }
+    ]
+  }
+}

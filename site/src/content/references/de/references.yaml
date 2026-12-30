@@ -1,0 +1,61 @@
+# Copied verbatim from the binding design; confirmed by the owner on 22 Dec 2026.
+# The ball photo's caption was shortened (last sentence dropped) at the owner's
+# request and confirmed by the owner (#226).
+# The author corrected line-ups and references, dropped the amplification and
+# set the order by relevance; the photos follow the same order (#148).
+# The intro is the authors' wording from feedback (issue #153).
+# The ball photo's credit is copied verbatim from the former footer credit line (#176).
+# Reworded in the text review and approved by the owner (#205): the caption
+# of the Laupheim matinee.
+# One client is described by industry, in the owner's wording (22 Dec 2026).
+draft: false
+eyebrow: "Referenzen"
+heading: "Für wen wir gespielt haben"
+intro: "Firmenjubiläen mit über 300 Gästen, Tanzbälle, Benefizkonzerte, Matineen, Geburtstagsfeiern: wir stimmen uns ganz auf Sie ein!"
+photos:
+  - image: "../../../assets/references/benefizkonzert-web2.jpg"
+    alt: "Vollbesetztes Foyer des Peutinger-Gymnasiums beim Benefizkonzert"
+    caption: "Benefizkonzert im Foyer des Peutinger-Gymnasiums, Ellwangen — Sextett, Publikum bis auf die Treppe."
+    focus: "50% 58%"
+  - image: "../../../assets/references/matinee_03-1.jpg"
+    alt: "Quartett mit Flügel bei der Konzertmatinee in Laupheim, Publikum dicht an dicht"
+    caption: "Konzertmatinee in Laupheim vor voll besetztem Saal, danach Brunch mit Musik unter freiem Himmel."
+    focus: "50% 42%"
+  - image: "../../../assets/references/hochzeit-1.jpg"
+    alt: "Quartett spielt im Garten bei einer Hochzeit im Grünen"
+    caption: "Hochzeit im Grünen — Quartett mit Gesang zwischen Blumen und Lichterketten."
+    focus: "50% 45%"
+  - image: "../../../assets/references/dsc00248-web2.jpg"
+    alt: "Das Ensemble auf der Bühne, davor tanzende Paare im Kultursaal Gomaringen"
+    caption: "Herbstball im Kultursaal Gomaringen, seit 2021 jedes Jahr — Sextett, Standard und Latein."
+    credit: "Musikverein Gomaringen e. V."
+    focus: "50% 52%"
+  - image: "../../../assets/references/geburtstag-1.jpg"
+    alt: "Tanzeinlage bei einem runden Geburtstag, Sängerin und Geigerin vorne"
+    caption: "Runder Geburtstag — Tanzeinlage mit Gesang und Geige, mitten im Fachwerk-Saal."
+    focus: "50% 40%"
+references:
+  - occasion: "Benefizkonzert"
+    place: "Rotary Club Ellwangen, Peutinger-Gymnasium"
+    lineUp: "Sextett, Gesang"
+  - occasion: "Firmenjubiläum"
+    place: "Pharmaunternehmen, Karlsruhe"
+    lineUp: "Sextett + Bläser, Schlagzeug"
+  - occasion: "Mitarbeiterfest"
+    place: "Hofherrn-Apotheke, Aalen"
+    lineUp: "Trio"
+  - occasion: "Konzertmatinee"
+    place: "Laupheim"
+    lineUp: "Quartett mit Flügel"
+  - occasion: "Hochzeit im Grünen"
+    place: "Trauung, Gartenfeier"
+    lineUp: "Quartett mit Gesang"
+  - occasion: "Herbstball, seit 2021 jährlich"
+    place: "Musikverein Gomaringen, Kultursaal — über 160 Gäste"
+    lineUp: "Sextett"
+  - occasion: "Musikfilm-Aufnahme"
+    place: "Kloster Roggenburg, Bibliothekssaal"
+    lineUp: "Sextett, akustisch"
+  - occasion: "Runder Geburtstag"
+    place: "Tanzeinlage im Fachwerk-Saal"
+    lineUp: "Sextett, Gesang"

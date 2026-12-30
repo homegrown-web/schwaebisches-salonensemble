@@ -1,0 +1,5 @@
+# Read by the lychee link check in CI (.github/workflows/ci.yml, job build).
+# /api/* belongs to the Worker (wrangler.jsonc, run_worker_first), never to
+# the static build, so the offline check cannot find it in dist; e.g. the
+# enquiry form's action /api/enquiry (#55). Every other link is still checked.
+^file://.*/site/dist/api/

@@ -1,0 +1,7 @@
+All rights reserved.
+
+Texts, photographs, audio recordings, logos and design files covered by this
+licence identifier are not licensed for reuse. They are published only as part
+of the website of the respective copyright holder. Any use beyond viewing
+requires prior written permission of the copyright holder named in the
+SPDX-FileCopyrightText of the file or in REUSE.toml.

@@ -1,0 +1,83 @@
+---
+/** A legal page from its `legal` entry (issue #57). */
+import { getEntry } from "astro:content";
+import Base from "../layouts/Base.astro";
+import type { Locale } from "../i18n/ui";
+import { siteConfig } from "../site.config";
+import { buildEnvFrom } from "../build/placeholders";
+import { fillProviderTokens, providerFrom } from "../build/provider";
+import { splitLinks } from "../text/links";
+
+interface Props {
+  lang: Locale;
+  /** Entry name inside the locale folder of `legal` and `pages`, e.g. `impressum`. */
+  page: string;
+}
+
+const { lang, page } = Astro.props;
+const entry = await getEntry("legal", `${lang}/${page}`);
+if (!entry) throw new Error(`Missing legal entry "${page}" for locale "${lang}"`);
+// Production fills the provider tokens from secrets and fails without them;
+// every other build shows sample values (#160).
+const provider = providerFrom(process.env, buildEnvFrom(process.env));
+const fill = (text: string) => fillProviderTokens(text, provider);
+const title = fill(entry.data.title);
+const sections = entry.data.sections.map((section) => ({
+  heading: section.heading && fill(section.heading),
+  paragraphs: section.paragraphs.map(fill),
+}));
+---
+
+<Base lang={lang} page={page} title={`${title} – ${siteConfig.name}`}>
+  <article class="legal">
+    <h1>{title}</h1>
+    {sections.map((section) => (
+      <section>
+        {section.heading && <h2>{section.heading}</h2>}
+        {section.paragraphs.map((paragraph) => (
+          <p>
+            {splitLinks(paragraph).map((part) =>
+              "url" in part ? (
+                <a href={part.url}>{part.url}</a>
+              ) : "email" in part ? (
+                <a href={`mailto:${part.email}`}>{part.email}</a>
+              ) : (
+                part.text
+              ),
+            )}
+          </p>
+        ))}
+      </section>
+    ))}
+  </article>
+</Base>
+
+<style>
+  .legal {
+    max-width: 40rem;
+    padding: clamp(20px, 4vw, 56px);
+  }
+
+  h1 {
+    margin: 0 0 14px;
+    font-size: clamp(1.75rem, 4vw, 2.75rem);
+    line-height: 1.12;
+  }
+
+  h2 {
+    margin: 28px 0 8px;
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-display);
+    font-size: 1.375rem;
+    line-height: 1.25;
+  }
+
+  p {
+    margin: 0 0 12px;
+  }
+
+  /* A long address breaks inside the column instead of widening the page. */
+  p a {
+    overflow-wrap: anywhere;
+  }
+</style>

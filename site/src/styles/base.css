@@ -1,0 +1,58 @@
+/* Global rules of the binding design, mapped to the tokens in tokens.css. */
+/* Anchor targets and focused elements stay clear of the sticky header
+   (WCAG 2.4.11). Sections set no scroll-margin of their own; a single link
+   may, to keep its focus ring in view (Listen.astro, #235). */
+html {
+  scroll-padding-top: 6rem;
+}
+
+body {
+  margin: 0;
+  background: var(--color-page);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.62;
+}
+
+h1 {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-display);
+}
+
+a {
+  color: var(--color-link);
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* Target of the skip link: focused by script-free fragment navigation, not a control. */
+main:focus {
+  outline: none;
+}
+
+/* Small line above a section's heading. */
+.eyebrow {
+  margin: 0 0 12px;
+  font-size: 0.8125rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+/* Hidden from view, kept in the accessibility tree (e.g. a section's heading). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

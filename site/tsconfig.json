@@ -1,0 +1,17 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "noUncheckedIndexedAccess": true,
+    "types": ["node"]
+  },
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": [
+    "dist",
+    "worker",
+    "worker-configuration.d.ts",
+    "vitest.worker.config.ts",
+    "playwright-report",
+    "test-results"
+  ],
+  "files": ["worker/enquiry-options.test.ts"]
+}
