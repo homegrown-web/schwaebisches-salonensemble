@@ -147,7 +147,7 @@ Ein CMS gibt es nur, wo Inhalte regelmäßig gepflegt werden, zunächst bei Juli
 | Angebot | Anlass, Besetzung, Dauer, Honorarspanne | fünf Anlässe | nein |
 | Programm | Titel, Komponist, Kategorie | drei Programme | Repertoire: Partien, Oratorium, Lied |
 | Termin | Datum, Uhrzeit, Werk, Komponist, Leitung, Ensemble, Ort, Ticketlink, Art | später möglich | Konzertkalender mit Archiv |
-| Galeriealbum | Titel, Produktion, Jahr, Bilder mit Alt-Text und Bildrechten | Referenzfotos | viele Alben |
+| Galeriealbum | Titel, Produktion, Jahr, Bilder mit Alt-Text und Bildrechten, Auswahl fürs Portfolio | Referenzfotos | viele Alben |
 | Video | Titel, Quelle (YouTube-ID oder Datei), Produktion, Datum | ein Video | viele Videos |
 | Audio | Titel, Komponist, Datei | drei Hörbeispiele | optional |
 | Zitat | Text, Quelle, Datum, Anlass | Stimmen | Pressestimmen |
@@ -500,6 +500,7 @@ Julias Design entsteht neu; die Wix-Seite liefert nur Inhalte, nicht die Gestalt
 
 - Heute rund 25 Bühnenfotos ([Galerie](https://www.julia-werner.com/gallery)).
 - Alben je Produktion oder Anlass; Alt-Text und Bildrechte sind Pflichtfelder, denn Bühnenfotos gehören meist Fotograf:innen oder Häusern.
+- Ein Häkchen am Foto übernimmt es ins Portfolio-PDF (siehe unten). Die Galerie entsteht deshalb zuerst.
 - Sveltia verkleinert Bilder beim Hochladen auf höchstens 2400 px und wandelt sie in WebP. Astro erzeugt beim Build die nötigen Größen; die CI speichert sie zwischen.
 - Wächst das Repo über etwa 1 GB, ziehen die Bilddateien in Cloudflare R2 um (bis 10 GB kostenlos, [R2-Preise](https://developers.cloudflare.com/r2/pricing/)).
 
@@ -514,6 +515,14 @@ Videos kommen nie ins Git-Repo. Ein Video-Eintrag hat Titel, Produktion, Datum u
 | Cloudflare Stream | viele oder lange Videos ohne YouTube | 5 USD je 1.000 gespeicherte, 1 USD je 1.000 abgespielte Minuten ([Preise](https://developers.cloudflare.com/stream/pricing)) | laufende Kosten |
 
 Längere Mitschnitte über YouTube, kurze Ausschnitte aus R2. Vor jeder Veröffentlichung klären, ob Häuser, Orchester und Mitwirkende zustimmen.
+
+**Portfolio als PDF für Agenturen**
+
+- Ein Download auf der Homepage: 2 bis 4 Seiten A4 mit Vita, Repertoire, nächsten Terminen, Pressestimmen, ausgewählten Fotos und Kontakt, in Julias Farben und Schriften.
+- Quelle sind dieselben Inhalte wie für die Homepage, nichts wird doppelt gepflegt. Eine eigene Druckseite legt sie für A4 an; Playwright erzeugt daraus beim Build das PDF, ohne neue Abhängigkeit. So stimmt es nach jeder Änderung im CMS und nach dem nächtlichen Neubau.
+- Ziel: höchstens 5 MB, damit es in eine E-Mail passt; die Fotos bekommen dafür eigene Druckgrößen. Text bleibt markierbar, Überschriften und Alt-Texte sind für Screenreader ausgezeichnet, Schriften eingebettet.
+- Probelauf mit der Ensemble-Seite (31.12.2026): 4 Sekunden, ausgezeichnetes PDF mit eingebetteten Schriften, aber 7,4 MB ohne Druckgrößen.
+- In das Portfolio kommen nur Fotos, die Agenturen weitergeben dürfen; der Bildnachweis steht am Bild.
 
 **Pressebereich für Agenturen und Zeitungen**
 
@@ -587,9 +596,9 @@ flowchart LR
    - SPDX-Header in den gemeinsamen Helfern und Skripten ergänzen.
    - Abnahme: Ein frisch erzeugtes Repo besteht `ci-ok`, und eine Änderung der Vorlage kommt dort als PR an.
 6. **Julia Werner**
-   - Repo aus der Vorlage erzeugen, dann Vorgehen wie im Abschnitt Julia Werner: Wix-Seite auslesen, Briefing, Richtungen in Claude Design, Auswahl und Abnahme durch Julia, ihr Designsystem, Umsetzung, Pressebereich, nächtlicher Neubau, Domain-Umzug nach dem Muster aus Phase 4.
+   - Repo aus der Vorlage erzeugen, dann Vorgehen wie im Abschnitt Julia Werner: Wix-Seite auslesen, Briefing, Richtungen in Claude Design, Auswahl und Abnahme durch Julia, ihr Designsystem, Umsetzung, Galerie, Portfolio-PDF, Pressebereich, nächtlicher Neubau, Domain-Umzug nach dem Muster aus Phase 4.
    - CMS (ADR 0008): Sveltia für Termine, Repertoire, Galerie und Texte, Anmeldung über OAuth, Team `redaktion`, Inhaltswächter und automatische Veröffentlichung; Redaktionshandbuch und 30 Minuten Einweisung.
-   - Abnahme: wie Phase 2 bis 4; zusätzlich erscheinen Termine im Rich-Results-Test als `MusicEvent`, und Julia legt einen Termin vom Handy aus an.
+   - Abnahme: wie Phase 2 bis 4; zusätzlich erscheinen Termine im Rich-Results-Test als `MusicEvent`, Julia legt einen Termin vom Handy aus an, und eine Änderung im CMS steht nach dem Build auch im Portfolio-PDF.
 7. **Ensemble anschließen**
    - Vier bis sechs Wochen nach dem Go-live, wenn die Vorlage an Julias Seite erprobt ist.
    - Dateien der Vorlage übernehmen.
@@ -650,10 +659,14 @@ Der Name der Organisation muss vor Phase 0 feststehen; die Inhaltsfragen bis Pha
 - [ ] Ziel der Seite: Engagements bei Veranstaltern und Agenturen, Konzertpublikum oder beides.
 - [ ] Zugang zu Wix und zur Inhaber-E-Mail der Domain; beruht die Seite auf einer Wix-Vorlage?
 - [ ] Wo die Videos liegen, wie viele es sind und welche gezeigt werden dürfen.
-- [ ] Pressefotos auswählen und mit den Fotograf:innen Nutzung und Bildnachweis klären.
+- [ ] Fotos für Presse und Portfolio auswählen und mit den Fotograf:innen Nutzung, Weitergabe durch Agenturen und Bildnachweis klären.
 - [ ] URL-Schema und Sprachen: englische Wix-Pfade wie `/calendar` behalten oder auf deutsche Pfade mit Englisch unter `/en/` umstellen.
 - [ ] Richtigen Facebook-Link klären; der heutige zeigt auf einen Platzhalter der Wix-Vorlage.
-- [ ] Formular, Galerie und Pressebereich: Der erste Entwurf enthält sie nicht. Bewusst weggelassen oder für später?
+- [x] Galerie und Portfolio-PDF für Agenturen kommen dazu (31.12.2026).
+- [ ] Galerie und Drucklayout des Portfolios im Entwurf ergänzen; der erste Entwurf enthält beide nicht.
+- [ ] Portfolio nur auf Deutsch oder auch auf Englisch?
+- [ ] Einzelne Pressefotos in hoher Auflösung zum Download anbieten, wie im Pressebereich geplant, oder reicht das Portfolio?
+- [ ] Anfrageformular oder nur Kontaktdaten? Der erste Entwurf enthält kein Formular.
 - [ ] Terminarchiv nach Spielzeit (wie im ersten Entwurf) oder nach Kalenderjahr gliedern?
 
 ## Quellen
