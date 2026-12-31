@@ -122,9 +122,9 @@ Ein CMS gibt es nur, wo Inhalte regelmäßig gepflegt werden, zunächst bei Juli
 
 **Vorlage `homegrown-web/site-template`** (öffentlich, nur Technik, MIT-Lizenz, ohne Schriften, Logos, Fotos und Texte einer Seite):
 
-- **Dateien der Vorlage**, die Updates bekommen und nur dort geändert werden: CI-Workflows, Renovate-Regeln, Skills, Agenten, Hooks und Rechte für Claude Code, Prüfskripte, allgemeine Regeln und Fakten.
+- **Dateien der Vorlage**, die Updates bekommen und nur dort geändert werden: CI-Workflows, Renovate-Regeln, Skills, Agenten, Hooks und Rechte für Claude Code, Prüfskripte, allgemeine Regeln und Fakten, Anleitung zur Einrichtung.
 - **Gemeinsame Helfer**, ebenfalls mit Updates: Sperre für Platzhalter und Entwürfe, Kontrastprüfung, Metadaten (Meta- und OG-Tags, Sitemap, `robots.txt`, JSON-LD), Zwei-Klick-Video, Sicherheits-Header, Anbieterangaben, Links in Texten. Sie liefern Struktur, Barrierefreiheit und Verhalten; Farben, Formen und Anordnung kommen von der Seite.
-- **Startpunkte**, die einmal erzeugt werden und danach der Seite gehören: Astro-Grundgerüst, Tokens, `wrangler.jsonc`, Angaben zur Seite, Checkliste für die Einrichtung.
+- **Startpunkte**, die einmal erzeugt werden und danach der Seite gehören: Astro-Grundgerüst, Tokens, `wrangler.jsonc`, Angaben zur Seite.
 - **Nicht in der Vorlage:** was nur eine Seite braucht. Das Anfrageformular bleibt beim Ensemble; Kalender, Repertoire und CMS entstehen in Julias Repo.
 
 **Site-Repo**, je Seite:
@@ -543,7 +543,7 @@ Die Vorlage eignet sich für jede kleine, überwiegend statische Seite, etwa ein
 - **Ausstiegsweg:** Domain und Cloudflare-Konto laufen auf den Inhaber; ein Übergabedokument und ein Inhaltsexport liegen bereit.
 - Wer online verkaufen will oder die Seite ohne Betreuer weiterführen muss, ist mit einem Baukasten oft besser bedient. Das wird vor dem Start offen besprochen.
 
-Eine neue Seite entsteht aus der Vorlage: `copier copy` fragt die Angaben zur Seite ab, danach `site.config.ts` und Tokens füllen, Cloudflare-Konto und, nur mit CMS, die OAuth-App anlegen, Secrets im GitHub-Environment setzen, Domain verbinden. Die Schritte stehen als Checkliste in der Vorlage.
+Eine neue Seite entsteht aus der Vorlage: `copier copy` fragt die Angaben zur Seite ab, danach `site.config.ts` und Tokens füllen, Cloudflare-Konto und, nur mit CMS, die OAuth-App anlegen, Secrets im GitHub-Environment setzen, Domain verbinden. Die Anleitung dazu gehört zur Vorlage und bekommt Updates; abgehakt wird in Issues, die der Skill `/setup` im neuen Repo anlegt.
 
 ## Vorgehen in Phasen
 
@@ -592,6 +592,9 @@ flowchart LR
    - Repo `homegrown-web/site-template` öffentlich anlegen, Rulesets nach `docs/einrichtung.md`.
    - Dateien der Vorlage und Startpunkte aus dem Ensemble-Repo herauslösen, Seitennamen durch Fragen ersetzen, allgemeine Regeln von den Angaben zur Seite trennen. Am Code der Ensemble-Seite ändert sich dabei nichts.
    - Eigener CI-Workflow für das Vorlagen-Repo: `ci-ok` ohne die Prüfung `release-source` (es gibt kein `dev`), Testsperre für PRs nach `main`.
+   - Reihenfolge der PRs im Vorlagen-Repo: 1. Grundgerüst; 2. Claude-Setup; 3. gemeinsame Helfer, Impressum und Datenschutz samt Prüfung der Anbieterangaben; 4. CI, Deployment und Renovate für die Seiten, Anleitung zur Einrichtung. So geht keine neue Seite ohne die Prüfung ihres Impressums online.
+   - Anbieterangaben (`PROVIDER_…`) stehen in der Vorlage nur als Namen, die Werte liegen in den GitHub-Environments der Seite. Die Steuer-ID ist optional, jede Seite legt fest, ob sie eine hat. Copier fragt nie nach Adresse oder Steuer-ID, denn die Antworten stehen im öffentlichen Repo.
+   - Skill `/setup` für ein neues Repo: legt einmalig die Labels und drei Issues mit Checklisten an (GitHub und Cloudflare; Impressum und Datenschutz; Go-live).
    - Update-Weg erproben: Renovate-App oder `copier update` von Hand. Dazu eine eigene Renovate-Regel, sonst landen Updates der Vorlage im wöchentlichen Sammel-PR.
    - SPDX-Header in den gemeinsamen Helfern und Skripten ergänzen.
    - Abnahme: Ein frisch erzeugtes Repo besteht `ci-ok`, und eine Änderung der Vorlage kommt dort als PR an.
