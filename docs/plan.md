@@ -122,16 +122,16 @@ Ein CMS gibt es nur, wo Inhalte regelmäßig gepflegt werden, zunächst bei Juli
 
 **Vorlage `homegrown-web/site-template`** (öffentlich, nur Technik, MIT-Lizenz, ohne Schriften, Logos, Fotos und Texte einer Seite):
 
-- **Dateien der Vorlage**, die Updates bekommen und nur dort geändert werden: CI-Workflows, Renovate-Regeln, Skills, Agenten, Hooks und Rechte für Claude Code, Prüfskripte, allgemeine Regeln und Fakten.
-- **Gemeinsame Helfer**, ebenfalls mit Updates: Sperre für Platzhalter und Entwürfe, Kontrastprüfung, Metadaten (Meta- und OG-Tags, Sitemap, `robots.txt`, JSON-LD), Zwei-Klick-Video, Sicherheits-Header, Anbieterangaben, Links in Texten. Sie liefern Struktur, Barrierefreiheit und Verhalten; Farben, Formen und Anordnung kommen von der Seite.
-- **Startpunkte**, die einmal erzeugt werden und danach der Seite gehören: Astro-Grundgerüst, Tokens, `wrangler.jsonc`, Angaben zur Seite, Checkliste für die Einrichtung.
+- **Dateien der Vorlage**, die Updates bekommen und nur dort geändert werden: CI-Workflows, Renovate-Regeln, Skills, Agenten, Hooks und Rechte für Claude Code, Prüfskripte, allgemeine Regeln und Fakten, Anleitung zur Einrichtung.
+- **Gemeinsame Helfer**, ebenfalls mit Updates: Sperre für Platzhalter und Entwürfe, Kontrastprüfung, Metadaten (Meta- und OG-Tags, Sitemap, `robots.txt`, JSON-LD), Zwei-Klick-Video, Sicherheits-Header, Anbieterangaben, Aufbau der Seiten Impressum und Datenschutz, Links in Texten. Sie liefern Struktur, Barrierefreiheit und Verhalten; Farben, Formen und Anordnung kommen von der Seite.
+- **Startpunkte**, die einmal erzeugt werden und danach der Seite gehören: Astro-Grundgerüst, Tokens, `wrangler.jsonc`, Angaben zur Seite, Texte für Impressum und Datenschutz nur als `[PLACEHOLDER]`, mit den Platzhaltern `{{PROVIDER_…}}` für die Anbieterangaben. Die echten Rechtstexte schreibt jede Seite selbst.
 - **Nicht in der Vorlage:** was nur eine Seite braucht. Das Anfrageformular bleibt beim Ensemble; Kalender, Repertoire und CMS entstehen in Julias Repo.
 
 **Site-Repo**, je Seite:
 
 - `site.config.ts`: Name, Domain, Sprachen, Kontakt, Social-Links, schema.org-Typ, aktive Module
 - `src/styles/`: Tokens in drei Ebenen (Rohwerte, Bedeutungen wie `--color-action`, Komponenten-Variablen); gemeinsame Helfer kennen nur die Bedeutungs-Ebene
-- `src/components/` und `src/pages/`: eigene Abschnitte und Seiten, dazu Impressum und Datenschutz
+- `src/components/` und `src/pages/`: eigene Abschnitte und Seiten; Aufbau von Impressum und Datenschutz kommt aus der Vorlage, der Text aus `src/content/`
 - `src/content/`: alle Inhalte, je Sammlung und Sprache ein Ordner
 - `public/admin/`, nur auf Seiten mit CMS: Sveltia CMS, Konfiguration aus den Zod-Schemas erzeugt, damit Schema und CMS nicht auseinanderlaufen
 - `design/`: der erste Entwurf (historisch) und Handoff-Pakete aus Claude Design
@@ -147,7 +147,7 @@ Ein CMS gibt es nur, wo Inhalte regelmäßig gepflegt werden, zunächst bei Juli
 | Angebot | Anlass, Besetzung, Dauer, Honorarspanne | fünf Anlässe | nein |
 | Programm | Titel, Komponist, Kategorie | drei Programme | Repertoire: Partien, Oratorium, Lied |
 | Termin | Datum, Uhrzeit, Werk, Komponist, Leitung, Ensemble, Ort, Ticketlink, Art | später möglich | Konzertkalender mit Archiv |
-| Galeriealbum | Titel, Produktion, Jahr, Bilder mit Alt-Text und Bildrechten | Referenzfotos | viele Alben |
+| Galeriealbum | Titel, Produktion, Jahr, Bilder mit Alt-Text und Bildrechten, Auswahl fürs Portfolio | Referenzfotos | viele Alben |
 | Video | Titel, Quelle (YouTube-ID oder Datei), Produktion, Datum | ein Video | viele Videos |
 | Audio | Titel, Komponist, Datei | drei Hörbeispiele | optional |
 | Zitat | Text, Quelle, Datum, Anlass | Stimmen | Pressestimmen |
@@ -500,6 +500,7 @@ Julias Design entsteht neu; die Wix-Seite liefert nur Inhalte, nicht die Gestalt
 
 - Heute rund 25 Bühnenfotos ([Galerie](https://www.julia-werner.com/gallery)).
 - Alben je Produktion oder Anlass; Alt-Text und Bildrechte sind Pflichtfelder, denn Bühnenfotos gehören meist Fotograf:innen oder Häusern.
+- Ein Häkchen am Foto übernimmt es ins Portfolio-PDF (siehe unten). Die Galerie entsteht deshalb zuerst.
 - Sveltia verkleinert Bilder beim Hochladen auf höchstens 2400 px und wandelt sie in WebP. Astro erzeugt beim Build die nötigen Größen; die CI speichert sie zwischen.
 - Wächst das Repo über etwa 1 GB, ziehen die Bilddateien in Cloudflare R2 um (bis 10 GB kostenlos, [R2-Preise](https://developers.cloudflare.com/r2/pricing/)).
 
@@ -514,6 +515,14 @@ Videos kommen nie ins Git-Repo. Ein Video-Eintrag hat Titel, Produktion, Datum u
 | Cloudflare Stream | viele oder lange Videos ohne YouTube | 5 USD je 1.000 gespeicherte, 1 USD je 1.000 abgespielte Minuten ([Preise](https://developers.cloudflare.com/stream/pricing)) | laufende Kosten |
 
 Längere Mitschnitte über YouTube, kurze Ausschnitte aus R2. Vor jeder Veröffentlichung klären, ob Häuser, Orchester und Mitwirkende zustimmen.
+
+**Portfolio als PDF für Agenturen**
+
+- Ein Download auf der Homepage: 2 bis 4 Seiten A4 mit Vita, Repertoire, nächsten Terminen, Pressestimmen, ausgewählten Fotos und Kontakt, in Julias Farben und Schriften.
+- Quelle sind dieselben Inhalte wie für die Homepage, nichts wird doppelt gepflegt. Eine eigene Druckseite legt sie für A4 an; Playwright erzeugt daraus beim Build das PDF, ohne neue Abhängigkeit. Die Build- und Deploy-Jobs brauchen dafür einen Browser; ob der vorinstallierte Chrome der GitHub-Runner reicht, klärt Phase 6. So stimmt es nach jeder Änderung im CMS und nach dem nächtlichen Neubau.
+- Ziel: höchstens 5 MB, damit es in eine E-Mail passt; die CI prüft das. Die Druckseite bindet die Fotos als JPEG in Druckgröße ein, denn WebP und AVIF speichert der Browser im PDF verlustfrei und damit viel größer. Text bleibt markierbar, Überschriften und Alt-Texte sind für Screenreader ausgezeichnet, Schriften eingebettet.
+- Probelauf mit der Ensemble-Seite (31.12.2026): 4 Sekunden, ausgezeichnetes PDF mit eingebetteten Schriften; 7,6 MB mit den Webformaten, 3,4 MB mit JPEG in denselben Pixelmaßen.
+- In das Portfolio kommen nur Fotos, die Agenturen weitergeben dürfen; der Bildnachweis steht am Bild.
 
 **Pressebereich für Agenturen und Zeitungen**
 
@@ -534,7 +543,7 @@ Die Vorlage eignet sich für jede kleine, überwiegend statische Seite, etwa ein
 - **Ausstiegsweg:** Domain und Cloudflare-Konto laufen auf den Inhaber; ein Übergabedokument und ein Inhaltsexport liegen bereit.
 - Wer online verkaufen will oder die Seite ohne Betreuer weiterführen muss, ist mit einem Baukasten oft besser bedient. Das wird vor dem Start offen besprochen.
 
-Eine neue Seite entsteht aus der Vorlage: `copier copy` fragt die Angaben zur Seite ab, danach `site.config.ts` und Tokens füllen, Cloudflare-Konto und, nur mit CMS, die OAuth-App anlegen, Secrets im GitHub-Environment setzen, Domain verbinden. Die Schritte stehen als Checkliste in der Vorlage.
+Eine neue Seite entsteht aus der Vorlage: `copier copy` fragt die Angaben zur Seite ab, danach `site.config.ts` und Tokens füllen, Cloudflare-Konto und, nur mit CMS, die OAuth-App anlegen, Secrets im GitHub-Environment setzen, Domain verbinden. Die Anleitung dazu gehört zur Vorlage und bekommt Updates; abgehakt wird in Issues, die der Skill `/setup` im neuen Repo anlegt.
 
 ## Vorgehen in Phasen
 
@@ -583,13 +592,16 @@ flowchart LR
    - Repo `homegrown-web/site-template` öffentlich anlegen, Rulesets nach `docs/einrichtung.md`.
    - Dateien der Vorlage und Startpunkte aus dem Ensemble-Repo herauslösen, Seitennamen durch Fragen ersetzen, allgemeine Regeln von den Angaben zur Seite trennen. Am Code der Ensemble-Seite ändert sich dabei nichts.
    - Eigener CI-Workflow für das Vorlagen-Repo: `ci-ok` ohne die Prüfung `release-source` (es gibt kein `dev`), Testsperre für PRs nach `main`.
+   - Reihenfolge der PRs im Vorlagen-Repo: 1. Grundgerüst mit eigener CI (`ci-ok`); 2. Claude-Setup und Testsperre; 3. gemeinsame Helfer, Aufbau der Seiten Impressum und Datenschutz samt Prüfung der Anbieterangaben; 4. CI, Deployment und Renovate für die Seiten, Anleitung zur Einrichtung und Skill `/setup`. So geht keine neue Seite ohne die Prüfung ihres Impressums online.
+   - Anbieterangaben (`PROVIDER_…`) stehen in der Vorlage nur als Namen, die Werte liegen nur im Environment `production` der Seite. Die USt-IdNr. oder W-IdNr. ist optional, jede Seite legt fest, ob sie eine hat. Copier fragt nie nach Anbieterangaben (Name, Anschrift, USt-IdNr. oder W-IdNr.), denn die Antworten stehen im öffentlichen Repo.
+   - Skill `/setup` für ein neues Repo: legt einmalig die Labels und drei Issues mit Checklisten an (GitHub und Cloudflare; Impressum und Datenschutz; Go-live).
    - Update-Weg erproben: Renovate-App oder `copier update` von Hand. Dazu eine eigene Renovate-Regel, sonst landen Updates der Vorlage im wöchentlichen Sammel-PR.
    - SPDX-Header in den gemeinsamen Helfern und Skripten ergänzen.
-   - Abnahme: Ein frisch erzeugtes Repo besteht `ci-ok`, und eine Änderung der Vorlage kommt dort als PR an.
+   - Abnahme: Ein frisch erzeugtes Repo besteht `ci-ok`, eine Änderung der Vorlage kommt dort als PR an, `/setup` legt die drei Issues an, und ein Produktions-Build ohne Anbieterangaben bricht ab.
 6. **Julia Werner**
-   - Repo aus der Vorlage erzeugen, dann Vorgehen wie im Abschnitt Julia Werner: Wix-Seite auslesen, Briefing, Richtungen in Claude Design, Auswahl und Abnahme durch Julia, ihr Designsystem, Umsetzung, Pressebereich, nächtlicher Neubau, Domain-Umzug nach dem Muster aus Phase 4.
+   - Repo aus der Vorlage erzeugen, dann Vorgehen wie im Abschnitt Julia Werner: Wix-Seite auslesen, Briefing, Richtungen in Claude Design, Auswahl und Abnahme durch Julia, ihr Designsystem, Umsetzung, Galerie, Portfolio-PDF, Pressebereich, nächtlicher Neubau, Domain-Umzug nach dem Muster aus Phase 4.
    - CMS (ADR 0008): Sveltia für Termine, Repertoire, Galerie und Texte, Anmeldung über OAuth, Team `redaktion`, Inhaltswächter und automatische Veröffentlichung; Redaktionshandbuch und 30 Minuten Einweisung.
-   - Abnahme: wie Phase 2 bis 4; zusätzlich erscheinen Termine im Rich-Results-Test als `MusicEvent`, und Julia legt einen Termin vom Handy aus an.
+   - Abnahme: wie Phase 2 bis 4; zusätzlich erscheinen Termine im Rich-Results-Test als `MusicEvent`, Julia legt einen Termin vom Handy aus an, und eine Änderung im CMS steht nach dem Build auch im Portfolio-PDF, das höchstens 5 MB groß ist.
 7. **Ensemble anschließen**
    - Vier bis sechs Wochen nach dem Go-live, wenn die Vorlage an Julias Seite erprobt ist.
    - Dateien der Vorlage übernehmen.
@@ -650,10 +662,14 @@ Der Name der Organisation muss vor Phase 0 feststehen; die Inhaltsfragen bis Pha
 - [ ] Ziel der Seite: Engagements bei Veranstaltern und Agenturen, Konzertpublikum oder beides.
 - [ ] Zugang zu Wix und zur Inhaber-E-Mail der Domain; beruht die Seite auf einer Wix-Vorlage?
 - [ ] Wo die Videos liegen, wie viele es sind und welche gezeigt werden dürfen.
-- [ ] Pressefotos auswählen und mit den Fotograf:innen Nutzung und Bildnachweis klären.
+- [ ] Fotos für Presse und Portfolio auswählen und mit den Fotograf:innen Nutzung, Weitergabe durch Agenturen und Bildnachweis klären.
 - [ ] URL-Schema und Sprachen: englische Wix-Pfade wie `/calendar` behalten oder auf deutsche Pfade mit Englisch unter `/en/` umstellen.
 - [ ] Richtigen Facebook-Link klären; der heutige zeigt auf einen Platzhalter der Wix-Vorlage.
-- [ ] Formular, Galerie und Pressebereich: Der erste Entwurf enthält sie nicht. Bewusst weggelassen oder für später?
+- [x] Galerie und Portfolio-PDF für Agenturen kommen dazu (31.12.2026).
+- [ ] Galerie, Drucklayout des Portfolios und Pressebereich im Entwurf ergänzen; der erste Entwurf enthält sie nicht.
+- [ ] Portfolio nur auf Deutsch oder auch auf Englisch?
+- [ ] Einzelne Pressefotos in hoher Auflösung zum Download anbieten, wie im Pressebereich geplant, oder reicht das Portfolio?
+- [ ] Anfrageformular oder nur Kontaktdaten? Der erste Entwurf enthält kein Formular.
 - [ ] Terminarchiv nach Spielzeit (wie im ersten Entwurf) oder nach Kalenderjahr gliedern?
 
 ## Quellen
