@@ -519,9 +519,9 @@ Längere Mitschnitte über YouTube, kurze Ausschnitte aus R2. Vor jeder Veröffe
 **Portfolio als PDF für Agenturen**
 
 - Ein Download auf der Homepage: 2 bis 4 Seiten A4 mit Vita, Repertoire, nächsten Terminen, Pressestimmen, ausgewählten Fotos und Kontakt, in Julias Farben und Schriften.
-- Quelle sind dieselben Inhalte wie für die Homepage, nichts wird doppelt gepflegt. Eine eigene Druckseite legt sie für A4 an; Playwright erzeugt daraus beim Build das PDF, ohne neue Abhängigkeit. So stimmt es nach jeder Änderung im CMS und nach dem nächtlichen Neubau.
-- Ziel: höchstens 5 MB, damit es in eine E-Mail passt; die Fotos bekommen dafür eigene Druckgrößen. Text bleibt markierbar, Überschriften und Alt-Texte sind für Screenreader ausgezeichnet, Schriften eingebettet.
-- Probelauf mit der Ensemble-Seite (31.12.2026): 4 Sekunden, ausgezeichnetes PDF mit eingebetteten Schriften, aber 7,4 MB ohne Druckgrößen.
+- Quelle sind dieselben Inhalte wie für die Homepage, nichts wird doppelt gepflegt. Eine eigene Druckseite legt sie für A4 an; Playwright erzeugt daraus beim Build das PDF, ohne neue Abhängigkeit. Die Build- und Deploy-Jobs brauchen dafür einen Browser; ob der vorinstallierte Chrome der GitHub-Runner reicht, klärt Phase 6. So stimmt es nach jeder Änderung im CMS und nach dem nächtlichen Neubau.
+- Ziel: höchstens 5 MB, damit es in eine E-Mail passt; die CI prüft das. Die Druckseite bindet die Fotos als JPEG in Druckgröße ein, denn WebP und AVIF speichert der Browser im PDF verlustfrei und damit viel größer. Text bleibt markierbar, Überschriften und Alt-Texte sind für Screenreader ausgezeichnet, Schriften eingebettet.
+- Probelauf mit der Ensemble-Seite (31.12.2026): 4 Sekunden, ausgezeichnetes PDF mit eingebetteten Schriften; 7,6 MB mit den Webformaten, 3,4 MB mit JPEG in denselben Pixelmaßen.
 - In das Portfolio kommen nur Fotos, die Agenturen weitergeben dürfen; der Bildnachweis steht am Bild.
 
 **Pressebereich für Agenturen und Zeitungen**
@@ -598,7 +598,7 @@ flowchart LR
 6. **Julia Werner**
    - Repo aus der Vorlage erzeugen, dann Vorgehen wie im Abschnitt Julia Werner: Wix-Seite auslesen, Briefing, Richtungen in Claude Design, Auswahl und Abnahme durch Julia, ihr Designsystem, Umsetzung, Galerie, Portfolio-PDF, Pressebereich, nächtlicher Neubau, Domain-Umzug nach dem Muster aus Phase 4.
    - CMS (ADR 0008): Sveltia für Termine, Repertoire, Galerie und Texte, Anmeldung über OAuth, Team `redaktion`, Inhaltswächter und automatische Veröffentlichung; Redaktionshandbuch und 30 Minuten Einweisung.
-   - Abnahme: wie Phase 2 bis 4; zusätzlich erscheinen Termine im Rich-Results-Test als `MusicEvent`, Julia legt einen Termin vom Handy aus an, und eine Änderung im CMS steht nach dem Build auch im Portfolio-PDF.
+   - Abnahme: wie Phase 2 bis 4; zusätzlich erscheinen Termine im Rich-Results-Test als `MusicEvent`, Julia legt einen Termin vom Handy aus an, und eine Änderung im CMS steht nach dem Build auch im Portfolio-PDF, das höchstens 5 MB groß ist.
 7. **Ensemble anschließen**
    - Vier bis sechs Wochen nach dem Go-live, wenn die Vorlage an Julias Seite erprobt ist.
    - Dateien der Vorlage übernehmen.
@@ -663,7 +663,7 @@ Der Name der Organisation muss vor Phase 0 feststehen; die Inhaltsfragen bis Pha
 - [ ] URL-Schema und Sprachen: englische Wix-Pfade wie `/calendar` behalten oder auf deutsche Pfade mit Englisch unter `/en/` umstellen.
 - [ ] Richtigen Facebook-Link klären; der heutige zeigt auf einen Platzhalter der Wix-Vorlage.
 - [x] Galerie und Portfolio-PDF für Agenturen kommen dazu (31.12.2026).
-- [ ] Galerie und Drucklayout des Portfolios im Entwurf ergänzen; der erste Entwurf enthält beide nicht.
+- [ ] Galerie, Drucklayout des Portfolios und Pressebereich im Entwurf ergänzen; der erste Entwurf enthält sie nicht.
 - [ ] Portfolio nur auf Deutsch oder auch auf Englisch?
 - [ ] Einzelne Pressefotos in hoher Auflösung zum Download anbieten, wie im Pressebereich geplant, oder reicht das Portfolio?
 - [ ] Anfrageformular oder nur Kontaktdaten? Der erste Entwurf enthält kein Formular.
