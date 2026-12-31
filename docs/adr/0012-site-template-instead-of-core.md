@@ -4,10 +4,10 @@
 - Date: 2026-12-30
 - Supersedes: 0003, point 2 (core as git dependency), and 0008, point 5 (CMS
   scaffold in the core)
-- Refines: 0004 (its scope and limits now hold for the template), 0005 (no
-  package name, no i18n module in a core), 0007 (point 10: the scan runs in the
-  template repository), 0010 (mutation tests, see Consequences), 0011 (its
-  "core" is the shared technology in the template)
+- Refines: 0002 (no mutation tests), 0004 (its scope and limits now hold for
+  the template), 0005 (no package name, no i18n module in a core), 0007 (point
+  10: the scan runs in the template repository), 0010 (mutation tests, see
+  Consequences), 0011 (its "core" is the shared technology in the template)
 
 ## Context
 
@@ -72,13 +72,14 @@ pull requests.
    `examples/`. `docs/templates/voice.md` remains their starting point.
 7. **Order:** template first, then Julia's repository generated from it as the
    real test. This site joins only after its go-live, so nothing is rebuilt
-   while the domain moves. Until then `packages/core` stays as it is and gets
-   nothing new.
+   while the domain moves. `packages/core` does not wait for that: its one
+   type had one user, so it moved into `site/src/site.config.ts` and the
+   folder is gone (#247).
 
 ## Consequences
 
-- No package, no built tags, no Changesets, no change to this site before
-  go-live. Julia's site does not have to wait for that go-live.
+- No package, no built tags, no Changesets, no visible change to this site
+  before go-live. Julia's site does not have to wait for that go-live.
 - A fix to a shared file is one change in the template and one update pull
   request per site.
 - An update can conflict where a site changed a template file; the rule in
@@ -87,12 +88,9 @@ pull requests.
   and how the three-day release age treats plain git tags. If it does not
   work, `copier update` is run by hand and the result goes into a pull
   request.
-- Mutation tests stay non-blocking and point at `packages/core`, where there is
-  nothing to test. Phase 5 decides whether they cover the shared helpers or go.
-- `CLAUDE.md`, `.claude/**`, `.github/**` and comments in `site/` still name
-  the core. They change in a follow-up with its own issue, because most of
-  them are guardrail files (ADR 0010). Where they disagree with this ADR, this
-  ADR holds.
+- Mutation tests (Stryker) go with `packages/core` (#247): they covered only
+  that folder, where there was nothing to test. They can come back for the
+  shared helpers if the template needs them.
 - Planned for the core, never built and no longer planned: layout primitives,
   gallery with lightbox, `llms.txt`. A site that needs one gets it through an
   issue of its own.

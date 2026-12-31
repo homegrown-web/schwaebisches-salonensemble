@@ -39,8 +39,7 @@ begrenzt (grob 50 volle CI-Läufe). Deshalb:
 7. Lokal prüfen statt Dev-Site: `pnpm build && pnpm preview`.
 8. Labels anlegen: `needs-design`, `ready-for-architect`, `small`, `content`
    (Issues → Labels oder `gh label create`).
-9. Minuten sparen: kleine, fertige PRs statt vieler Zwischen-Pushes; Mutation
-   und E2E laufen ohnehin nur, wenn ihre Pfade betroffen sind.
+9. Minuten sparen: kleine, fertige PRs statt vieler Zwischen-Pushes.
 
 ### Redaktion (pro Seite, jederzeit)
 
@@ -190,7 +189,7 @@ die Seiten (ADR 0012). Kein npm-Konto nötig.
 Read CLAUDE.md, docs/plan.md and docs/adr/, then look at
 design/salonensemble/reference/*.png and docs/templates/.
 Plan phase 1 ("Fundament") only: scaffold the pnpm workspace
-(packages/core, site), wire every pnpm script used in .github/workflows,
+(site), wire every pnpm script used in .github/workflows,
 the Playwright projects (local, deployed with Access headers, smoke) and
 the wrangler config. List assumptions and questions. No code yet.
 ```

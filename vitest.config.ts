@@ -7,13 +7,6 @@ export default defineConfig({
     projects: [
       {
         test: {
-          name: "core",
-          root: "packages/core",
-          include: ["src/**/*.test.ts"],
-        },
-      },
-      {
-        test: {
           name: "site",
           root: "site",
           include: ["src/**/*.test.ts", "worker/**/*.test.ts", "tests/**/*.test.ts", "*.test.ts"],
@@ -30,7 +23,7 @@ export default defineConfig({
     ],
     coverage: {
       provider: "v8",
-      include: ["packages/core/src/**", "site/worker/**", "site/src/**/*.ts", "scripts/**/*.mjs"],
+      include: ["site/worker/**", "site/src/**/*.ts", "scripts/**/*.mjs"],
       exclude: ["**/*.test.ts", "**/*.d.ts"],
       reporter: ["text-summary", "cobertura"],
       reportsDirectory: "coverage",

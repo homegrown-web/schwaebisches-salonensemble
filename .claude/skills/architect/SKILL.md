@@ -31,7 +31,7 @@ components, and list each value the bundle uses outside the tokens with a
 proposal (use the nearest token, or a new token that needs my approval).
 
 Rules:
-- New site code goes into `site/`, nothing new into `packages/core` (ADR 0012).
+- New site code goes into `site/`; there is no shared package (ADR 0012).
   Keep generic behaviour in modules of its own, apart from design, CSS and
   content, so that it can move to the site template later. Never mix.
 - Deep modules with small interfaces. Inject side effects (mail, R2, clock,
@@ -43,4 +43,3 @@ Rules:
 - Prefer the platform over new dependencies. A new dependency needs its
   licence (on `scripts/allowed-licenses.json`, ADR 0007), maintenance status,
   size, and why the platform is not enough.
-- A change to what `packages/core` exports needs a reason; say so in the plan.

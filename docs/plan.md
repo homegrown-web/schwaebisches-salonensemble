@@ -237,7 +237,7 @@ In Stufe A kostet GitHub nichts, begrenzt Actions aber auf 12 USD Rechenzeit im 
 
 | Auslöser | Schritte | Ergebnis |
 | --- | --- | --- |
-| Pull Request nach `dev` | Compliance (REUSE, Lizenzen, gitleaks), statische Prüfungen, Unit-Tests mit Changed-Lines-Coverage, Worker-Tests, Mutationstests auf geänderten Dateien in `packages/core`, Build mit Budgets, Playwright, axe (`test:a11y`) | `ci-ok`, Squash-Merge möglich |
+| Pull Request nach `dev` | Compliance (REUSE, Lizenzen, gitleaks), statische Prüfungen, Unit-Tests mit Changed-Lines-Coverage, Worker-Tests, Build mit Budgets, Playwright, axe (`test:a11y`) | `ci-ok`, Squash-Merge möglich |
 | Push auf `dev` (Merge oder CMS) | Inhaltswächter (nur Seiten mit CMS), alle Prüfungen, Deploy der Dev-Site, Playwright und Header-Prüfung gegen die Dev-Site | Status `dev-verified` |
 | Pull Request `dev` → `main` | Quelle muss `dev` sein; Pflicht `ci-ok` und `dev-verified` | Merge-Commit möglich |
 | Push auf `main` | Build, Deploy, Rauchtest gegen die Produktion | live; bei Fehler ein Issue |
@@ -384,10 +384,9 @@ Das Repo ist die Quelle des Designsystems. Claude Design arbeitet mit einer Kopi
 
 **Tests nur für neuen Code**
 
-- Kein Ziel für die Gesamtabdeckung. Gemessen wird, was ein PR ändert: mindestens 90 % der geänderten Zeilen in `packages/core`, 80 % im Worker.
-- Mutationstests mit StrykerJS nur auf geänderten Dateien in `packages/core`, als Hinweis. Ob sie künftig die gemeinsamen Helfer prüfen oder entfallen, klärt Phase 5.
+- Kein Ziel für die Gesamtabdeckung. Gemessen wird, was ein PR ändert: mindestens 80 % der geänderten Zeilen im Worker.
 - Property-Tests mit fast-check für Schemas und Kalender, Vertragstests für Worker-Routen in der echten Workers-Laufzeit, Playwright und axe für alle Seiten. Snapshots nur für die erzeugte CMS-Konfiguration, wo es eine gibt.
-- Gegen abgeschwächte Tests ([Kent Beck](https://newsletter.kentbeck.com/p/genie-wants-to-leap)) helfen Rollentrennung, Testsperre, Mutationstests und ein Review, das abgeschwächte Assertions blockiert.
+- Gegen abgeschwächte Tests ([Kent Beck](https://newsletter.kentbeck.com/p/genie-wants-to-leap)) helfen Rollentrennung, Testsperre und ein Review, das abgeschwächte Assertions blockiert.
 
 **Belege zur Agentenstruktur**
 
@@ -563,7 +562,7 @@ flowchart LR
    - Offene Inhalte an das Ensemble geben.
    - Abnahme: Originaldateien gesichert, Zugänge funktionieren, jeder offene Punkt hat eine verantwortliche Person.
 1. **Fundament** (privat, ohne Deployments)
-   - pnpm-Workspace mit `packages/core` und `site`, Astro 7, Worker-Gerüst, Tokens als CSS-Variablen, Schriften lokal, `pnpm verify`.
+   - pnpm-Workspace mit `site`, Astro 7, Worker-Gerüst, Tokens als CSS-Variablen, Schriften lokal, `pnpm verify`.
    - CI mit `ci-ok` und `compliance`, Renovate, Agenten, Skills und Hooks aus dem Dev-Setup.
    - Abnahme: Ein Feature-PR durchläuft den vollständigen Ablauf mit Claude Code und besteht `ci-ok`; `pnpm preview` zeigt die leere Seite.
 2. **Salonensemble umsetzen** (privat)
@@ -586,7 +585,6 @@ flowchart LR
    - Eigener CI-Workflow für das Vorlagen-Repo: `ci-ok` ohne die Prüfung `release-source` (es gibt kein `dev`), Testsperre für PRs nach `main`.
    - Update-Weg erproben: Renovate-App oder `copier update` von Hand. Dazu eine eigene Renovate-Regel, sonst landen Updates der Vorlage im wöchentlichen Sammel-PR.
    - SPDX-Header in den gemeinsamen Helfern und Skripten ergänzen.
-   - Entscheiden, ob Mutationstests die gemeinsamen Helfer prüfen oder entfallen.
    - Abnahme: Ein frisch erzeugtes Repo besteht `ci-ok`, und eine Änderung der Vorlage kommt dort als PR an.
 6. **Julia Werner**
    - Repo aus der Vorlage erzeugen, dann Vorgehen wie im Abschnitt Julia Werner: Wix-Seite auslesen, Briefing, Richtungen in Claude Design, Auswahl und Abnahme durch Julia, ihr Designsystem, Umsetzung, Pressebereich, nächtlicher Neubau, Domain-Umzug nach dem Muster aus Phase 4.
@@ -594,7 +592,7 @@ flowchart LR
    - Abnahme: wie Phase 2 bis 4; zusätzlich erscheinen Termine im Rich-Results-Test als `MusicEvent`, und Julia legt einen Termin vom Handy aus an.
 7. **Ensemble anschließen**
    - Vier bis sechs Wochen nach dem Go-live, wenn die Vorlage an Julias Seite erprobt ist.
-   - Dateien der Vorlage übernehmen, `packages/core` entfernen (enthält nur den Typ `SiteConfig`).
+   - Dateien der Vorlage übernehmen.
    - Abnahme: Die Seite baut ohne sichtbaren Unterschied (Screenshot-Vergleich), und ein Update der Vorlage kommt als PR an.
 
 ## Betrieb und Wartung

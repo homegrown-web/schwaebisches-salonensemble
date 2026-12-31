@@ -22,7 +22,7 @@ CLAUDE.md holds only the rules. This file holds the facts.
 | Logs | Workers Logs on for console output (errors); invocation logs off, as they store request headers incl. `cf-connecting-ip` (#161). `env.dev` inherits `observability` |
 | Packages | pnpm (version in `packageManager`), Node in `.nvmrc`; `minimumReleaseAge`, `allowBuilds` allow-list |
 | Updates | Renovate, weekly (Monday before 4 am), `minimumReleaseAge` 3 days; all minor, patch and digest updates in one PR, which automerges only when every update in it may (dev tooling, Actions); majors and security PRs separate (#135). Holds in `.github/renovate.json`: TypeScript at 6.0.x (see Types), Node and `@types/node` at the major in `.nvmrc`; lifting a hold is its own issue. Vulnerabilities (ADR 0007): Renovate opens security PRs from OSV and GitHub alerts at once, labelled `security`; pnpm's own `minimumReleaseAge` (3 days, `pnpm-workspace.yaml`) can still hold a fix back for up to 3 days; for an urgent one the owner adds the package to `minimumReleaseAgeExclude` by hand. Dependabot alerts: the owner switches them on in the repository settings (stage B, `docs/einrichtung.md`), a manual step Claude does not take; no scheduled scan of our own until more than one site uses the template |
-| Shared technology | Template repository `homegrown-web/site-template` (phase 5, ADR 0012): Copier generates a site and merges later template versions into it, one pull request per version. No shared package. Until this site joins the template (phase 7), `packages/core` stays as it is (`workspace:*`, only the type `SiteConfig`) and gets nothing new |
+| Shared technology | Template repository `homegrown-web/site-template` (phase 5, ADR 0012): Copier generates a site and merges later template versions into it, one pull request per version. No shared package. |
 | Licensing | Code MIT; content, photos, audio, design `LicenseRef-AllRightsReserved`; fonts OFL-1.1 (site only, never in the template); REUSE 3.x via `REUSE.toml`; dependency licence allow-list in `scripts/allowed-licenses.json`, sourced from the Blue Oak Council list (ADR 0007) and read by `scripts/check-licenses.mjs`. **Dependency rule:** whatever ends up in `dist/` or in the Worker bundle (fonts, client JS, Worker runtime libraries) is a `dependency` and so passes the licence check (`pnpm -r licenses list --prod`); pure build and test tools are `devDependencies` |
 | Repos | Organisation `homegrown-web` (ADR 0005). Private until the skeleton stands, public before phase 3 (see `docs/einrichtung.md`). Never put secrets in them |
 
@@ -46,7 +46,6 @@ CLAUDE.md holds only the rules. This file holds the facts.
 ```
 .claude/           agents, skills, hooks, settings (committed)
 .github/           workflows, renovate.json, PR template
-packages/core/     one shared type; to be removed (ADR 0012)
 site/              Salonensemble site: components, styles, content, pages
 design/            design reference — read only, never imported by code
 docs/              plan.md, reference.md, adr/, GLOSSARY.md, einrichtung.md
@@ -59,9 +58,6 @@ Tests: unit tests (`*.test.ts`) next to the code, run in Node by
 (`pnpm test:worker`); Playwright specs in `site/e2e/`, axe specs tagged
 `@a11y`. `site/wrangler.jsonc` stays plain JSON (no comments, no trailing
 commas) so tests can `JSON.parse` it.
-
-`packages/core` holds only the type `SiteConfig` and gets nothing new; it goes
-when this site joins the template (ADR 0012).
 
 ## Design source (Salonensemble)
 
@@ -520,13 +516,13 @@ the Worker runs first and no redirect rule applies.
   (`$GITHUB_STEP_SUMMARY`). `webServer` builds and
   runs `astro preview --ignore-lock` (without the flag Astro 7 backgrounds the
   server when it detects a coding agent); `reuseExistingServer` only locally.
-- Screenshots for review: on PRs that touch `site/` or `packages/core/`,
+- Screenshots for review: on PRs that touch `site/`,
   the e2e job captures every built page at 390 and 1280 px as JPEG
   (`site/scripts/screenshots.mjs`) and uploads the artifact `screenshots`,
   kept 14 days. The job `screenshots-comment` links it in one PR comment,
   which later runs update in place (#180); a run whose commit is no longer
   the PR head leaves it unchanged. It always links the current run's
-  screenshots and notes when `site/` and `packages/core/` have not changed
+  screenshots and notes when `site/` has not changed
   since the screenshots linked before (compared in the job: `changes` sees
   the whole PR); a run without screenshots keeps the last link. The link downloads a zip
   (GitHub login). PRs from forks get no comment: their token cannot write.
@@ -587,9 +583,8 @@ the Worker runs first and no redirect rule applies.
 
 ## Quality gates (CI, required check `ci-ok`)
 
-`astro check`, lint, typecheck, unit tests + diff-cover (≥ 90 % changed lines
-in `packages/core`, ≥ 80 % in the Worker), Worker contract tests, mutation tests on
-changed files there (non-blocking), build with size budget (mobile LCP
+`astro check`, lint, typecheck, unit tests + diff-cover (≥ 80 % of the
+changed lines in the Worker), Worker contract tests, build with size budget (mobile LCP
 < 2.5 s, ≤ 30 KiB JS in total), rejects images over 5 MiB and any `.wav`/video file,
 Playwright, axe (`test:a11y`, WCAG 2.2 AA, see Accessibility), link check, release-source check, workflow lint (actionlint, zizmor) on PRs
 that touch `.github/**`, test lock on PRs into `dev`

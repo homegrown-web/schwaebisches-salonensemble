@@ -10,4 +10,3 @@ docs/
 site/worker-configuration.d.ts
 site/.astro/
 coverage/
-reports/
