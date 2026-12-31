@@ -237,10 +237,11 @@ production build locally, delete that folder first. CI starts without it.
 
 Helpers every site needs move to the site template in phase 5: the guards for
 placeholders and drafts, the contrast helper, page metadata, the click-to-load
-video, the security headers, the provider details and the link helper. This
-site keeps its copies until it joins the template. The enquiry form stays here
-until a second site needs it. Keep behaviour separate from the site's styles
-so that a move stays mechanical.
+video, the security headers, the provider details, the structure of the
+imprint and privacy pages and the link helper. This site keeps its copies
+until it joins the template. The enquiry form stays here until a second site
+needs it. Keep behaviour separate from the site's styles so that a move stays
+mechanical.
 
 ## Scope of the shared technology (ADR 0004, 0012)
 

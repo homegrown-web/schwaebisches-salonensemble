@@ -172,6 +172,8 @@ die Seiten (ADR 0012). Kein npm-Konto nötig.
 3. Neue Seite erzeugen, Fragen beantworten, als neues Repo pushen, dann
    Abschnitt 1 und 2 für diese Seite:
    `pipx run --spec copier==<version> copier copy gh:homegrown-web/site-template <ordner>`
+   Künftig bringt die Vorlage diese Anleitung selbst mit, und der Skill
+   `/setup` legt sie im neuen Repo als Issues an (`docs/plan.md`, Phase 5).
 
 ## 4. Claude Code (dein Rechner)
 

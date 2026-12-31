@@ -52,8 +52,10 @@ pull requests.
      in a site.
    - *Starting points* are created once and then belong to the site; updates
      leave them out: the Astro skeleton, tokens, `wrangler.jsonc`, site facts,
-     and `[PLACEHOLDER]` texts for the imprint and privacy pages. The legal
-     wording itself is each site's own and never goes into the template.
+     and `[PLACEHOLDER]` texts with the provider tokens for the imprint and
+     privacy pages. The legal wording itself is each site's own and never goes
+     into the template (setup guide and legal pages: added 2026-12-31, owner's
+     decision).
 
    General rules and site facts therefore live in separate files.
 3. **What goes in:** only what at least two sites use. The enquiry form stays
