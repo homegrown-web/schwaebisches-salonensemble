@@ -47,10 +47,13 @@ pull requests.
 2. **Two kinds of files:**
    - *Template files* keep getting updates: CI, Renovate rules, skills,
      agents, hooks, permissions, check scripts, the general rules and facts,
-     the setup guide, and the shared helpers listed above. They are changed in
-     the template only, never in a site.
+     the setup guide, the structure of the imprint and privacy pages, and the
+     shared helpers listed above. They are changed in the template only, never
+     in a site.
    - *Starting points* are created once and then belong to the site; updates
-     leave them out: the Astro skeleton, tokens, `wrangler.jsonc`, site facts.
+     leave them out: the Astro skeleton, tokens, `wrangler.jsonc`, site facts,
+     and `[PLACEHOLDER]` texts for the imprint and privacy pages. The legal
+     wording itself is each site's own and never goes into the template.
 
    General rules and site facts therefore live in separate files.
 3. **What goes in:** only what at least two sites use. The enquiry form stays
